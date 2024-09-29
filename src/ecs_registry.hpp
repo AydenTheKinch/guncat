@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 
-#include "tiny_ecs.hpp"
+#include "ecs.hpp"
 #include "components.hpp"
 
 class ECSRegistry
