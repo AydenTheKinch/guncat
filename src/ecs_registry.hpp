@@ -11,6 +11,8 @@ class ECSRegistry
 
 public:
 	// Manually created list of all components this game has
+	ComponentContainer<Gravity> gravities;
+	ComponentContainer<Motion> motions;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
