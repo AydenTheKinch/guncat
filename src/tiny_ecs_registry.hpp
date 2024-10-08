@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 
-#include "ecs.hpp"
+#include "tiny_ecs.hpp"
 #include "components.hpp"
 
 class ECSRegistry
@@ -11,13 +11,36 @@ class ECSRegistry
 
 public:
 	// Manually created list of all components this game has
+	ComponentContainer<Floor> floors;
+	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Gravity> gravities;
 	ComponentContainer<Motion> motions;
+	ComponentContainer<Collision> collisions;
+	ComponentContainer<Player> players;
+	ComponentContainer<Mesh*> meshPtrs;
+	ComponentContainer<RenderRequest> renderRequests;
+	ComponentContainer<ScreenState> screenStates;
+	ComponentContainer<Eatable> eatables;
+	ComponentContainer<Deadly> deadlys;
+	ComponentContainer<DebugComponent> debugComponents;
+	ComponentContainer<vec3> colors;
 
 	// constructor that adds all containers for looping over them
-	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&floors);
+		registry_list.push_back(&deathTimers);
+		registry_list.push_back(&gravities);
+		registry_list.push_back(&motions);
+		registry_list.push_back(&collisions);
+		registry_list.push_back(&players);
+		registry_list.push_back(&meshPtrs);
+		registry_list.push_back(&renderRequests);
+		registry_list.push_back(&screenStates);
+		registry_list.push_back(&eatables);
+		registry_list.push_back(&deadlys);
+		registry_list.push_back(&debugComponents);
+		registry_list.push_back(&colors);
 	}
 
 	void clear_all_components() {

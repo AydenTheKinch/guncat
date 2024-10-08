@@ -3,9 +3,10 @@
 #include <algorithm>
 #include <vector>
 #include <unordered_map>
+#include <set>
+#include <functional>
 #include <typeindex>
 #include <assert.h>
-#include <iterator>
 
 // Unique identifyer for all entities
 class Entity

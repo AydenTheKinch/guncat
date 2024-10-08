@@ -4,11 +4,13 @@
 #include <string>
 #include <tuple>
 #include <vector>
+#include <iostream>
 
 // glfw (OpenGL)
 #define NOMINMAX
 #include <gl3w.h>
 #include <GLFW/glfw3.h>
+#include <glm/gtx/rotate_vector.hpp>
 
 // The glm library provides vector and matrix operations as in GLSL
 #include <glm/vec2.hpp>				// vec2
@@ -17,7 +19,7 @@
 #include <glm/mat3x3.hpp>           // mat3
 using namespace glm;
 
-#include "ecs.hpp"
+#include "tiny_ecs.hpp"
 
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg
