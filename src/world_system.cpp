@@ -78,12 +78,15 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwSetWindowUserPointer(window, this);
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto mouse_button_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_input(_0, _1, _2); };
 
 	// TODO: Set up the MouseButton callback to detect left and right clicks!
 	//auto mouse_cursor_redirect = [](GLFWwindow *wnd, int _0, int _1) {((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_click({_0, _1}); };
 	//glfwSetMouseButtonCallback(window, mouse_cursor_redirect);
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
+	glfwSetMouseButtonCallback(window, mouse_button_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
@@ -119,6 +122,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 	// Set all states to default
     restart_game();
+
 }
 
 //TODO: might want to move this to a dedicated level_system file
@@ -159,8 +163,13 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, { 100, window_height_px - 400 });
 	//registry.colors.insert(player, {1, 0.8f, 0.8f});
 
-	create_world();
+	// crate a new Crosshair
+	crosshair = createCrosshair();
 
+	//create gun
+	equipped_weapon = createWeapon(200.0, 250.0, 250.0);
+
+	create_world();
 }
 
 // Compute collisions between entities
@@ -217,7 +226,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	Motion &motion = registry.motions.get(player);
 	playerInputSystem.processInput(motion, key, action, window);
-
+  
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
 		int w, h;
@@ -235,8 +244,28 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 }
 
-void WorldSystem::on_mouse_move(vec2 mouse_position) {
-	// TODO: Insert cursor tracking functionality. Very similair implementation of angles as A1.
+void WorldSystem::on_mouse_input(int button, int action, int mod) { 
+	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
+	{
+		Motion &motion = registry.motions.get(player);
+		Crosshair &ch = registry.crosshairs.get(crosshair);
+		Weapon &weapon = registry.weapons.get(equipped_weapon);
+		motion.velocity = ch.direction * -1.0f * weapon.recoil;
+		std::cout << "Fire! " << std::endl;
+	}
 }
 
+void WorldSystem::on_mouse_move(vec2 mouse_position) {
+	// TODO: Insert cursor tracking functionality. Very similair implementation of angles as A1.
+	
+	// TODO: check player is still alive
+	Crosshair& ch = registry.crosshairs.get(crosshair);
+	Motion &motion = registry.motions.get(player);
+
+	vec2 difference = mouse_position - motion.position;
+	ch.direction = normalize(difference);
+	ch.angle = atan2(difference.y, difference.x);
+	ch.position = mouse_position;
+	std::cout << "angle: " << ch.angle << std::endl;
+}
 

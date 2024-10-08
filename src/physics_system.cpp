@@ -12,6 +12,7 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
+
 bool collides(const Motion &motion1, const Motion &motion2)
 {
 	// Get bounding boxes

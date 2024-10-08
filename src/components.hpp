@@ -28,6 +28,21 @@ struct Eatable
 
 };
 
+// TODO: Do we need the values saved in this component?
+struct Crosshair
+{
+	float angle = 0; // in rad, relative to x-axis
+	vec2 direction = { 0, 0 }; // unit vector from player entity to crosshair
+	vec2 position = { 0, 0 }; // mouse position
+};
+
+struct Weapon
+{
+	float damage = 0;
+	float rpm = 0;
+	float recoil = 0;
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };

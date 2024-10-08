@@ -20,6 +20,11 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 // the floor
 Entity createFloor(RenderSystem* renderer, vec2 position);
 
+// the crosshair
+Entity createCrosshair();
+
+Entity createWeapon(float damage, float rpm, float recoil);
+
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 

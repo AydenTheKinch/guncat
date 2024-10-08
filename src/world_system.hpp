@@ -42,6 +42,7 @@ public:
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
+	void on_mouse_input(int button, int action, int mod);
 	void on_mouse_move(vec2 pos);
 
 	//place entites in world at game start
@@ -62,8 +63,9 @@ private:
 	float next_eel_spawn;
 	float next_fish_spawn;
 	Entity player;
+	Entity equipped_weapon;
+	Entity crosshair;
 	PlayerInputSystem playerInputSystem;
-
 
 	// music references
 	Mix_Music* background_music;

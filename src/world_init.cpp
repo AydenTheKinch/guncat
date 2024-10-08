@@ -99,6 +99,27 @@ Entity createFloor(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createCrosshair()
+{ 
+	// TODO: add render stuff
+
+	auto entity = Entity();
+	auto& crosshair = registry.crosshairs.emplace(entity);
+
+	return entity;
+}
+
+Entity createWeapon(float damage, float rpm, float recoil) 
+{
+	//TODO: render gun?
+	auto entity = Entity();
+	auto &weapon = registry.weapons.emplace(entity);
+	weapon.damage = damage;
+	weapon.rpm = rpm;
+	weapon.recoil = recoil;
+	return entity;
+}
+
 //Entity createLine(vec2 position, vec2 scale)
 //{
 //	Entity entity = Entity();

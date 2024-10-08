@@ -11,6 +11,8 @@ class ECSRegistry
 
 public:
 	// Manually created list of all components this game has
+	ComponentContainer<Crosshair> crosshairs;
+	ComponentContainer<Weapon> weapons;  
 	ComponentContainer<Floor> floors;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Gravity> gravities;
@@ -28,6 +30,8 @@ public:
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
+		registry_list.push_back(&crosshairs);
+    registry_list.push_back(&weapons);
 		registry_list.push_back(&floors);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&gravities);
