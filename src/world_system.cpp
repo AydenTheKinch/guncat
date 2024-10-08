@@ -127,7 +127,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 //TODO: might want to move this to a dedicated level_system file
 void WorldSystem::create_world() {
-	createFloor(renderer, { window_width_px/2 , window_height_px + 550});
+	createFloor(renderer, { window_width_px/2 , window_height_px + 50});
 	//createFloor(renderer, {200, 200});
 }
 

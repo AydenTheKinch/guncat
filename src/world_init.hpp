@@ -6,10 +6,10 @@
 
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box
-const float PLAYER_BB_WIDTH  = 128.f;
-const float PLAYER_BB_HEIGHT = 128.f;
-const float FLOOR_BB_WIDTH   = 1024.f;	
-const float FLOOR_BB_HEIGHT  = 1024.f;
+const float PLAYER_BB_WIDTH  = 122.f;
+const float PLAYER_BB_HEIGHT = 112.f;
+const float FLOOR_BB_WIDTH = 1024.f * 1.25;
+const float FLOOR_BB_HEIGHT = (1024.f / 4) * 1.25;
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);

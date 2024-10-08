@@ -14,7 +14,6 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.angle = 0.f;
 	motion.velocity = { 0.f, 0.f };
-	//motion.scale *= 10.f;
 	motion.scale = vec2({PLAYER_BB_WIDTH, PLAYER_BB_HEIGHT});
 
 	// adding gravity to player
@@ -83,8 +82,7 @@ Entity createFloor(RenderSystem* renderer, vec2 position)
 	motion.position = position;
 	
 
-	//motion.scale = vec2({ FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT });
-	motion.scale *= 120.f;
+	motion.scale = vec2({ FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT });
 
 	// create an empty Eel component to be able to refer to all eels
 	//registry.deadlys.emplace(entity);
