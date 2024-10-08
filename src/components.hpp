@@ -46,7 +46,7 @@ struct Collision
 
 struct Gravity
 {
-	float gravity = 100.0f;
+	float gravity = 400.0f;
 	float terminal_velocity = 500.0f;
 };
 

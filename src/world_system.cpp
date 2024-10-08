@@ -119,7 +119,6 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 	// Set all states to default
     restart_game();
-	
 }
 
 //TODO: might want to move this to a dedicated level_system file
@@ -159,7 +158,9 @@ void WorldSystem::restart_game() {
 	// create a new Player
 	player = createPlayer(renderer, { 100, window_height_px - 400 });
 	//registry.colors.insert(player, {1, 0.8f, 0.8f});
+
 	create_world();
+
 }
 
 // Compute collisions between entities
@@ -190,17 +191,12 @@ void WorldSystem::handle_collisions() {
 				Motion &motion = registry.motions.get(entity);
 				//
 				float velocityThreshold = 5.0f;
-				if (fabs(motion.velocity.y) < velocityThreshold)
+        
+				if (motion.velocity.y > velocityThreshold)
 				{
-					// if smaller than threshold, stops
-					motion.velocity.y = 0.0f;
-				}
-				else
-				{
-					// if bigger than threshold, bounces
-					std::cout << "bounced!" << std::endl;
-					motion.velocity.y *= -0.5; // revert and slows down
-					std::cout << motion.velocity.y << std::endl;
+					motion.velocity.y = 0.0; // revert and slows down
+					playerInputSystem.isOnGround = true;
+
 				};
 			}
 
@@ -218,6 +214,9 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
+
+	Motion &motion = registry.motions.get(player);
+	playerInputSystem.processInput(motion, key, action, window);
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {

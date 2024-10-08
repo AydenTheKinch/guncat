@@ -12,6 +12,7 @@
 #include <SDL_mixer.h>
 
 #include "render_system.hpp"
+#include "player_input_system.hpp"
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -61,6 +62,8 @@ private:
 	float next_eel_spawn;
 	float next_fish_spawn;
 	Entity player;
+	PlayerInputSystem playerInputSystem;
+
 
 	// music references
 	Mix_Music* background_music;

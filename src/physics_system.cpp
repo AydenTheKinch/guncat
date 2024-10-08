@@ -12,22 +12,19 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
-// This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
-// if the center point of either object is inside the other's bounding-box-circle. You can
-// surely implement a more accurate detection
-bool collides(const Motion& motion1, const Motion& motion2)
+bool collides(const Motion &motion1, const Motion &motion2)
 {
-	vec2 dp = motion1.position - motion2.position;
-	float dist_squared = dot(dp,dp);
-	const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
-	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
-	const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
-	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
-	const float r_squared = max(other_r_squared, my_r_squared);
-	if (dist_squared < r_squared)
-		return true;
-	return false;
+	// Get bounding boxes
+	vec2 box1 = get_bounding_box(motion1);
+	vec2 box2 = get_bounding_box(motion2);
+
+	// Check for AABB overlap
+	bool collision_x = abs(motion1.position.x - motion2.position.x) <= (box1.x / 2.f + box2.x / 2.f);
+	bool collision_y = abs(motion1.position.y - motion2.position.y) <= (box1.y / 2.f + box2.y / 2.f);
+
+	return collision_x && collision_y;
 }
+
 
 void PhysicsSystem::step(float elapsed_ms)
 {
