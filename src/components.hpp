@@ -10,10 +10,16 @@ struct Player
 
 };
 
-// anything that is deadly to the player
+// anything that is deadly to the player on collision
+// All enemy types: bullets, flyer, charger, etc.
 struct Deadly
 {
+	float damage = 1;
+};
 
+struct Enemy
+{
+	// TODO: will have enemy type later
 };
 
 // anything that counts as a floor
@@ -63,6 +69,13 @@ struct Gravity
 {
 	float gravity = 400.0f;
 	float terminal_velocity = 500.0f;
+};
+
+// patrol line on x-axis entity movement is restricted to
+struct PatrolLine
+{
+	vec2 bound1 = { 0, 0 };
+	vec2 bound2 = { 0, 0 };
 };
 
 // Data structure for toggling debug mode
@@ -138,27 +151,31 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	CAT = 0,
-	FLOOR = CAT + 1,
-	TEXTURE_COUNT = FLOOR + 1
+	CAT ,
+	FLOOR,
+	ENEMY_FLYER,
+	ENEMY_CHARGER,
+	ENEMY_BULLET,
+	WEAPON,
+	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
 enum class EFFECT_ASSET_ID {
-	COLOURED = 0,
-	SALMON = COLOURED + 1,
-	TEXTURED = SALMON + 1,
-	WATER = TEXTURED + 1,
-	EFFECT_COUNT = WATER + 1
+	COLOURED ,
+	SALMON,
+	TEXTURED,
+	WATER,
+	EFFECT_COUNT
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
 enum class GEOMETRY_BUFFER_ID {
-	SALMON = 0,
-	SPRITE = SALMON + 1,
-	DEBUG_LINE = SPRITE + 1,
-	SCREEN_TRIANGLE = DEBUG_LINE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	SALMON,
+	SPRITE,
+	DEBUG_LINE,
+	SCREEN_TRIANGLE,
+	GEOMETRY_COUNT
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 

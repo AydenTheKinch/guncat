@@ -107,14 +107,57 @@ Entity createCrosshair()
 	return entity;
 }
 
-Entity createWeapon(float damage, float rpm, float recoil) 
+Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, float recoil)
 {
 	//TODO: render gun?
 	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = vec2{164, 67};
+
 	auto &weapon = registry.weapons.emplace(entity);
 	weapon.damage = damage;
 	weapon.rpm = rpm;
 	weapon.recoil = recoil;
+
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::WEAPON, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 bound1, vec2 bound2)
+{ 
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Setting initial motion values
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = {100.f, 0.f};
+	motion.scale = vec2({ ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT });
+
+	// TODO: add constructor to component to pass args in during emplace to reduce writes
+	PatrolLine &patrolLine = registry.patrolLines.emplace(entity);
+	patrolLine.bound1 = bound1;
+	patrolLine.bound2 = bound2;
+
+	// create an empty Player component for our character
+	registry.deadlys.emplace(entity);
+	registry.enemies.emplace(entity);
+	registry.renderRequests.insert(entity,
+								   {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
 	return entity;
 }
 

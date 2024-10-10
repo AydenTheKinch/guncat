@@ -24,6 +24,8 @@ public:
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<Eatable> eatables;
 	ComponentContainer<Deadly> deadlys;
+	ComponentContainer<Enemy> enemies;
+	ComponentContainer<PatrolLine> patrolLines;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 
@@ -31,7 +33,7 @@ public:
 	ECSRegistry()
 	{
 		registry_list.push_back(&crosshairs);
-    registry_list.push_back(&weapons);
+		registry_list.push_back(&weapons);
 		registry_list.push_back(&floors);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&gravities);
@@ -43,6 +45,8 @@ public:
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&eatables);
 		registry_list.push_back(&deadlys);
+		registry_list.push_back(&enemies);
+		registry_list.push_back(&patrolLines);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 	}

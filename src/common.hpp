@@ -5,6 +5,7 @@
 #include <tuple>
 #include <vector>
 #include <iostream>
+#include <random>
 
 // glfw (OpenGL)
 #define NOMINMAX
@@ -49,3 +50,6 @@ struct Transform {
 };
 
 bool gl_has_errors();
+
+// Random number generation utilty
+int random_int(int min, int max);

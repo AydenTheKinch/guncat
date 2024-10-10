@@ -57,3 +57,12 @@ bool gl_has_errors()
 
 	return true;
 }
+
+static std::random_device rd;
+static std::mt19937 gen(rd());
+
+int random_int(int min, int max)
+{
+	std::uniform_int_distribution<int> dist(min, max);
+	return dist(gen);
+}

@@ -65,7 +65,16 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 
 void RenderSystem::initializeGlTextures()
 {
-    glGenTextures((GLsizei)texture_gl_handles.size(), texture_gl_handles.data());
+	// Make sure these paths remain in sync with the associated enumerators.
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT] = textures_path("gun_cat.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("texture_stone.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_normal.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BULLET] = textures_path("enemy_bullet.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON] = textures_path("weapon.png");
+
+
+	glGenTextures((GLsizei)texture_gl_handles.size(), texture_gl_handles.data());
 
     for(uint i = 0; i < texture_paths.size(); i++)
     {

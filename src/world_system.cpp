@@ -138,6 +138,34 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "Points: " << points;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
+	// update the player's position
+	Motion &player_motion = registry.motions.get(player);
+	vec2 player_position = player_motion.position;
+
+	// make the weapon follow the player
+	if (registry.motions.has(equipped_weapon))
+	{
+		Motion &weapon_motion = registry.motions.get(equipped_weapon);
+		// set the weapon's position to be player's loc + offset
+		weapon_motion.position = player_position + vec2(0, 15.0f);
+	}
+
+	// // update recoil timer
+	//if (recoil_timer > 0.0f)
+	//{
+	//	recoil_timer -= elapsed_ms_since_last_update; 
+	//	if (recoil_timer <= 0.0f)
+	//	{
+	//		// recoil timer finished, reset weapon position
+	//		if (registry.motions.has(equipped_weapon))
+	//		{
+	//			Motion &weapon_motion = registry.motions.get(equipped_weapon);
+	//			weapon_motion.position.x += recoil_distance; // reset to original position
+	//		}
+	//	}
+	//}
+
+
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -167,7 +195,11 @@ void WorldSystem::restart_game() {
 	crosshair = createCrosshair();
 
 	//create gun
-	equipped_weapon = createWeapon(200.0, 250.0, 250.0);
+	equipped_weapon = createWeapon(renderer,{ 100, 100 }, 200.0, 250.0, 250.0);
+
+	// create flyer enemy - location hardcoded for now
+	createEnemyFlyer(renderer, {window_width_px - 400, window_height_px - 300}, {100, window_height_px - 300},
+					 {window_width_px - 100, window_height_px - 300});
 
 	create_world();
 }
@@ -207,6 +239,12 @@ void WorldSystem::handle_collisions() {
 					playerInputSystem.isOnGround = true;
 
 				};
+			}
+
+			if (registry.deadlys.has(entity_other))
+			{
+				// just restart game on enemy collision for now
+				restart_game();
 			}
 
 		}
@@ -251,6 +289,16 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 		Crosshair &ch = registry.crosshairs.get(crosshair);
 		Weapon &weapon = registry.weapons.get(equipped_weapon);
 		motion.velocity = ch.direction * -1.0f * weapon.recoil;
+
+		//recoil update
+		//if (registry.motions.has(equipped_weapon))
+		//{
+		//	Motion &weapon_motion = registry.motions.get(equipped_weapon);
+		//	weapon_motion.position.x -= recoil_distance;
+		//}
+
+		//recoil_timer = recoil_duration;
+
 		std::cout << "Fire! " << std::endl;
 	}
 }
@@ -266,6 +314,12 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	ch.direction = normalize(difference);
 	ch.angle = atan2(difference.y, difference.x);
 	ch.position = mouse_position;
-	std::cout << "angle: " << ch.angle << std::endl;
+	// std::cout << "angle: " << ch.angle << std::endl;
+
+	if (registry.motions.has(equipped_weapon))
+	{
+		Motion &weapon_motion = registry.motions.get(equipped_weapon);
+		weapon_motion.angle = ch.angle;
+	}
 }
 
