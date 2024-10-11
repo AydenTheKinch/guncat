@@ -20,7 +20,7 @@ void AISystem::step(float elapsed_ms)
 			motion.scale.x *= -1;
 			motion.velocity.x *= -1;
 		}
-		else 
+		else
 		{
 			// random direction change for M1 - TODO: replace in M2 with player detection ai logic
 			if (random_int(0, 1000) < 5)

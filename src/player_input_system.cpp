@@ -1,6 +1,7 @@
 // PlayerInput.cpp
 //#include <GLFW/glfw3.h>
 #include "player_input_system.hpp"
+#include "tiny_ecs_registry.hpp"
 
 PlayerInputSystem::PlayerInputSystem()
 {

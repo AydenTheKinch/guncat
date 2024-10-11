@@ -133,7 +133,7 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, f
 }
 
 Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 bound1, vec2 bound2)
-{ 
+{
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object

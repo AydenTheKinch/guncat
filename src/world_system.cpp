@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 
+#include "bullet_system.hpp"
 #include "physics_system.hpp"
 
 // create the underwater world
@@ -102,12 +103,14 @@ GLFWwindow* WorldSystem::create_window() {
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
+	gunshot_sound = Mix_LoadWAV(audio_path("gunshot_sound.wav").c_str());
 
-	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr || gunshot_sound == nullptr) {
+		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s \n make sure the data directory is present",
 			audio_path("music.wav").c_str(),
 			audio_path("death_sound.wav").c_str(),
-			audio_path("eat_sound.wav").c_str());
+			audio_path("eat_sound.wav").c_str(),
+			audio_path("gunshot_sound.wav").c_str());
 		return nullptr;
 	}
 
@@ -153,7 +156,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// // update recoil timer
 	//if (recoil_timer > 0.0f)
 	//{
-	//	recoil_timer -= elapsed_ms_since_last_update; 
+	//	recoil_timer -= elapsed_ms_since_last_update;
 	//	if (recoil_timer <= 0.0f)
 	//	{
 	//		// recoil timer finished, reset weapon position
@@ -192,7 +195,7 @@ void WorldSystem::restart_game() {
 	//registry.colors.insert(player, {1, 0.8f, 0.8f});
 
 	// crate a new Crosshair
-	crosshair = createCrosshair();
+	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
 	//create gun
 	equipped_weapon = createWeapon(renderer,{ 100, 100 }, 200.0, 250.0, 250.0);
@@ -231,13 +234,11 @@ void WorldSystem::handle_collisions() {
 				// TODO: should move bounce behavior out of world_system.cpp
 				Motion &motion = registry.motions.get(entity);
 				//
-				float velocityThreshold = 5.0f;
-        
-				if (motion.velocity.y > velocityThreshold)
-				{
-					motion.velocity.y = 0.0; // revert and slows down
-					playerInputSystem.isOnGround = true;
 
+				if (motion.velocity.y > 0)
+				{
+					motion.velocity.y = 0.0;
+					playerInputSystem.isOnGround = true;
 				};
 			}
 
@@ -246,7 +247,14 @@ void WorldSystem::handle_collisions() {
 				// just restart game on enemy collision for now
 				restart_game();
 			}
+		}
+		else if(registry.bullets.has(entity))
+		{
+			if(registry.players.has(entity_other) || registry.weapons.has(entity_other)) continue;
 
+			registry.remove_all_components_of(entity);
+
+			if(registry.deadlys.has(entity_other)) registry.remove_all_components_of(entity_other);
 		}
 	}
 
@@ -289,17 +297,8 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 		Crosshair &ch = registry.crosshairs.get(crosshair);
 		Weapon &weapon = registry.weapons.get(equipped_weapon);
 		motion.velocity = ch.direction * -1.0f * weapon.recoil;
-
-		//recoil update
-		//if (registry.motions.has(equipped_weapon))
-		//{
-		//	Motion &weapon_motion = registry.motions.get(equipped_weapon);
-		//	weapon_motion.position.x -= recoil_distance;
-		//}
-
-		//recoil_timer = recoil_duration;
-
-		std::cout << "Fire! " << std::endl;
+		bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
+		Mix_PlayChannel(-1, gunshot_sound, 0);
 	}
 }
 

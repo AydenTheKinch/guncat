@@ -3,6 +3,7 @@
 #include <vector>
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
+#include "bullet_component.hpp"
 
 // Player component
 struct Player
@@ -151,12 +152,15 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	CAT ,
+	CAT,
 	FLOOR,
 	ENEMY_FLYER,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,
 	WEAPON,
+	BULLET_LONG,
+	BULLET_SHORT,
+	BULLET_ROUND,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

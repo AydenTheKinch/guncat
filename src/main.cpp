@@ -6,6 +6,7 @@
 #include <chrono>
 
 // internal
+#include "cleanup_system.hpp"
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
@@ -23,6 +24,10 @@ int main()
 	GravitySystem gravity;
 	PhysicsSystem physics;
 	AISystem ai;
+	CleanupSystem cleanup;
+
+	float buffered_elapsed_ms = 0;
+	const float slower_update_tick_ms = 1000.f;
 
 
 	// Initializing window
@@ -55,6 +60,14 @@ int main()
 		world.handle_collisions();
 		ai.step(elapsed_ms);
 		physics.step(elapsed_ms);
+
+		buffered_elapsed_ms += elapsed_ms;
+
+		if(buffered_elapsed_ms >= slower_update_tick_ms)
+		{
+			cleanup.cleanup();
+			buffered_elapsed_ms = 0;
+		}
 
 		renderer.draw();
 	}

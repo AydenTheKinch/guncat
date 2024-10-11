@@ -39,7 +39,12 @@ if (IS_OS_MAC)
   link_directories(/opt/homebrew/lib)
 endif()
 
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES}
+        src/bullet_component.hpp
+        src/cleanup_system.cpp
+        src/cleanup_system.hpp
+        src/bullet_system.cpp
+        src/bullet_system.hpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream
