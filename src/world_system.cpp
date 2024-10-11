@@ -8,6 +8,7 @@
 
 #include "bullet_system.hpp"
 #include "physics_system.hpp"
+#include "weapon_system.hpp"
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -131,7 +132,6 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 //TODO: might want to move this to a dedicated level_system file
 void WorldSystem::create_world() {
 	createFloor(renderer, { window_width_px/2 , window_height_px + 50});
-	//createFloor(renderer, {200, 200});
 }
 
 // Update our game world
@@ -140,34 +140,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
-
-	// update the player's position
-	Motion &player_motion = registry.motions.get(player);
-	vec2 player_position = player_motion.position;
-
-	// make the weapon follow the player
-	if (registry.motions.has(equipped_weapon))
-	{
-		Motion &weapon_motion = registry.motions.get(equipped_weapon);
-		// set the weapon's position to be player's loc + offset
-		weapon_motion.position = player_position + vec2(0, 15.0f);
-	}
-
-	// // update recoil timer
-	//if (recoil_timer > 0.0f)
-	//{
-	//	recoil_timer -= elapsed_ms_since_last_update;
-	//	if (recoil_timer <= 0.0f)
-	//	{
-	//		// recoil timer finished, reset weapon position
-	//		if (registry.motions.has(equipped_weapon))
-	//		{
-	//			Motion &weapon_motion = registry.motions.get(equipped_weapon);
-	//			weapon_motion.position.x += recoil_distance; // reset to original position
-	//		}
-	//	}
-	//}
-
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
@@ -197,8 +169,9 @@ void WorldSystem::restart_game() {
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
-	//create gun
-	equipped_weapon = createWeapon(renderer,{ 100, 100 }, 200.0, 250.0, 250.0);
+	//create weapon
+	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0));
+	equipped_weapon = weapon_system.get_equipped_weapon();
 
 	// create flyer enemy - location hardcoded for now
 	createEnemyFlyer(renderer, {window_width_px - 400, window_height_px - 300}, {100, window_height_px - 300},
@@ -297,8 +270,11 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 		Crosshair &ch = registry.crosshairs.get(crosshair);
 		Weapon &weapon = registry.weapons.get(equipped_weapon);
 		motion.velocity = ch.direction * -1.0f * weapon.recoil;
+		std::cout << "Fire! " << std::endl;
+
 		bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
 		Mix_PlayChannel(-1, gunshot_sound, 0);
+
 	}
 }
 
@@ -314,11 +290,10 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	ch.angle = atan2(difference.y, difference.x);
 	ch.position = mouse_position;
 	// std::cout << "angle: " << ch.angle << std::endl;
-
-	if (registry.motions.has(equipped_weapon))
-	{
-		Motion &weapon_motion = registry.motions.get(equipped_weapon);
-		weapon_motion.angle = ch.angle;
-	}
+	
+	// update weapon angle
+	weapon_system.updateWeaponAngle(equipped_weapon, ch.angle);
+	
+	
 }
 

@@ -109,7 +109,6 @@ Entity createCrosshair()
 
 Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, float recoil)
 {
-	//TODO: render gun?
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
@@ -119,7 +118,7 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, f
 	Motion &motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.f;
-	motion.scale = vec2{164, 67};
+	motion.scale = vec2{WEAPON_BB_WIDTH, WEAPON_BB_HEIGHT};
 
 	auto &weapon = registry.weapons.emplace(entity);
 	weapon.damage = damage;

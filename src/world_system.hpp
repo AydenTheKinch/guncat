@@ -39,12 +39,6 @@ public:
 	// Should the game be over ?
 	bool is_over()const;
 
-	//recoil timer
-	float recoil_timer = 0.0f;
-	float recoil_distance = -10.0f;
-	const float recoil_duration = 0.5f; 
-
-
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);

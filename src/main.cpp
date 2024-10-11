@@ -6,12 +6,15 @@
 #include <chrono>
 
 // internal
+#include "tiny_ecs_registry.hpp"
 #include "cleanup_system.hpp"
+
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
 #include "gravity_system.hpp"
 #include "ai_system.hpp"
+#include "weapon_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -60,6 +63,8 @@ int main()
 		world.handle_collisions();
 		ai.step(elapsed_ms);
 		physics.step(elapsed_ms);
+		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
+	
 
 		buffered_elapsed_ms += elapsed_ms;
 

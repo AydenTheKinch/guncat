@@ -16,6 +16,8 @@ const float ENEMY_CHARGER_BB_WIDTH = 110.f;
 const float ENEMY_CHARGER_BB_HEIGHT = 97.f;
 const float ENEMY_BULLET_BB_WIDTH = 53.f;
 const float ENEMY_BULLET_BB_HEIGHT = 53.f;
+const float WEAPON_BB_WIDTH = 164.f;
+const float WEAPON_BB_HEIGHT = 67.f;
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
