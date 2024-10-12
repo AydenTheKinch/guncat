@@ -1,5 +1,6 @@
 // internal
 #include "render_system.hpp"
+#include "camera_system.hpp"
 #include <SDL.h>
 
 #include "tiny_ecs_registry.hpp"
@@ -183,6 +184,9 @@ void RenderSystem::draw()
 							  // sprites back to front
 	gl_has_errors();
 	mat3 projection_2D = createProjectionMatrix();
+	auto camera = registry.cameras.entities[0];
+	mat3 view_2D = CameraSystem::createViewMatrix(camera);
+	mat3 pv_matrix = projection_2D * view_2D;
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
@@ -190,7 +194,7 @@ void RenderSystem::draw()
 			continue;
 		// Note, its not very efficient to access elements indirectly via the entity
 		// albeit iterating through all Sprites in sequence. A good point to optimize
-		drawTexturedMesh(entity, projection_2D);
+		drawTexturedMesh(entity, pv_matrix);
 	}
 
 	// Truely render to the screen

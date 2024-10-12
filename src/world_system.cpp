@@ -317,18 +317,38 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 
 }
 
-void WorldSystem::on_mouse_move(vec2 mouse_position) {
-	// TODO: Insert cursor tracking functionality. Very similair implementation of angles as A1.
-	
-	// TODO: check player is still alive
-	Crosshair& ch = registry.crosshairs.get(crosshair);
+void WorldSystem::on_mouse_move(vec2 mouse_position)
+{
+	Entity camera_entity = registry.cameras.entities[0];
+	vec2 camera_pos = registry.cameras.get(camera_entity).position;
+
+	// adjust calculations by camera position
+	float tx = -camera_pos.x + window_width_px / 2.0f; 
+	float ty = -camera_pos.y + window_height_px / 2.0f;
+
+	// Convert the mouse position from screen space to world space
+	mat3 view = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {tx, ty, 1.f}};
+
+	mat3 inverse_view = inverse(view); // Get the inverse of the view matrix, not 100% sure why but it works
+
+	// Convert mouse position from screen space to world coordinates
+	vec3 mouse_world = inverse_view * vec3(mouse_position, 1.0f);
+
 	Motion &motion = registry.motions.get(player);
+
+	vec2 player_position = motion.position;
+
+	vec2 difference = vec2(mouse_world.x, mouse_world.y) - player_position;
+
 	Motion &gun_motion = registry.motions.get(equipped_weapon);
 
-	vec2 difference = mouse_position - motion.position;
+
+	Crosshair &ch = registry.crosshairs.get(crosshair);
 	ch.direction = normalize(difference);
+
 	ch.angle = atan2(difference.y, difference.x);
-	ch.position = mouse_position;
+
+	ch.position = vec2(mouse_world.x, mouse_world.y);
 
 	if (abs(ch.angle) > 1.5)
 	{

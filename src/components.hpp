@@ -51,6 +51,13 @@ struct Eatable
 
 };
 
+// the camera position
+struct Camera
+{
+	vec2 position = {0, 0};
+	float zoom = 0.85;
+};
+
 // TODO: Do we need the values saved in this component?
 struct Crosshair
 {

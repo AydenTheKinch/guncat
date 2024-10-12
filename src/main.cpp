@@ -13,6 +13,7 @@
 #include "render_system.hpp"
 #include "world_system.hpp"
 #include "gravity_system.hpp"
+#include "camera_system.hpp"
 #include "ai_system.hpp"
 #include "weapon_system.hpp"
 
@@ -28,6 +29,7 @@ int main()
 	RenderSystem renderer;
 	GravitySystem gravity;
 	PhysicsSystem physics;
+	CameraSystem cameras;
 	AISystem ai;
 	CleanupSystem cleanup;
 
@@ -43,6 +45,8 @@ int main()
 		getchar();
 		return EXIT_FAILURE;
 	}
+
+	cameras.createCamera();
 
 	// initialize the main systems
 	renderer.init(window);
@@ -68,6 +72,7 @@ int main()
 		gravity.step(elapsed_ms);
 		world.handle_collisions();
 		ai.step(elapsed_ms);
+    cameras.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
