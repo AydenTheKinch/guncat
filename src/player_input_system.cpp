@@ -11,27 +11,112 @@ PlayerInputSystem::PlayerInputSystem()
 
 void PlayerInputSystem::processKeyInput(Motion& motion, int key, int action, GLFWwindow *window)
 {
+	static bool a_key_was_pressed = false;
+	static bool d_key_was_pressed = false;
+
 	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
 	int a_key = glfwGetKey(window, GLFW_KEY_A);
 	int d_key = glfwGetKey(window, GLFW_KEY_D);
 
 	float movement_speed = 100.f;
 	float jump_speed = 400.02f;
+	float momentum_boost = 50.f; 
+	float momentum_slow = 100.f; 
+	float max_velocity = 300.f; 
+	float friction = 0.98f; 
 
-	// Reset velocity
-	motion.velocity.x = 0;
+	
+	bool isUnderMomentum = fabs(motion.velocity.x) > movement_speed;
 
-	// Move left
-	if (a_key == GLFW_PRESS)
+	// Movement to the left
+	if (a_key == GLFW_PRESS && d_key == GLFW_RELEASE)
 	{
-		motion.velocity.x -= movement_speed;
+		if (isUnderMomentum && motion.velocity.x < 0)
+		{
+			// Add momentum boost if moving left due to a shot
+			motion.velocity.x -= momentum_boost;
+		}
+		else if (isUnderMomentum && motion.velocity.x > 0)
+		{
+			// Counter-strafe to slow down momentum to the right
+			motion.velocity.x -= momentum_slow;
+		}
+		else
+		{
+			// Regular left movement
+			motion.velocity.x = -movement_speed;
+		}
+
+		// Clamp to maximum velocity
+		if (motion.velocity.x < -max_velocity)
+		{
+			motion.velocity.x = -max_velocity;
+		}
+
+		a_key_was_pressed = true;
+	}
+	else if (a_key == GLFW_RELEASE && a_key_was_pressed)
+	{
+		a_key_was_pressed = false;
 	}
 
-	// Move right
-	if (d_key == GLFW_PRESS)
+	// Movement to the right
+	if (d_key == GLFW_PRESS && a_key == GLFW_RELEASE)
 	{
-		motion.velocity.x += movement_speed;
+		if (isUnderMomentum && motion.velocity.x > 0)
+		{
+			// Add momentum boost if moving right due to a shot
+			motion.velocity.x += momentum_boost;
+		}
+		else if (isUnderMomentum && motion.velocity.x < 0)
+		{
+			// Counter-strafe to slow down momentum to the left
+			motion.velocity.x += momentum_slow;
+		}
+		else
+		{
+			// Regular right movement
+			motion.velocity.x = movement_speed;
+		}
+
+		// Clamp to maximum velocity cap
+		if (motion.velocity.x > max_velocity)
+		{
+			motion.velocity.x = max_velocity;
+		}
+
+		d_key_was_pressed = true;
 	}
+	else if (d_key == GLFW_RELEASE && d_key_was_pressed)
+	{
+		d_key_was_pressed = false;
+	}
+
+	// If both A and D are pressed, stop horizontal 
+	if (a_key == GLFW_PRESS && d_key == GLFW_PRESS)
+	{
+		motion.velocity.x = 0;
+		a_key_was_pressed = false;
+		d_key_was_pressed = false;
+	}
+
+	// Apply friction when no keys are pressed
+	if (a_key == GLFW_RELEASE && d_key == GLFW_RELEASE)
+	{
+		if (isUnderMomentum)
+		{
+			motion.velocity.x *= friction;
+			if (fabs(motion.velocity.x) < 1.f)
+			{
+				motion.velocity.x = 0;
+			}
+		}
+		else
+		{
+			motion.velocity.x = 0; 
+		}
+	}
+
 
 	// Jump
 	if (space_key == GLFW_PRESS && isOnGround == true)

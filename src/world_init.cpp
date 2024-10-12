@@ -82,7 +82,9 @@ Entity createFloor(RenderSystem* renderer, vec2 position)
 	motion.position = position;
 	
 
+
 	motion.scale = vec2({ FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT });
+
 
 	// create an empty Eel component to be able to refer to all eels
 	//registry.deadlys.emplace(entity);

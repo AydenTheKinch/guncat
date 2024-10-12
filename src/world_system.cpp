@@ -274,8 +274,6 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 	Crosshair &ch = registry.crosshairs.get(crosshair);
 	playerInputSystem.processMouseInput(motion, weapon, ch, button, action, window);
 
-
-	
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
@@ -290,6 +288,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	ch.direction = normalize(difference);
 	ch.angle = atan2(difference.y, difference.x);
 	ch.position = mouse_position;
+
 	if (abs(ch.angle) > 1.5)
 	{
 		motion.scale = vec2{-PLAYER_BB_WIDTH, PLAYER_BB_HEIGHT};
@@ -303,7 +302,6 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	
 	// update weapon angle
 	weapon_system.updateWeaponAngle(equipped_weapon, ch.angle);
-	
-	
+
 }
 
