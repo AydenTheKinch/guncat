@@ -99,6 +99,65 @@ Entity createFloor(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+// TODO: maybe overload this later to create moving floors with velocity param.
+Entity createCeiling(RenderSystem *renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Add floor
+	registry.ceilings.emplace(entity);
+
+	// Initialize the motion
+	// Should floors have motion? Actually could be nice for moving platforms and stuff.
+	auto &motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = {0, 0};
+	motion.position = position;
+
+
+	motion.scale = vec2({FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT});
+
+	// create an empty Eel component to be able to refer to all eels
+	// registry.deadlys.emplace(entity);
+	registry.renderRequests.insert(entity,
+								   {TEXTURE_ASSET_ID::FLOOR, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity createWall(RenderSystem *renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Add wall
+	registry.walls.emplace(entity);
+
+	// Initialize the motion
+	auto &motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = {0, 0};
+	motion.position = position;
+
+
+	motion.scale = vec2({WALL_BB_WIDTH, WALL_BB_HEIGHT});
+
+	// create an empty Eel component to be able to refer to all eels
+	// registry.deadlys.emplace(entity);
+	registry.renderRequests.insert(entity,
+								   {TEXTURE_ASSET_ID::WALL, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+
 Entity createCrosshair()
 { 
 	// TODO: add render stuff

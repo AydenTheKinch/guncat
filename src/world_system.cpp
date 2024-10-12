@@ -132,7 +132,14 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 //TODO: might want to move this to a dedicated level_system file
 void WorldSystem::create_world() {
-	createFloor(renderer, { window_width_px/2 , window_height_px + 50});
+	// floor
+	createFloor(renderer, {window_width_px / 2, window_height_px + 50});
+	// ceiling
+	createCeiling(renderer, {window_width_px / 2, -125});
+	// right wall
+	createWall(renderer, {window_width_px + 120, window_height_px - 150});
+	// left wall
+	createWall(renderer, {-130, window_height_px - 150});
 }
 
 // Update our game world
@@ -206,17 +213,50 @@ void WorldSystem::handle_collisions() {
 	
 			//}
 
+			// TODO: should move bounce behavior out of world_system.cpp
+			Motion &motion = registry.motions.get(entity);
+
+			if(registry.ceilings.has(entity_other)){
+				if (motion.velocity.y < 0)
+				{
+					motion.velocity.y = 0.0;
+					motion.position.y += 5.0;
+				}
+				
+			}
+
 			if (registry.floors.has(entity_other))
 			{
-				// TODO: should move bounce behavior out of world_system.cpp
-				Motion &motion = registry.motions.get(entity);
-				//
-
+			
 				if (motion.velocity.y > 0)
 				{
 					motion.velocity.y = 0.0;
 					playerInputSystem.isOnGround = true;
-				};
+				}
+				/*else if (motion.velocity.y < 0)
+				{
+					motion.velocity.y = 0.0;
+					motion.position.y += 5.0;
+				}*/
+			}
+
+			if (registry.walls.has(entity_other))
+			{
+				// TODO: should move bounce behavior out of world_system.cpp
+				Motion &motion = registry.motions.get(entity);
+
+				if (motion.velocity.x > 0)
+				{
+					std::cout << "Colliding with wall!" << std::endl;
+					motion.velocity.x = 0.0;
+					motion.position.x -= 5.0;
+				}
+				else if (motion.velocity.x < 0)
+				{
+					std::cout << "Colliding with wall!" << std::endl;
+					motion.velocity.x = 0.0;
+					motion.position.x += 5.0;
+				}
 			}
 
 			if (registry.deadlys.has(entity_other))

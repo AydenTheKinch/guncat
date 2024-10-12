@@ -32,6 +32,19 @@ struct Floor
 
 };
 
+// anything that counts as a wall
+struct Wall
+{
+
+};
+
+// anything that counts as a ceiling
+struct Ceiling
+{
+
+};
+
+
 // anything the player can eat
 struct Eatable
 {
@@ -163,6 +176,7 @@ struct Mesh
 enum class TEXTURE_ASSET_ID {
 	CAT,
 	FLOOR,
+	WALL,
 	ENEMY_FLYER,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,

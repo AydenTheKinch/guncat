@@ -18,6 +18,9 @@ const float ENEMY_BULLET_BB_WIDTH = 53.f;
 const float ENEMY_BULLET_BB_HEIGHT = 53.f;
 const float WEAPON_BB_WIDTH = 164.f;
 const float WEAPON_BB_HEIGHT = 67.f;
+const float WALL_BB_WIDTH = (1024.f / 4) * 1.25;
+const float WALL_BB_HEIGHT = 1024.f * 1.25;
+
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
@@ -27,6 +30,11 @@ Entity createFish(RenderSystem* renderer, vec2 position);
 
 // the floor
 Entity createFloor(RenderSystem* renderer, vec2 position);
+
+// the wall
+Entity createWall(RenderSystem *renderer, vec2 position);
+
+Entity createCeiling(RenderSystem *renderer, vec2 position);
 
 // the crosshair
 Entity createCrosshair();

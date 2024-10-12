@@ -14,6 +14,8 @@ public:
 	ComponentContainer<Crosshair> crosshairs;
 	ComponentContainer<Weapon> weapons;  
 	ComponentContainer<Floor> floors;
+	ComponentContainer<Wall> walls;
+	ComponentContainer<Ceiling> ceilings;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Gravity> gravities;
 	ComponentContainer<Motion> motions;
@@ -36,6 +38,8 @@ public:
 		registry_list.push_back(&crosshairs);
 		registry_list.push_back(&weapons);
 		registry_list.push_back(&floors);
+		registry_list.push_back(&walls);
+		registry_list.push_back(&ceilings);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&gravities);
 		registry_list.push_back(&motions);

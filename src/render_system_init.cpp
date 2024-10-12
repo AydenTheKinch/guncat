@@ -68,6 +68,7 @@ void RenderSystem::initializeGlTextures()
 	// Make sure these paths remain in sync with the associated enumerators.
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT] = textures_path("gun_cat.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("texture_stone.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::WALL] = textures_path("wall.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_normal.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BULLET] = textures_path("enemy_bullet.png");
