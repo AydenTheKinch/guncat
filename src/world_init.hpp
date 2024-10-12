@@ -35,7 +35,7 @@ Entity createWeapon(RenderSystem* renderer, vec2 pos, float damage, float rpm, f
 
 // the flyer enemy 
 // TODO: probably overload it to support multiple enemy types
-Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 bound1, vec2 bound2);
+Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 right_point);
 
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);

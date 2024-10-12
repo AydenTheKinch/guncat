@@ -131,8 +131,8 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, f
 	return entity;
 }
 
-Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 bound1, vec2 bound2)
-{
+Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 right_point)
+{ 
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
@@ -147,9 +147,10 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 bound1, vec2 boun
 	motion.scale = vec2({ ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT });
 
 	// TODO: add constructor to component to pass args in during emplace to reduce writes
-	PatrolLine &patrolLine = registry.patrolLines.emplace(entity);
-	patrolLine.bound1 = bound1;
-	patrolLine.bound2 = bound2;
+	PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
+	patrolBox.top_left_point = left_point;
+	patrolBox.bottom_right_point = right_point;
+	patrolBox.patrol_line = {0, pos.y};
 
 	// create an empty Player component for our character
 	registry.deadlys.emplace(entity);

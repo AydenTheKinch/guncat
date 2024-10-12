@@ -173,9 +173,12 @@ void WorldSystem::restart_game() {
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
-	// create flyer enemy - location hardcoded for now
-	createEnemyFlyer(renderer, {window_width_px - 400, window_height_px - 300}, {100, window_height_px - 300},
-					 {window_width_px - 100, window_height_px - 300});
+	// create enemies - location hardcoded for now
+	createEnemyFlyer(renderer, {window_width_px - 500, window_height_px - 500}, {window_width_px - 700, 100},
+					 {window_width_px - 100, window_height_px - 200});
+	createEnemyFlyer(renderer, {window_width_px - 100, window_height_px - 200}, {200, window_height_px - 200},
+					   {window_width_px - 100, window_height_px - 200});
+
 
 	create_world();
 }

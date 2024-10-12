@@ -5,6 +5,8 @@
 #include "../ext/stb_image/stb_image.h"
 #include "bullet_component.hpp"
 
+#include "ai_system_types.hpp"
+
 // Player component
 struct Player
 {
@@ -20,7 +22,8 @@ struct Deadly
 
 struct Enemy
 {
-	// TODO: will have enemy type later
+	ENEMY_TYPE enemy_type = ENEMY_TYPE::FLYER;
+	AI_STATE ai_state = AI_STATE::PATROL;
 };
 
 // anything that counts as a floor
@@ -72,11 +75,12 @@ struct Gravity
 	float terminal_velocity = 500.0f;
 };
 
-// patrol line on x-axis entity movement is restricted to
-struct PatrolLine
+// player detection box
+struct PatrolBox
 {
-	vec2 bound1 = { 0, 0 };
-	vec2 bound2 = { 0, 0 };
+	vec2 top_left_point = { 0, 0 };
+	vec2 bottom_right_point = { 0, 0 };
+	vec2 patrol_line = { 1, 1 }; // axis line to patrol on; x != y; one axis must be zero and other must be a non-zero value
 };
 
 // Data structure for toggling debug mode

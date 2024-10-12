@@ -26,7 +26,7 @@ public:
 	ComponentContainer<Eatable> eatables;
 	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<Enemy> enemies;
-	ComponentContainer<PatrolLine> patrolLines;
+	ComponentContainer<PatrolBox> patrolBoxes;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 
@@ -48,7 +48,7 @@ public:
 		registry_list.push_back(&eatables);
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&enemies);
-		registry_list.push_back(&patrolLines);
+		registry_list.push_back(&patrolBoxes);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 	}
