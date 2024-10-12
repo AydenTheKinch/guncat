@@ -104,14 +104,15 @@ GLFWwindow* WorldSystem::create_window() {
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
-	gunshot_sound = Mix_LoadWAV(audio_path("gunshot_sound.wav").c_str());
 
-	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr || gunshot_sound == nullptr) {
+
+	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s \n make sure the data directory is present",
-			audio_path("music.wav").c_str(),
-			audio_path("death_sound.wav").c_str(),
-			audio_path("eat_sound.wav").c_str(),
-			audio_path("gunshot_sound.wav").c_str());
+		audio_path("music.wav").c_str(),
+		audio_path("death_sound.wav").c_str(),
+		audio_path("eat_sound.wav").c_str(),
+		audio_path("gunshot_sound.wav").c_str(),
+		audio_path("mag_empty_sound.wav").c_str());
 		return nullptr;
 	}
 
@@ -170,7 +171,7 @@ void WorldSystem::restart_game() {
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
 	//create weapon
-	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0));
+	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0, 5, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
 	// create enemies - location hardcoded for now
@@ -247,7 +248,7 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	Motion &motion = registry.motions.get(player);
-	playerInputSystem.processInput(motion, key, action, window);
+	playerInputSystem.processKeyInput(motion, key, action, window);
   
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
@@ -266,19 +267,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 }
 
-void WorldSystem::on_mouse_input(int button, int action, int mod) { 
-	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
-	{
-		Motion &motion = registry.motions.get(player);
-		Crosshair &ch = registry.crosshairs.get(crosshair);
-		Weapon &weapon = registry.weapons.get(equipped_weapon);
-		motion.velocity = ch.direction * -1.0f * weapon.recoil;
-		std::cout << "Fire! " << std::endl;
 
-		bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
-		Mix_PlayChannel(-1, gunshot_sound, 0);
+void WorldSystem::on_mouse_input(int button, int action, int mod) {
+	Weapon &weapon = registry.weapons.get(equipped_weapon);
+	Motion &motion = registry.motions.get(player);
+	Crosshair &ch = registry.crosshairs.get(crosshair);
+	playerInputSystem.processMouseInput(motion, weapon, ch, button, action, window);
 
-	}
+
+	
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
@@ -287,12 +284,22 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// TODO: check player is still alive
 	Crosshair& ch = registry.crosshairs.get(crosshair);
 	Motion &motion = registry.motions.get(player);
+	Motion &gun_motion = registry.motions.get(equipped_weapon);
 
 	vec2 difference = mouse_position - motion.position;
 	ch.direction = normalize(difference);
 	ch.angle = atan2(difference.y, difference.x);
 	ch.position = mouse_position;
-	// std::cout << "angle: " << ch.angle << std::endl;
+	if (abs(ch.angle) > 1.5)
+	{
+		motion.scale = vec2{-PLAYER_BB_WIDTH, PLAYER_BB_HEIGHT};
+		gun_motion.scale = vec2{WEAPON_BB_WIDTH, -WEAPON_BB_HEIGHT};
+	}
+	else
+	{
+		motion.scale = vec2{PLAYER_BB_WIDTH, PLAYER_BB_HEIGHT};
+		gun_motion.scale = vec2{WEAPON_BB_WIDTH, WEAPON_BB_HEIGHT};
+	}
 	
 	// update weapon angle
 	weapon_system.updateWeaponAngle(equipped_weapon, ch.angle);

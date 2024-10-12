@@ -107,7 +107,7 @@ Entity createCrosshair()
 	return entity;
 }
 
-Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, float recoil)
+Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time)
 {
 	auto entity = Entity();
 
@@ -122,8 +122,12 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rpm, f
 
 	auto &weapon = registry.weapons.emplace(entity);
 	weapon.damage = damage;
-	weapon.rpm = rpm;
+	weapon.rate_of_fire = rate_of_fire;
 	weapon.recoil = recoil;
+	weapon.magazine_capactity = magazine_capacity;
+	weapon.reload_time_ms = reload_time;
+	weapon.reload_timer = reload_time;
+	weapon.round_count = magazine_capacity;
 
 	registry.renderRequests.insert(
 		entity, {TEXTURE_ASSET_ID::WEAPON, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});

@@ -31,7 +31,7 @@ Entity createFloor(RenderSystem* renderer, vec2 position);
 // the crosshair
 Entity createCrosshair();
 
-Entity createWeapon(RenderSystem* renderer, vec2 pos, float damage, float rpm, float recoil);
+Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time);
 
 // the flyer enemy 
 // TODO: probably overload it to support multiple enemy types

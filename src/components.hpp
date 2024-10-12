@@ -49,8 +49,13 @@ struct Crosshair
 struct Weapon
 {
 	float damage = 0;
-	float rpm = 0;
+	float rate_of_fire = 0;
 	float recoil = 0;
+	int magazine_capactity = 0;
+	int round_count = 0;
+	float reload_time_ms = 0;
+	float reload_timer = 0;
+	bool reload_active = false;
 };
 
 // All data relevant to the shape and motion of entities

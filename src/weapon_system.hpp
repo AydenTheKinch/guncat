@@ -1,6 +1,7 @@
 #pragma once
 #include "tiny_ecs_registry.hpp"
-
+#include <SDL.h>
+#include <SDL_mixer.h>
 class WeaponSystem
 {
 public:
@@ -20,12 +21,22 @@ public:
 
 	// getter for equipped_weapon
 	Entity get_equipped_weapon() const;
+
+	void fire_weapon(Motion &motion, Crosshair &crosshair);
+
+	void reload_weapon();
+
+	void step(float elapsed_ms);
 	
 	Entity equipped_weapon;
 
 private:
 	float recoil_timer;
 	float recoil_distance;
+	Mix_Chunk *gunshot_sound;
+	Mix_Chunk *empty_mag_sound;
+	Mix_Chunk *weapon_reload_sound;
+
 };
 
 extern WeaponSystem weapon_system;
