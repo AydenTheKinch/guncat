@@ -121,7 +121,7 @@ void WeaponSystem::step(float elapsed_ms) {
 	{
 		
 		weapon.reload_timer -= elapsed_ms;
-		std::cout << weapon.reload_timer << std::endl;
+		//std::cout << weapon.reload_timer << std::endl;
 		if (weapon.reload_timer <= 0)
 		{
 			weapon.round_count = weapon.magazine_capactity;

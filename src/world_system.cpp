@@ -249,13 +249,14 @@ void WorldSystem::handle_collisions() {
 				{
 					std::cout << "Colliding with wall!" << std::endl;
 					motion.velocity.x = 0.0;
-					motion.position.x -= 5.0;
+					motion.position.x =
+						registry.motions.get(entity_other).position.x - PLAYER_BB_WIDTH / 2 - (WALL_BB_WIDTH / 2) - 5;
 				}
 				else if (motion.velocity.x < 0)
 				{
 					std::cout << "Colliding with wall!" << std::endl;
 					motion.velocity.x = 0.0;
-					motion.position.x += 5.0;
+					motion.position.x = registry.motions.get(entity_other).position.x + PLAYER_BB_WIDTH/2 + (WALL_BB_WIDTH / 2) + 5;
 				}
 			}
 
