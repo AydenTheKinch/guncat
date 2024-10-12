@@ -18,6 +18,8 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
+constexpr float MAX_TICK_MS =  33.f; // ~30 FPS
+
 // Entry point
 int main()
 {
@@ -57,6 +59,10 @@ int main()
 		float elapsed_ms =
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
+
+		const bool tick_too_long = elapsed_ms > MAX_TICK_MS;
+
+		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
 		world.step(elapsed_ms);
 		gravity.step(elapsed_ms);
