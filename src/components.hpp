@@ -38,6 +38,16 @@ struct Wall
 
 };
 
+struct LeftWall
+{
+
+};
+
+struct RightWall
+{
+	
+};
+
 // anything that counts as a ceiling
 struct Ceiling
 {

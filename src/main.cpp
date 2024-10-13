@@ -19,7 +19,7 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
-constexpr float MAX_TICK_MS =  33.f; // ~30 FPS
+constexpr float MAX_TICK_MS =  16.f; // ~60 FPS
 
 // Entry point
 int main()
@@ -72,7 +72,7 @@ int main()
 		gravity.step(elapsed_ms);
 		world.handle_collisions();
 		ai.step(elapsed_ms);
-    cameras.step(elapsed_ms);
+		cameras.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);

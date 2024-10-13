@@ -16,6 +16,8 @@ public:
 	ComponentContainer<Weapon> weapons;  
 	ComponentContainer<Floor> floors;
 	ComponentContainer<Wall> walls;
+	ComponentContainer<LeftWall> leftWalls;
+	ComponentContainer<RightWall> rightWalls;
 	ComponentContainer<Ceiling> ceilings;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Gravity> gravities;
@@ -41,6 +43,8 @@ public:
 		registry_list.push_back(&weapons);
 		registry_list.push_back(&floors);
 		registry_list.push_back(&walls);
+		registry_list.push_back(&leftWalls);
+		registry_list.push_back(&rightWalls);
 		registry_list.push_back(&ceilings);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&gravities);

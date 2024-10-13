@@ -137,9 +137,9 @@ void WorldSystem::create_world() {
 	// ceiling
 	createCeiling(renderer, {window_width_px / 2, -125});
 	// right wall
-	createWall(renderer, {window_width_px + 120, window_height_px - 150});
+	registry.rightWalls.emplace(createWall(renderer, {window_width_px + 120, window_height_px - 150}));
 	// left wall
-	createWall(renderer, {-130, window_height_px - 150});
+	registry.leftWalls.emplace(createWall(renderer, {-130, window_height_px - 150}));
 }
 
 // Update our game world
@@ -177,6 +177,8 @@ void WorldSystem::restart_game() {
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
+	create_world();
+
 	//create weapon
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0, 5, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
@@ -186,9 +188,6 @@ void WorldSystem::restart_game() {
 					 {window_width_px - 100, window_height_px - 200});
 	createEnemyFlyer(renderer, {window_width_px - 100, window_height_px - 200}, {200, window_height_px - 200},
 					   {window_width_px - 100, window_height_px - 200});
-
-
-	create_world();
 }
 
 // Compute collisions between entities
@@ -245,18 +244,18 @@ void WorldSystem::handle_collisions() {
 				// TODO: should move bounce behavior out of world_system.cpp
 				Motion &motion = registry.motions.get(entity);
 
-				if (motion.velocity.x > 0)
+				if (motion.velocity.x > 0 && registry.rightWalls.has(entity_other))
 				{
 					std::cout << "Colliding with wall!" << std::endl;
 					motion.velocity.x = 0.0;
-					motion.position.x =
-						registry.motions.get(entity_other).position.x - PLAYER_BB_WIDTH / 2 - (WALL_BB_WIDTH / 2) - 5;
+					// motion.position.x =
+						// registry.motions.get(entity_other).position.x - PLAYER_BB_WIDTH / 2 - (WALL_BB_WIDTH / 2) - 5;
 				}
-				else if (motion.velocity.x < 0)
+				else if (motion.velocity.x < 0 && registry.leftWalls.has(entity_other))
 				{
 					std::cout << "Colliding with wall!" << std::endl;
 					motion.velocity.x = 0.0;
-					motion.position.x = registry.motions.get(entity_other).position.x + PLAYER_BB_WIDTH/2 + (WALL_BB_WIDTH / 2) + 5;
+					// motion.position.x = registry.motions.get(entity_other).position.x + PLAYER_BB_WIDTH/2 + (WALL_BB_WIDTH / 2) + 5;
 				}
 			}
 
