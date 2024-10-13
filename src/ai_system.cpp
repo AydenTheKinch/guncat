@@ -1,5 +1,6 @@
 // internal
 #include "ai_system.hpp"
+#include <glm/glm.hpp>
 
 // AABB collision detection
 // TODO: maybe clean up to merge with physics_system
@@ -33,6 +34,28 @@ void patrolState(Motion &motion, PatrolBox &patrolBox)
 	{
 		motion.scale.x *= -1;
 		motion.velocity.x *= -1;
+	}
+	else
+	{
+		float slowdownDistance = 100.0f; // Distance from boundary to start slowing down
+		float minSpeed = 50.0f; // Slowest speed near the boundary
+		float maxSpeed = 100.0f; // Normal speed away from boundaries
+		float t = 1.0f;
+
+		float distance_to_left = motion.position.x - patrolBox.top_left_point.x;
+		float distance_to_right = patrolBox.bottom_right_point.x - motion.position.x;
+
+		if (distance_to_left < slowdownDistance)
+		{
+			t = distance_to_left / slowdownDistance;
+		}
+		else if (distance_to_right < slowdownDistance)
+		{
+			t = distance_to_right / slowdownDistance;
+		}
+		float speed = minSpeed + t * (maxSpeed - minSpeed); //lerp
+		float direction = motion.velocity.x / abs(motion.velocity.x);
+		motion.velocity.x = speed * direction;
 	}
 }
 
@@ -95,10 +118,12 @@ void AISystem::step(float elapsed_ms)
 				}
 				else
 				{
-					float player_direction = player_motion.position.x - motion.position.x;
+					float player_direction = (player_motion.position.x - motion.position.x) / 
+						abs(player_motion.position.x - motion.position.x);
 					if (player_direction * motion.velocity.x > 0)
 					{
 						// Move to collide state if player seen is direction of movement
+						motion.velocity.x = player_direction * 100.f;
 						enemy.ai_state = AI_STATE::COLLIDE;
 					}
 				}
