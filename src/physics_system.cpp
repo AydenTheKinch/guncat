@@ -40,17 +40,6 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		motion.position += motion.velocity * step_seconds;
 
-		/*const float df = 0.75;
-
-		if (motion.velocity.x != 0)
-		{
-			motion.velocity.x *= df;
-		}
-
-		if (fabs(motion.velocity.x) < 0.01f)
-		{
-			motion.velocity.x = 0;
-		}*/
 	}
 
 	// Check for collisions between all moving entities

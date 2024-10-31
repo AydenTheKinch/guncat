@@ -21,6 +21,22 @@ const float WEAPON_BB_HEIGHT = 67.f;
 const float WALL_BB_WIDTH = (1024.f / 4) * 1.25;
 const float WALL_BB_HEIGHT = 1024.f * 1.25;
 
+enum class ObstacleType
+{
+	WALL,
+	PLATFORM
+};
+
+// Struct to hold obstacle properties
+struct ObstacleProps
+{
+	vec2 scale;
+	TEXTURE_ASSET_ID textureId;
+};
+
+// Define a vector of obstacle properties, indexed by ObstacleType
+extern std::vector<ObstacleProps> obstacleProps;
+
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
@@ -28,13 +44,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 // the prey
 Entity createFish(RenderSystem* renderer, vec2 position);
 
-// the floor
-Entity createFloor(RenderSystem* renderer, vec2 position);
-
 // the wall
-Entity createWall(RenderSystem *renderer, vec2 position);
+Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type);
 
-Entity createCeiling(RenderSystem *renderer, vec2 position);
 
 // the crosshair
 Entity createCrosshair();
@@ -45,8 +57,3 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 // TODO: probably overload it to support multiple enemy types
 Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 right_point);
 
-// a red line for debugging purposes
-Entity createLine(vec2 position, vec2 size);
-
-// a egg
-Entity createEgg(vec2 pos, vec2 size);

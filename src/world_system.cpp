@@ -133,13 +133,13 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 //TODO: might want to move this to a dedicated level_system file
 void WorldSystem::create_world() {
 	// floor
-	createFloor(renderer, {window_width_px / 2, window_height_px + 50});
+	createObstacle(renderer, {window_width_px / 2, window_height_px + 50}, ObstacleType::PLATFORM );
 	// ceiling
-	createCeiling(renderer, {window_width_px / 2, -125});
+	createObstacle(renderer, {window_width_px / 2, -125}, ObstacleType::PLATFORM);
 	// right wall
-	registry.rightWalls.emplace(createWall(renderer, {window_width_px + 120, window_height_px - 150}));
+	createObstacle(renderer, {window_width_px + 120, window_height_px - 150}, ObstacleType::WALL);
 	// left wall
-	registry.leftWalls.emplace(createWall(renderer, {-130, window_height_px - 150}));
+	createObstacle(renderer, {-130, window_height_px - 150}, ObstacleType::WALL);
 }
 
 // Update our game world
@@ -190,6 +190,38 @@ void WorldSystem::restart_game() {
 					   {window_width_px - 100, window_height_px - 200});
 }
 
+
+bool leftCollide(Motion& motion, Motion& other_motion){
+	return (motion.velocity.x < 0 &&
+			abs(motion.position.x - (other_motion.position.x + other_motion.scale.x / 2)) <= abs(motion.scale.x / 2) &&
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1 &&
+			  !(motion.position.x - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1)));
+}
+
+bool rightCollide(Motion &motion, Motion &other_motion)
+{
+	return (motion.velocity.x > 0 &&
+			abs((other_motion.position.x - other_motion.scale.x / 2) - motion.position.x) <= abs(motion.scale.x / 2) &&
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1 &&
+			  !(motion.position.x - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1)));
+}
+
+bool topCollide(Motion &motion, Motion &other_motion) {
+	return (motion.velocity.y > 0 &&
+			other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 20 &&
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2);
+}
+
+
+bool bottomCollide(Motion &motion, Motion &other_motion){
+	return (motion.velocity.y < 0 &&
+			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 20 &&
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2);
+}
+
+
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
@@ -201,62 +233,36 @@ void WorldSystem::handle_collisions() {
 
 		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
-
-			// Checking Player - Floor collisions
-			//if (registry.floors.has(entity_other)) {
-			//	//TODO: should move bounce behavior out of world_system.cpp
-			//	std::cout << "bounced!" << std::endl;
-			//	Motion& motions = registry.motions.get(entity);
-			//	motions.velocity.y *= -0.5;
-	
-			//}
 
 			// TODO: should move bounce behavior out of world_system.cpp
 			Motion &motion = registry.motions.get(entity);
 
-			if(registry.ceilings.has(entity_other)){
-				if (motion.velocity.y < 0)
-				{
-					motion.velocity.y = 0.0;
-					motion.position.y += 5.0;
-				}
-				
-			}
 
-			if (registry.floors.has(entity_other))
+			if (registry.obstacles.has(entity_other))
 			{
-			
-				if (motion.velocity.y > 0)
+				// TODO: should move bounce behavior out of world_system.cppd
+				Motion &motion = registry.motions.get(entity);
+				Motion other_motion = registry.motions.get(entity_other);
+
+				if(leftCollide(motion, other_motion)){
+					motion.position.x = other_motion.position.x + other_motion.scale.x/2 + abs(motion.scale.x/2);
+				} 
+				else if(rightCollide(motion, other_motion)){
+					motion.position.x = other_motion.position.x - other_motion.scale.x/2 - abs(motion.scale.x/2);
+				}
+
+				// falling
+				if (topCollide(motion, other_motion))
 				{
-					motion.velocity.y = 0.0;
+					motion.position.y = other_motion.position.y - other_motion.scale.y/2 - motion.scale.y/2;
+					motion.velocity.y = 0;
 					playerInputSystem.isOnGround = true;
 				}
-				/*else if (motion.velocity.y < 0)
-				{
-					motion.velocity.y = 0.0;
-					motion.position.y += 5.0;
-				}*/
-			}
-
-			if (registry.walls.has(entity_other))
-			{
-				// TODO: should move bounce behavior out of world_system.cpp
-				Motion &motion = registry.motions.get(entity);
-
-				if (motion.velocity.x > 0 && registry.rightWalls.has(entity_other))
-				{
-					std::cout << "Colliding with wall!" << std::endl;
-					motion.velocity.x = 0.0;
-					// motion.position.x =
-						// registry.motions.get(entity_other).position.x - PLAYER_BB_WIDTH / 2 - (WALL_BB_WIDTH / 2) - 5;
+				else if(bottomCollide(motion, other_motion)){
+					motion.position.y = other_motion.position.y + other_motion.scale.y/2 + motion.scale.y/2;
+					motion.velocity.y = 0;
 				}
-				else if (motion.velocity.x < 0 && registry.leftWalls.has(entity_other))
-				{
-					std::cout << "Colliding with wall!" << std::endl;
-					motion.velocity.x = 0.0;
-					// motion.position.x = registry.motions.get(entity_other).position.x + PLAYER_BB_WIDTH/2 + (WALL_BB_WIDTH / 2) + 5;
-				}
+
 			}
 
 			if (registry.deadlys.has(entity_other))

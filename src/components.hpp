@@ -26,26 +26,10 @@ struct Enemy
 	AI_STATE ai_state = AI_STATE::PATROL;
 };
 
-// anything that counts as a floor
-struct Floor
-{
-
-};
-
 // anything that counts as a wall
-struct Wall
+struct Obstacle
 {
 
-};
-
-struct LeftWall
-{
-
-};
-
-struct RightWall
-{
-	
 };
 
 // anything that counts as a ceiling
