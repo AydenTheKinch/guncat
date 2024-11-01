@@ -28,6 +28,7 @@ public:
 	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<Enemy> enemies;
 	ComponentContainer<PatrolBox> patrolBoxes;
+	ComponentContainer<Animation> animations;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 
@@ -51,6 +52,7 @@ public:
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&enemies);
 		registry_list.push_back(&patrolBoxes);
+		registry_list.push_back(&animations);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 	}

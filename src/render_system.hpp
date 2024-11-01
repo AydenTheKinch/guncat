@@ -67,13 +67,15 @@ public:
 	~RenderSystem();
 
 	// Draw all entities
-	void draw();
+	void draw(float elapsed_ms);
 
 	mat3 createProjectionMatrix();
 
+	friend void initializeAnimations(RenderSystem &renderSystem);
+
 private:
 	// Internal drawing functions for each entity type
-	void drawTexturedMesh(Entity entity, const mat3& projection);
+	void drawTexturedMesh(Entity entity, const mat3 &projection, int &atFrame, GLfloat &frameWidth, float elapsed_ms);
 	void drawToScreen();
 
 	// Window handle
@@ -89,3 +91,5 @@ private:
 
 bool loadEffectFromFile(
 	const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
+
+

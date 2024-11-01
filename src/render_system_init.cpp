@@ -8,6 +8,7 @@
 
 // This creates circular header inclusion, that is quite bad.
 #include "tiny_ecs_registry.hpp"
+#include "Animation/animation_system.hpp"
 
 // stlib
 #include <iostream>
@@ -66,13 +67,16 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 void RenderSystem::initializeGlTextures()
 {
 	// Make sure these paths remain in sync with the associated enumerators.
-	texture_paths[(int)TEXTURE_ASSET_ID::CAT] = textures_path("gun_cat.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE] = textures_path("gun_cat_idle.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK] = textures_path("gun_cat_walk.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP] = textures_path("gun_cat_jump.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("texture_stone.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::WALL] = textures_path("wall.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer_anim.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_normal.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BULLET] = textures_path("enemy_bullet.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON] = textures_path("weapon.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON_IDLE] = textures_path("weapon.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON_ATTACK] = textures_path("weapon_fire.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_LONG] = textures_path("player_ammo_bullet.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_SHORT] = textures_path("player_ammo_bullet_2.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_ROUND] = textures_path("player_ammo_bullet_3.png");
@@ -158,6 +162,8 @@ void RenderSystem::initializeGlGeometryBuffers()
 
 	// Index and Vertex buffer data initialization.
 	initializeGlMeshes();
+	// Initialize animations
+	initializeAnimations(*this);
 
 	//////////////////////////
 	// Initialize sprite

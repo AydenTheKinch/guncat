@@ -7,10 +7,28 @@
 
 #include "ai_system_types.hpp"
 
+// Animation Type
+enum ANIMATION_TYPE
+{
+	IDLE,
+	WALK,
+	JUMP,
+	ATTACK,
+	DEATH
+};
+
+// Animation Struct
+struct Animation
+{
+	int type = IDLE;
+	int frame_current = 0;
+	float frame_counter = 100.0f;
+};
+
 // Player component
 struct Player
 {
-
+	bool isOnGround = true;
 };
 
 // anything that is deadly to the player on collision
@@ -70,6 +88,7 @@ struct Weapon
 	float reload_time_ms = 0;
 	float reload_timer = 0;
 	bool reload_active = false;
+	vec2 offsets = {-10.0f, 25.0f};
 };
 
 // All data relevant to the shape and motion of entities
@@ -175,13 +194,16 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	CAT,
+	CAT_IDLE,
+	CAT_WALK,
+	CAT_JUMP,
 	FLOOR,
 	WALL,
 	ENEMY_FLYER,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,
-	WEAPON,
+	WEAPON_IDLE,
+	WEAPON_ATTACK,
 	BULLET_LONG,
 	BULLET_SHORT,
 	BULLET_ROUND,
@@ -203,6 +225,15 @@ enum class GEOMETRY_BUFFER_ID {
 	SPRITE,
 	DEBUG_LINE,
 	SCREEN_TRIANGLE,
+
+	
+	CAT_IDLE,
+	CAT_WALK,
+	CAT_JUMP,
+	ENEMY_FLYER,
+	WEAPON_IDLE,
+	WEAPON_ATTACK,
+
 	GEOMETRY_COUNT
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;

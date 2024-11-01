@@ -4,9 +4,10 @@
 #include <SDL.h>
 
 #include "tiny_ecs_registry.hpp"
+#include "Animation/animation_system.hpp"
 
-void RenderSystem::drawTexturedMesh(Entity entity,
-									const mat3 &projection)
+// Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
+void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
 	Motion &motion = registry.motions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
@@ -67,6 +68,14 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
+
+		///////////////////////ANIMATION//////////////////////////
+		GLint frame_uloc = glGetUniformLocation(program, "atFrame");
+		GLfloat frame_width_uloc = glGetUniformLocation(program, "frameWidth");
+		glUniform1i(frame_uloc, frameCurrent);
+		glUniform1f(frame_width_uloc, frameWidth);
+		gl_has_errors();
+		///////////////////////ANIMATION//////////////////////////
 	}
 	else
 	{
@@ -160,7 +169,8 @@ void RenderSystem::drawToScreen()
 
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
-void RenderSystem::draw()
+// Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
+void RenderSystem::draw(float elapsed_ms)
 {
 	// Getting size of window
 	int w, h;
@@ -192,9 +202,20 @@ void RenderSystem::draw()
 	{
 		if (!registry.motions.has(entity)) // to optimize
 			continue;
+
+		///////////////////////ANIMATION//////////////////////////
+
+		int frame_current = 0;
+		GLfloat frame_width = 0;
+
+		// Animation handling
+		AnimationSystem::applyAnimation(entity, elapsed_ms, frame_current, frame_width);
+
+		///////////////////////ANIMATION//////////////////////////
+		
 		// Note, its not very efficient to access elements indirectly via the entity
 		// albeit iterating through all Sprites in sequence. A good point to optimize
-		drawTexturedMesh(entity, pv_matrix);
+		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms);
 	}
 
 	// Truely render to the screen

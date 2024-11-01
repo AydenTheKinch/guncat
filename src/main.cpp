@@ -85,8 +85,8 @@ int main()
 			cleanup.cleanup();
 			buffered_elapsed_ms = 0;
 		}
-
-		renderer.draw();
+		// Note, render now takes the elapsed time for animation purposes
+		renderer.draw(elapsed_ms);
 	}
 
 	return EXIT_SUCCESS;

@@ -294,7 +294,7 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	Motion &motion = registry.motions.get(player);
-	playerInputSystem.processKeyInput(motion, key, action, window);
+	playerInputSystem.processKeyInput(player, motion, key, action, window);
   
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
@@ -318,7 +318,7 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 	Motion &motion = registry.motions.get(player);
 	Crosshair &ch = registry.crosshairs.get(crosshair);
-	playerInputSystem.processMouseInput(motion, weapon, ch, button, action, window);
+	playerInputSystem.processMouseInput(equipped_weapon, motion, weapon, ch, button, action, window);
 
 }
 

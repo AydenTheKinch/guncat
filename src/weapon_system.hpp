@@ -13,9 +13,6 @@ public:
 	// update the weapon's angle
 	void updateWeaponAngle(Entity weapon, float angle);
 
-	// handles recoil movements
-	void updateRecoil(float elapsed_ms, Entity weapon);
-
 	// setter for equipped_weapon
 	void set_equipped_weapon(Entity weapon);
 

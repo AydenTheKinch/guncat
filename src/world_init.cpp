@@ -6,7 +6,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Setting initial motion values
@@ -19,45 +19,16 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	// adding gravity to player
 	registry.gravities.emplace(entity);
 
+	//adding animation
+	Animation& anim = registry.animations.emplace(entity);
+
 	// create an empty Player component for our character
 	registry.players.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::CAT, 
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE });
-
-	return entity;
-}
-
-Entity createFish(RenderSystem* renderer, vec2 position)
-{
-	// Reserve en entity
-	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	// Initialize the position, scale, and physics components
-	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
-	motion.velocity = { 0, 50 };
-	motion.position = position;
-
-	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -PLAYER_BB_WIDTH, PLAYER_BB_HEIGHT });
-
-	// Create an (empty) Bug component to be able to refer to all bug
-	registry.eatables.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::CAT,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		});
+			TEXTURE_ASSET_ID::CAT_IDLE, 
+			EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
 
 	return entity;
 }
@@ -128,8 +99,11 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 	weapon.reload_timer = reload_time;
 	weapon.round_count = magazine_capacity;
 
+	// adding animation
+	Animation &anim = registry.animations.emplace(entity);
+
 	registry.renderRequests.insert(
-		entity, {TEXTURE_ASSET_ID::WEAPON, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+		entity, {TEXTURE_ASSET_ID::WEAPON_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::WEAPON_IDLE});
 
 	return entity;
 }
@@ -139,8 +113,8 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::ENEMY_FLYER);
+	//registry.meshPtrs.emplace(entity, &mesh);
 
 	// Setting initial motion values
 	Motion &motion = registry.motions.emplace(entity);
@@ -155,11 +129,13 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	patrolBox.bottom_right_point = right_point;
 	patrolBox.patrol_line = {0, pos.y};
 
+	// adding animation
+	Animation &anim = registry.animations.emplace(entity);
+
 	// create an empty Player component for our character
 	registry.deadlys.emplace(entity);
 	registry.enemies.emplace(entity);
-	registry.renderRequests.insert(entity,
-								   {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
 
 	return entity;
 }

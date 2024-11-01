@@ -7,11 +7,11 @@
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box
 const float PLAYER_BB_WIDTH  = 122.f;
-const float PLAYER_BB_HEIGHT = 112.f;
+const float PLAYER_BB_HEIGHT = 116.f;
 const float FLOOR_BB_WIDTH = 1024.f * 1.25;
 const float FLOOR_BB_HEIGHT = (1024.f / 4) * 1.25;
-const float ENEMY_FLYER_BB_WIDTH = 104.f;
-const float ENEMY_FLYER_BB_HEIGHT = 116.f;
+const float ENEMY_FLYER_BB_WIDTH = 104.f * 1.25;
+const float ENEMY_FLYER_BB_HEIGHT = 116.f * 1.25;
 const float ENEMY_CHARGER_BB_WIDTH = 110.f;
 const float ENEMY_CHARGER_BB_HEIGHT = 97.f;
 const float ENEMY_BULLET_BB_WIDTH = 53.f;
