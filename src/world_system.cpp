@@ -425,9 +425,28 @@ void WorldSystem::handle_collisions() {
 		{
 			if(registry.players.has(entity_other) || registry.weapons.has(entity_other)) continue;
 
-			registry.remove_all_components_of(entity);
+			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
+			{
+				registry.healths.get(entity_other).health -= registry.bullets.get(entity).damage;
+				if (registry.healths.get(entity_other).health <= 0) registry.remove_all_components_of(entity_other);
+			}
 
-			if(registry.deadlys.has(entity_other)) registry.remove_all_components_of(entity_other);
+			registry.remove_all_components_of(entity);
+		}
+		else if (registry.enemyBullets.has(entity))
+		{
+			if (registry.enemies.has(entity_other) || 
+				registry.enemyBullets.has(entity_other) ||
+				registry.weapons.has(entity_other))
+			{
+				continue;
+			}
+			if (registry.players.has(entity_other) ||
+				registry.bullets.has(entity_other))
+			{
+				registry.remove_all_components_of(entity_other);
+			}
+			registry.remove_all_components_of(entity);
 		}
 	}
 

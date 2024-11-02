@@ -52,5 +52,5 @@ struct Transform {
 
 bool gl_has_errors();
 
-// Random number generation utilty
+// Random number generation utilty: return a value between [min, max]
 int random_int(int min, int max);

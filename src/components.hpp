@@ -37,13 +37,20 @@ struct Player
 // All enemy types: bullets, flyer, charger, etc.
 struct Deadly
 {
-	float damage = 1;
+	int damage = 1;
 };
 
 struct Enemy
 {
 	ENEMY_TYPE enemy_type = ENEMY_TYPE::FLYER;
-	AI_STATE ai_state = AI_STATE::PATROL;
+	float timer_s = 0;
+	bool track_player = false; // track player even if behind enemy after first seen
+};
+
+// shot by enemy
+struct EnemyBullet
+{
+
 };
 
 // anything that counts as a wall
@@ -121,6 +128,11 @@ struct PatrolBox
 	vec2 top_left_point = { 0, 0 };
 	vec2 bottom_right_point = { 0, 0 };
 	vec2 patrol_line = { 1, 1 }; // axis line to patrol on; x != y; one axis must be zero and other must be a non-zero value
+};
+
+struct Health
+{
+	int health = 3;
 };
 
 // Data structure for toggling debug mode

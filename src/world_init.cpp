@@ -138,6 +138,7 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	// create an empty Player component for our character
 	registry.deadlys.emplace(entity);
 	registry.enemies.emplace(entity);
+	registry.healths.emplace(entity);
 	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
 
 	return entity;
