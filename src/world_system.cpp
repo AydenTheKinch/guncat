@@ -393,8 +393,6 @@ void WorldSystem::handle_collisions() {
 				Motion &motion = registry.motions.get(entity);
 				Motion other_motion = registry.motions.get(entity_other);
 
-
-
 				// falling
 				if (topCollide(motion, other_motion))
 				{

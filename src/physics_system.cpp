@@ -34,6 +34,11 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto &motion_registry = registry.motions;
 	for (Entity entity : motion_registry.entities)
 	{
+		// small update to skip some math
+		if (registry.obstacles.has(entity))
+		{
+			continue;
+		}
 		Motion &motion = motion_registry.get(entity);
 
 		float step_seconds = elapsed_ms / 1000.f;
@@ -46,9 +51,13 @@ void PhysicsSystem::step(float elapsed_ms)
     ComponentContainer<Motion> &motion_container = registry.motions;
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
-		Motion& motion_i = motion_container.components[i];
 		Entity entity_i = motion_container.entities[i];
-		
+		// small update to skip some of the n2 runtime
+		if (registry.obstacles.has(entity_i))
+		{
+			continue;
+		}
+		Motion &motion_i = motion_container.components[i];
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j<motion_container.components.size(); j++)
 		{
