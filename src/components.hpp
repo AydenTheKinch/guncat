@@ -118,8 +118,14 @@ struct Collision
 
 struct Gravity
 {
-	float gravity = 400.0f;
+	float gravity = 500.0f;
 	float terminal_velocity = 500.0f;
+};
+
+struct Friction
+{
+	float ground_friction = 3.f;
+	float air_friction = 1.f;
 };
 
 // player detection box

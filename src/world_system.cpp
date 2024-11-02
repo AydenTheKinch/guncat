@@ -12,6 +12,7 @@
 #include "physics_system.hpp"
 #include "weapon_system.hpp"
 
+constexpr float TILE_PIXEL = 64.f;
 
 ////////////////////// Load LDtk level data///////////////////////////
 const std::string level_1 = ldtk_path("Level1.ldtk");
@@ -96,7 +97,7 @@ std::vector<vec2> getEnemyFlyerPositions(const ldtk::Level *level)
 
 // create the world
 WorldSystem::WorldSystem()
-	: points(0) {
+{
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 }
@@ -256,9 +257,9 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Updating window title with points
-	std::stringstream title_ss;
-	title_ss << "Points: " << points;
-	glfwSetWindowTitle(window, title_ss.str().c_str());
+	//std::stringstream title_ss;
+	//title_ss << "Points: " << points;
+	//glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
@@ -300,7 +301,7 @@ void WorldSystem::restart_game() {
 	create_world(&level1->getLayer("Wall"));
 
 	//create weapon
-	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0, 5, 2500.0));
+	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 400.0, 9, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
 	//// create enemies - location hardcoded for now
@@ -342,7 +343,7 @@ bool rightCollide(Motion &motion, Motion &other_motion)
 
 bool topCollide(Motion &motion, Motion &other_motion) {
 	return (motion.velocity.y > 0 &&
-			other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 20 &&
+			other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - TILE_PIXEL &&
 			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
 			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 - 5);
 }
@@ -350,7 +351,7 @@ bool topCollide(Motion &motion, Motion &other_motion) {
 
 bool bottomCollide(Motion &motion, Motion &other_motion){
 	return (motion.velocity.y < 0 &&
-			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 20 &&
+			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - TILE_PIXEL &&
 			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
 			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 -  5);
 }
@@ -392,6 +393,9 @@ void WorldSystem::handle_collisions() {
 				// TODO: should move bounce behavior out of world_system.cppd
 				Motion &motion = registry.motions.get(entity);
 				Motion other_motion = registry.motions.get(entity_other);
+
+
+
 
 				// falling
 				if (topCollide(motion, other_motion))

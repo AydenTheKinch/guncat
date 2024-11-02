@@ -64,7 +64,26 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 	if (weapon.round_count > 0)
 	{
 
-		//change player motion.velocity
+		// change player motion.velocity based on direction
+
+		// if movement is in same direction as velocity, add, if not, reset, then add
+		//if (ch.direction.x * motion.velocity.x < 0)
+		//{
+		//	motion.velocity.x += ch.direction.x * -1.0f * weapon.recoil;
+		//}
+		//else
+		//{
+		//	motion.velocity.x = ch.direction.x * -1.0f * weapon.recoil;
+		//}
+		//if (ch.direction.y * motion.velocity.y < 0)
+		//{
+		//	motion.velocity.y += ch.direction.y * -1.0f * weapon.recoil;
+		//}
+		//else
+		//{
+		//	motion.velocity.y = ch.direction.y * -1.0f * weapon.recoil;
+		//}
+
 		motion.velocity += ch.direction * -1.0f * weapon.recoil;
 		std::cout << "Fire! " << std::endl;
 		weapon.round_count -= 1;

@@ -18,6 +18,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 
 	// adding gravity to player
 	registry.gravities.emplace(entity);
+	// adding friction to player
+	registry.frictions.emplace(entity);
 
 	//adding animation
 	Animation& anim = registry.animations.emplace(entity);

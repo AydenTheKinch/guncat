@@ -19,6 +19,7 @@ public:
 	ComponentContainer<Obstacle> obstacles;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Gravity> gravities;
+	ComponentContainer<Friction> frictions;
 	ComponentContainer<Motion> motions;
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
@@ -45,6 +46,7 @@ public:
 		registry_list.push_back(&obstacles);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&gravities);
+		registry_list.push_back(&frictions);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);

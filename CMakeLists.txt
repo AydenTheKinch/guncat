@@ -47,7 +47,8 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES}
         src/bullet_system.hpp
         src/camera_system.cpp 
         src/Animation/animation_system.cpp 
-        src/Animation/animation_init.cpp)
+        src/Animation/animation_init.cpp
+        src/friction_system.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream

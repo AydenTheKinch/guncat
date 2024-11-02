@@ -48,15 +48,11 @@ void PhysicsSystem::step(float elapsed_ms)
 	}
 
 	// Check for collisions between all moving entities
+	// TODO: This has N^2 runtime because it checks every tile with every other tile; should FIX!
     ComponentContainer<Motion> &motion_container = registry.motions;
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
 		Entity entity_i = motion_container.entities[i];
-		// small update to skip some of the n2 runtime
-		if (registry.obstacles.has(entity_i))
-		{
-			continue;
-		}
 		Motion &motion_i = motion_container.components[i];
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j<motion_container.components.size(); j++)

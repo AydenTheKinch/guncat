@@ -16,10 +16,9 @@
 #include "camera_system.hpp"
 #include "ai_system.hpp"
 #include "weapon_system.hpp"
+#include "friction_system.hpp"
 
 #include <LDtkLoader/Project.hpp>
-
-
 
 
 using Clock = std::chrono::high_resolution_clock;
@@ -37,6 +36,7 @@ int main()
 	CameraSystem cameras;
 	AISystem ai;
 	CleanupSystem cleanup;
+	PlayerInputSystem playerinput;
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
@@ -76,12 +76,15 @@ int main()
 
 		world.step(elapsed_ms);
 		gravity.step(elapsed_ms);
-		world.handle_collisions();
+		playerinput.step(elapsed_ms);
 		ai.step(elapsed_ms);
 		cameras.step(elapsed_ms);
 		physics.step(elapsed_ms);
+		friction_system.step(elapsed_ms);
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
+		world.handle_collisions();
+		
 	
 
 		buffered_elapsed_ms += elapsed_ms;
