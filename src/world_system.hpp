@@ -74,6 +74,8 @@ private:
 	Entity crosshair;
 	PlayerInputSystem playerInputSystem;
 
+	// map of enemy positions and patrol boxes
+
 	// music references
 	Mix_Music* background_music;
 	Mix_Chunk *salmon_dead_sound;

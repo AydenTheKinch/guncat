@@ -59,3 +59,5 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 
 Entity createBackground(RenderSystem *renderer, vec2 pos, vec2 scale);
 
+Entity createLine(vec2 position, vec2 scale);
+

@@ -133,7 +133,6 @@ struct PatrolBox
 {
 	vec2 top_left_point = { 0, 0 };
 	vec2 bottom_right_point = { 0, 0 };
-	vec2 patrol_line = { 1, 1 }; // axis line to patrol on; x != y; one axis must be zero and other must be a non-zero value
 };
 
 struct Health
@@ -238,6 +237,7 @@ enum class EFFECT_ASSET_ID {
 	SALMON,
 	TEXTURED,
 	WATER,
+	EGG,
 	EFFECT_COUNT
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;

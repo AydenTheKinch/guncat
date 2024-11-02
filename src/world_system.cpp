@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <tuple>
 
 
 #include "bullet_system.hpp"
@@ -64,15 +65,16 @@ vec2 getPlayerPosition(const ldtk::Level *level)
 	}
 	return {100, window_height_px - 400}; // Default if Player is not found
 }
-// load enemy position // Function to get positions of all "Enemy_Flyer" entities
-std::vector<vec2> getEnemyFlyerPositions(const ldtk::Level *level)
+// load enemy position and corresponding patrol boxes
+// tuple (patrol_box, list_of_enemie_positions)
+std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> getEnemyFlyerData(const ldtk::Level *level)
 {
-	std::vector<vec2> positions;
+	std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> enemyFlyerData;
 
 	if (!level)
 	{
 		std::cerr << "Level not loaded." << std::endl;
-		return positions; // Return empty vector if level not loaded
+		return enemyFlyerData; // Return empty vector if level not loaded
 	}
 
 	for (const auto &layer : level->allLayers())
@@ -85,11 +87,44 @@ std::vector<vec2> getEnemyFlyerPositions(const ldtk::Level *level)
 				const auto &entity = entity_ref.get();
 				// Extract the position using __worldX and __worldY attributes
 				auto pos = entity.getWorldPosition();
-				positions.push_back({pos.x, pos.y});
+
+				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
+				if (enemyFlyerData.find(id) != enemyFlyerData.end())
+				{
+					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x, pos.y});
+				}
+				else
+				{
+					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}), std::vector<vec2>{vec2{pos.x, pos.y}});
+				}
+			}
+		}
+		if (layer.getName() == "Entities" && layer.hasEntity("Enemy_Patrol_Box"))
+		{
+			for (const auto &entity_ref : layer.getEntitiesByName("Enemy_Patrol_Box"))
+			{
+				const auto &entity = entity_ref.get();
+				// Extract the position using __worldX and __worldY attributes
+				auto pos = entity.getWorldPosition();
+				auto width = entity.getSize().x; // get size
+				auto height = entity.getSize().y;
+
+				vec2 topLeft{pos.x, pos.y}; 
+				vec2 bottomRight{pos.x + width, pos.y + height}; 
+
+				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
+				if (enemyFlyerData.find(id) != enemyFlyerData.end())
+				{
+					std::get<0>(enemyFlyerData[id]) = std::make_tuple(topLeft, bottomRight); 
+				}
+				else
+				{
+					enemyFlyerData[id] = std::make_tuple(std::make_tuple(topLeft, bottomRight), std::vector<vec2>());
+				}
 			}
 		}
 	}
-	return positions;
+	return enemyFlyerData;
 }
 
 ////////////////////// Load LDtk level data///////////////////////////
@@ -265,6 +300,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	if (debugging.in_debug_mode)
+	{
+		float line_width = 4.0f;
+		for (PatrolBox &box : registry.patrolBoxes.components)
+		{
+			float height = box.bottom_right_point.y - box.top_left_point.y;
+			float width = box.bottom_right_point.x - box.top_left_point.x;
+			Entity top = createLine(box.top_left_point + vec2(width / 2, 0), {width, line_width});
+			Entity bottom =
+				createLine(vec2(box.top_left_point.x, box.bottom_right_point.y) + vec2(width / 2, 0), {width, line_width});
+			Entity right = createLine(vec2(box.bottom_right_point.x, box.top_left_point.y) + vec2(0, height / 2), {line_width, height});
+			Entity left = createLine(box.top_left_point + vec2(0, height / 2), {line_width, height});
+		}
+	}
+
 	return true;
 }
 
@@ -304,24 +354,19 @@ void WorldSystem::restart_game() {
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 400.0, 9, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
-	//// create enemies - location hardcoded for now
-	createEnemyFlyer(renderer, {window_width_px - 500, window_height_px - 500}, {window_width_px - 700, 100},
-					 {window_width_px - 100, window_height_px - 200});
-	createEnemyFlyer(renderer, {window_width_px - 100, window_height_px - 200}, {200, window_height_px - 200},
-					   {window_width_px - 100, window_height_px - 200});
-
 	// create enemies - location from LDtk
-	// Retrieve all enemy flyer positions
-	std::vector<vec2> enemyPositions = getEnemyFlyerPositions(level1);
+	// Retrieve all enemy flyer positions nad patrol boxes
+	std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> enemyPositions = getEnemyFlyerData(level1);
 
 	// Spawn each enemy at its respective position
 	for (const auto &enemyPosition : enemyPositions)
 	{
-		// patrol box dony know how to setup, Sally please take a look at it thank you
-		auto enemy = createEnemyFlyer(renderer, enemyPosition, {window_width_px - 700, 100},
-			{window_width_px - 100, window_height_px - 200});
-		std::cout << "Spawned Enemy_Flyer at position (" << enemyPosition.x << ", " << enemyPosition.y << ")"
-				  << std::endl;
+		for (auto& pos : std::get<1>(enemyPosition.second))
+		{
+			auto enemy = createEnemyFlyer(renderer, pos,
+										  std::get<0>(std::get<0>(enemyPosition.second)), std::get<1>(std::get<0>(enemyPosition.second)));
+		}
+		//std::cout << "Spawned Enemy_Flyer at position (" << enemyPosition.x << ", " << enemyPosition.y << ")" << std::endl;
 	}
 }
 
@@ -478,11 +523,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// Debugging
-	if (key == GLFW_KEY_D) {
-		if (action == GLFW_RELEASE)
-			debugging.in_debug_mode = false;
-		else
-			debugging.in_debug_mode = true;
+	if (key == GLFW_KEY_L && action == GLFW_PRESS)
+	{
+		debugging.in_debug_mode = !debugging.in_debug_mode;
 	}
 }
 

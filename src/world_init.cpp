@@ -128,16 +128,14 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	motion.velocity = {100.f, 0.f};
 	motion.scale = vec2({ ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT });
 
-	// TODO: add constructor to component to pass args in during emplace to reduce writes
-	PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
-	patrolBox.top_left_point = left_point;
-	patrolBox.bottom_right_point = right_point;
-	patrolBox.patrol_line = {0, pos.y};
-
 	// adding animation
 	Animation &anim = registry.animations.emplace(entity);
 
-	// create an empty Player component for our character
+	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
+	/*PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
+	patrolBox.top_left_point = left_point;
+	patrolBox.bottom_right_point = right_point;*/
+	
 	registry.deadlys.emplace(entity);
 	registry.enemies.emplace(entity);
 	registry.healths.emplace(entity);
@@ -157,5 +155,24 @@ Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
 	registry.renderRequests.insert(
 		entity, {TEXTURE_ASSET_ID::BG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
 
+	return entity;
+}
+
+Entity createLine(vec2 position, vec2 scale)
+{
+	Entity entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::DEBUG_LINE});
+
+	// Create motion
+	Motion &motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = {0, 0};
+	motion.position = position;
+	motion.scale = scale;
+
+	registry.debugComponents.emplace(entity);
 	return entity;
 }
