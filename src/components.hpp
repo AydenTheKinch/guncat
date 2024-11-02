@@ -28,7 +28,9 @@ struct Animation
 // Player component
 struct Player
 {
-	bool isOnGround = true;
+	bool right_wall_jump = false;
+	bool left_wall_jump = false;
+	bool is_on_ground = false;
 };
 
 // anything that is deadly to the player on collision
@@ -207,6 +209,8 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_LONG,
 	BULLET_SHORT,
 	BULLET_ROUND,
+	LAB_TILESET,
+	BG,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -233,6 +237,7 @@ enum class GEOMETRY_BUFFER_ID {
 	ENEMY_FLYER,
 	WEAPON_IDLE,
 	WEAPON_ATTACK,
+	LAB_TILESET,
 
 	GEOMETRY_COUNT
 };

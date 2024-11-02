@@ -57,6 +57,14 @@ set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS 0)
 target_include_directories(${PROJECT_NAME} PUBLIC ext/stb_image/)
 target_include_directories(${PROJECT_NAME} PUBLIC ext/gl3w)
 
+# Enable LDtkLoader library
+set(LDTKLOADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ext/LDtkLoader)
+add_subdirectory(${LDTKLOADER_DIR})
+target_include_directories(${PROJECT_NAME} PUBLIC ${LDTKLOADER_DIR}/include)
+
+# Link LDtkLoader library
+target_link_libraries(${PROJECT_NAME} PUBLIC LDtkLoader)
+
 # Find OpenGL
 find_package(OpenGL REQUIRED)
 

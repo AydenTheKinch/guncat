@@ -183,7 +183,7 @@ void RenderSystem::draw(float elapsed_ms)
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
 	//glClearColor(GLfloat(128 / 255), GLfloat(128 / 255), GLfloat(128 / 255), 1.0);
-	glClearColor(0.5f,0.5f,0.5f, 1.0);
+	glClearColor(0.13f,0.13f,0.13f, 1.0);
 	
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

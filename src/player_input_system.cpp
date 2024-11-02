@@ -32,8 +32,7 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	{
 		Player &player = registry.players.get(entity);
 		Animation &animation = registry.animations.get(entity);
-	
-	
+
 		// Movement to the left
 		if (a_key == GLFW_PRESS && d_key == GLFW_RELEASE)
 		{
@@ -129,18 +128,30 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 		}
 
 		// Jump
-		if (space_key == GLFW_PRESS && player.isOnGround == true)
+		if (space_key == GLFW_PRESS)
 		{
-			motion.velocity.y -= jump_speed;
-			player.isOnGround = false;
-			animation.type = JUMP;
+			if(player.left_wall_jump)
+			{
+				motion.velocity.y -= jump_speed;
+				motion.velocity.x = jump_speed;
+				animation.type = JUMP;
+			}
+			else if(player.right_wall_jump)
+			{
+				motion.velocity.y -= jump_speed;
+				motion.velocity.x = -jump_speed;
+				animation.type = JUMP;
+			}
+			else if(player.is_on_ground)
+			{
+				motion.velocity.y -= jump_speed;
+				animation.type = JUMP;
+			}
 		}
 
 		// update on ground status
-		if (motion.velocity.y >= 0 && !player.isOnGround)
+		if (motion.velocity.y >= 0)
 		{
-			player.isOnGround = true;
-
 			// Update animation based on horizontal movement
 			if (motion.velocity.x != 0)
 				animation.type = WALK;

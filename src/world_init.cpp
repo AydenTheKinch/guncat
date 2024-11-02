@@ -39,13 +39,13 @@ std::vector<ObstacleProps> obstacleProps = {
 	{vec2({FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT}), TEXTURE_ASSET_ID::FLOOR} // PLATFORM
 };
 
-Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type)
+Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type, glm::vec2 cell_scale)
 {
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	//// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	//registry.meshPtrs.emplace(entity, &mesh);
 
 	// Add wall
 	registry.obstacles.emplace(entity);
@@ -58,10 +58,13 @@ Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type)
 	motion.position = position;
 
 
-	const auto &properties = obstacleProps[static_cast<int>(type)];
-	motion.scale = properties.scale;
+	//const auto &properties = obstacleProps[static_cast<int>(type)];
+	motion.scale = cell_scale;
 
-	registry.renderRequests.insert(entity, {properties.textureId, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	// can be ignored eventually. just process the collision information
+	// I left it one for now, for debugging purposes (collisions)
+	//registry.renderRequests.insert(
+	//	entity, {TEXTURE_ASSET_ID::LAB_TILESET, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::LAB_TILESET});
 
 	return entity;
 }
@@ -140,3 +143,16 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	return entity;
 }
 
+Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
+{
+	auto entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = scale;
+
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::BG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}

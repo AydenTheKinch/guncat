@@ -17,6 +17,11 @@
 #include "ai_system.hpp"
 #include "weapon_system.hpp"
 
+#include <LDtkLoader/Project.hpp>
+
+
+
+
 using Clock = std::chrono::high_resolution_clock;
 
 constexpr float MAX_TICK_MS =  16.f; // ~60 FPS
@@ -35,6 +40,7 @@ int main()
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
+	
 
 
 	// Initializing window

@@ -6,6 +6,12 @@
 // stlib
 #include <vector>
 #include <random>
+#include <LDtkLoader/Project.hpp>
+#include <LDtkLoader/Level.hpp>
+#include <LDtkLoader/Layer.hpp>
+#include <LDtkLoader/Tile.hpp>
+#include <LDtkLoader/Entity.hpp>
+
 
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
@@ -46,7 +52,8 @@ private:
 	void on_mouse_move(vec2 pos);
 
 	//place entites in world at game start
-	void create_world();
+	//void create_world();
+	void create_world(const ldtk::Layer* layer);
 
 	// restart level
 	void restart_game();

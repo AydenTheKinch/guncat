@@ -5,12 +5,96 @@
 // stlib
 #include <cassert>
 #include <sstream>
+#include <iostream>
+
 
 #include "bullet_system.hpp"
 #include "physics_system.hpp"
 #include "weapon_system.hpp"
 
-// create the underwater world
+
+////////////////////// Load LDtk level data///////////////////////////
+const std::string level_1 = ldtk_path("Level1.ldtk");
+const ldtk::Level* loadLDtkFile(const std::string &filepath)
+{
+	try
+	{
+		static ldtk::Project project;
+		project.loadFromFile(filepath);
+
+		const auto &world = project.getWorld();
+		const auto &level = world.getLevel("Level_0");
+
+		return &level; // Return the level pointer
+	}
+	catch (const std::invalid_argument &e)
+	{
+		std::cerr << "Error loading LDtk data: " << e.what() << std::endl;
+	}
+	catch (const std::exception &e)
+	{
+		std::cerr << "Unexpected error: " << e.what() << std::endl;
+	}
+	return nullptr; // Return nullptr on error
+}
+
+
+// load Player position from layer
+vec2 getPlayerPosition(const ldtk::Level *level)
+{
+	if (!level)
+	{
+		std::cerr << "Level not loaded." << std::endl;
+		return {100, window_height_px - 400}; // Default position
+	}
+
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Player"))
+		{
+			const auto &players = layer.getEntitiesByName("Player");
+			if (!players.empty())
+			{
+				const auto &player = players[0].get();
+				auto pos = player.getWorldPosition();
+				return {pos.x, pos.y};
+			}
+		}
+	}
+	return {100, window_height_px - 400}; // Default if Player is not found
+}
+// load enemy position // Function to get positions of all "Enemy_Flyer" entities
+std::vector<vec2> getEnemyFlyerPositions(const ldtk::Level *level)
+{
+	std::vector<vec2> positions;
+
+	if (!level)
+	{
+		std::cerr << "Level not loaded." << std::endl;
+		return positions; // Return empty vector if level not loaded
+	}
+
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Enemy_Flyer"))
+		{
+			const auto &enemy_flyers = layer.getEntitiesByName("Enemy_Flyer");
+			for (const auto &entity_ref : enemy_flyers)
+			{
+				const auto &entity = entity_ref.get();
+				// Extract the position using __worldX and __worldY attributes
+				auto pos = entity.getWorldPosition();
+				positions.push_back({pos.x, pos.y});
+			}
+		}
+	}
+	return positions;
+}
+
+////////////////////// Load LDtk level data///////////////////////////
+
+
+// create the world
 WorldSystem::WorldSystem()
 	: points(0) {
 	// Seeding rng with random device
@@ -131,15 +215,42 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 }
 
 //TODO: might want to move this to a dedicated level_system file
-void WorldSystem::create_world() {
-	// floor
-	createObstacle(renderer, {window_width_px / 2, window_height_px + 50}, ObstacleType::PLATFORM );
-	// ceiling
-	createObstacle(renderer, {window_width_px / 2, -125}, ObstacleType::PLATFORM);
-	// right wall
-	createObstacle(renderer, {window_width_px + 120, window_height_px - 150}, ObstacleType::WALL);
-	// left wall
-	createObstacle(renderer, {-130, window_height_px - 150}, ObstacleType::WALL);
+
+// void WorldSystem::create_world() {
+// 	// floor
+// 	createObstacle(renderer, {window_width_px / 2, window_height_px + 50}, ObstacleType::PLATFORM );
+// 	// ceiling
+// 	createObstacle(renderer, {window_width_px / 2, -125}, ObstacleType::PLATFORM);
+// 	// right wall
+// 	createObstacle(renderer, {window_width_px + 120, window_height_px - 150}, ObstacleType::WALL);
+// 	// left wall
+// 	createObstacle(renderer, {-130, window_height_px - 150}, ObstacleType::WALL);
+
+//Create Layer
+
+void WorldSystem::create_world(const ldtk::Layer* layer)
+{
+	float cell_size = layer->getCellSize();
+
+	vec2 cell_scale = {cell_size, cell_size};
+	std::cout << cell_size << std::endl;
+	
+	for (const ldtk::Tile &tile : layer->allTiles())
+	{
+		vec2 pos = vec2(tile.getPosition().x, tile.getPosition().y);
+		//std::cout << pos.x << " " << pos.y << std::endl;
+
+		createObstacle(renderer, pos, ObstacleType::PLATFORM , cell_scale);
+	}
+
+	//// floor
+	//createFloor(renderer, {window_width_px / 2, window_height_px + 50});
+	//// ceiling
+	//createCeiling(renderer, {window_width_px / 2, -125});
+	//// right wall
+	//registry.rightWalls.emplace(createWall(renderer, {window_width_px + 120, window_height_px - 150}));
+	//// left wall
+	//registry.leftWalls.emplace(createWall(renderer, {-130, window_height_px - 150}));
 }
 
 // Update our game world
@@ -170,66 +281,105 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
+	const ldtk::Level *level1 = loadLDtkFile(level_1);
+	float level_width = static_cast<float>(level1->size.x);
+	float level_height = static_cast<float>(level1->size.y);
+	vec2 playerPosition = getPlayerPosition(level1);
+
+	// Create background with calculated scaling factor
+	createBackground(renderer, {level_width / 2 - 32, level_height/2 - 32},
+					{level_width, level_height});
+
 	// create a new Player
-	player = createPlayer(renderer, { 100, window_height_px - 400 });
-	//registry.colors.insert(player, {1, 0.8f, 0.8f});
+	player = createPlayer(renderer, playerPosition);
 
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
-	create_world();
+	
+	create_world(&level1->getLayer("Wall"));
 
 	//create weapon
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 250.0, 5, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
-	// create enemies - location hardcoded for now
+	//// create enemies - location hardcoded for now
 	createEnemyFlyer(renderer, {window_width_px - 500, window_height_px - 500}, {window_width_px - 700, 100},
 					 {window_width_px - 100, window_height_px - 200});
 	createEnemyFlyer(renderer, {window_width_px - 100, window_height_px - 200}, {200, window_height_px - 200},
 					   {window_width_px - 100, window_height_px - 200});
+
+	// create enemies - location from LDtk
+	// Retrieve all enemy flyer positions
+	std::vector<vec2> enemyPositions = getEnemyFlyerPositions(level1);
+
+	// Spawn each enemy at its respective position
+	for (const auto &enemyPosition : enemyPositions)
+	{
+		// patrol box dony know how to setup, Sally please take a look at it thank you
+		auto enemy = createEnemyFlyer(renderer, enemyPosition, {window_width_px - 700, 100},
+			{window_width_px - 100, window_height_px - 200});
+		std::cout << "Spawned Enemy_Flyer at position (" << enemyPosition.x << ", " << enemyPosition.y << ")"
+				  << std::endl;
+	}
 }
 
 
 bool leftCollide(Motion& motion, Motion& other_motion){
 	return (motion.velocity.x < 0 &&
 			abs(motion.position.x - (other_motion.position.x + other_motion.scale.x / 2)) <= abs(motion.scale.x / 2) &&
-			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1 &&
-			  !(motion.position.x - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1)));
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1) &&
+			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1));
 }
 
 bool rightCollide(Motion &motion, Motion &other_motion)
 {
 	return (motion.velocity.x > 0 &&
 			abs((other_motion.position.x - other_motion.scale.x / 2) - motion.position.x) <= abs(motion.scale.x / 2) &&
-			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1 &&
-			  !(motion.position.x - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1)));
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1) &&
+			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1));
 }
 
 bool topCollide(Motion &motion, Motion &other_motion) {
 	return (motion.velocity.y > 0 &&
 			other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 20 &&
-			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) &&
-			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2);
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 - 5);
 }
 
 
 bool bottomCollide(Motion &motion, Motion &other_motion){
 	return (motion.velocity.y < 0 &&
 			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 20 &&
-			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) &&
-			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2);
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 -  5);
 }
 
 
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
+	Player &player_info = registry.players.get(player);
+
+	// Reset Player Info Collision For Jumps
+	player_info.is_on_ground = false;
+	player_info.left_wall_jump = false;
+	player_info.right_wall_jump = false;
+
 	auto& collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
+
+		// Skip collisions with background
+		if ((registry.renderRequests.has(entity) &&
+			 registry.renderRequests.get(entity).used_texture == TEXTURE_ASSET_ID::BG) ||
+			(registry.renderRequests.has(entity_other) &&
+			 registry.renderRequests.get(entity_other).used_texture == TEXTURE_ASSET_ID::BG))
+		{
+			continue;
+		}
 
 		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
@@ -237,32 +387,34 @@ void WorldSystem::handle_collisions() {
 			// TODO: should move bounce behavior out of world_system.cpp
 			Motion &motion = registry.motions.get(entity);
 
-
 			if (registry.obstacles.has(entity_other))
 			{
 				// TODO: should move bounce behavior out of world_system.cppd
 				Motion &motion = registry.motions.get(entity);
 				Motion other_motion = registry.motions.get(entity_other);
 
-				if(leftCollide(motion, other_motion)){
-					motion.position.x = other_motion.position.x + other_motion.scale.x/2 + abs(motion.scale.x/2);
-				} 
-				else if(rightCollide(motion, other_motion)){
-					motion.position.x = other_motion.position.x - other_motion.scale.x/2 - abs(motion.scale.x/2);
-				}
+
 
 				// falling
 				if (topCollide(motion, other_motion))
 				{
 					motion.position.y = other_motion.position.y - other_motion.scale.y/2 - motion.scale.y/2;
 					motion.velocity.y = 0;
-					playerInputSystem.isOnGround = true;
+					player_info.is_on_ground = true;
 				}
 				else if(bottomCollide(motion, other_motion)){
 					motion.position.y = other_motion.position.y + other_motion.scale.y/2 + motion.scale.y/2;
 					motion.velocity.y = 0;
 				}
 
+				if(leftCollide(motion, other_motion)){
+					motion.position.x = other_motion.position.x + other_motion.scale.x/2 + abs(motion.scale.x/2);
+					player_info.left_wall_jump = true;
+				}
+				else if(rightCollide(motion, other_motion)){
+					motion.position.x = other_motion.position.x - other_motion.scale.x/2 - abs(motion.scale.x/2);
+					player_info.right_wall_jump = true;
+				}
 			}
 
 			if (registry.deadlys.has(entity_other))
