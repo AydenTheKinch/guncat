@@ -15,4 +15,6 @@ public:
 	void step(float elapsed_ms);
 
 	PhysicsSystem();
+
+	vec2 get_bounding_box_2(const Motion &motion);
 };

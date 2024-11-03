@@ -37,7 +37,7 @@ struct ObstacleProps
 // Define a vector of obstacle properties, indexed by ObstacleType
 extern std::vector<ObstacleProps> obstacleProps;
 
-
+Entity createLine(vec2 position, vec2 size);
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
 

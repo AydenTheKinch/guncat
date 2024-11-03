@@ -233,7 +233,7 @@ enum class TEXTURE_ASSET_ID {
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
 enum class EFFECT_ASSET_ID {
-	COLOURED ,
+	COLOURED,
 	SALMON,
 	TEXTURED,
 	WATER,

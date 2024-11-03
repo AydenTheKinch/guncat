@@ -1,7 +1,7 @@
 #include "bullet_system.hpp"
 #include "tiny_ecs_registry.hpp"
 
-TEXTURE_ASSET_ID BulletSystem::bullet_texture_mapping[BulletType::BULLET_LIST_COUNT];
+TEXTURE_ASSET_ID BulletSystem::bullet_texture_mapping[static_cast<size_t>(BulletType::BULLET_LIST_COUNT)];
 BulletSystem bullet_system;
 
 

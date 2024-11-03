@@ -298,9 +298,42 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
-	// Remove debug info from the last step
+		// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
+	float line_width = 4.0f;
+	if (debugging.in_debug_mode)
+	{
+		for (Entity &entity : registry.deadlys.entities)
+		{
+			Motion &motion = registry.motions.get(entity);
+			Entity Line1 = createLine(motion.position + vec2(0, ENEMY_FLYER_BB_HEIGHT / 2), {ENEMY_FLYER_BB_WIDTH, line_width});
+			Entity Line2 =
+				createLine(motion.position + vec2(0, (-ENEMY_FLYER_BB_HEIGHT / 2)), {ENEMY_FLYER_BB_WIDTH, line_width});
+			Entity Line3 =
+				createLine(motion.position + vec2(ENEMY_FLYER_BB_WIDTH / 2, 0), {line_width, ENEMY_FLYER_BB_HEIGHT});
+			Entity Line4 =
+				createLine(motion.position + vec2(-ENEMY_FLYER_BB_WIDTH / 2, 0), {line_width, ENEMY_FLYER_BB_HEIGHT});
+		}
+
+		PhysicsSystem physicsSystem;
+		Motion &player_motion = registry.motions.get(player);
+		vec2 player_bounding_box = physicsSystem.get_bounding_box_2(player_motion);
+
+
+		Entity e1 = createLine(player_motion.position + vec2(0, player_bounding_box.x / 2), {player_bounding_box.x, line_width});
+
+		Entity e2 = createLine(player_motion.position - vec2(0, player_bounding_box.x / 2), {player_bounding_box.x, line_width});
+	
+		Entity e3 = createLine(player_motion.position - vec2(player_bounding_box.x / 2, 0),
+							 {line_width, player_bounding_box.x});
+ 
+		Entity e4 = createLine(player_motion.position + vec2(player_bounding_box.x / 2, 0),
+							 {line_width, player_bounding_box.x});
+	 
+	}
+
+
 
 	if (debugging.in_debug_mode)
 	{
@@ -447,7 +480,7 @@ void WorldSystem::handle_collisions() {
 				// falling
 				if (topCollide(motion, other_motion))
 				{
-					motion.position.y = other_motion.position.y - other_motion.scale.y/2 - motion.scale.y/2;
+					motion.position.y = other_motion.position.y - other_motion.scale.y/2 - motion.scale.y/2 + 1;
 					motion.velocity.y = 0;
 					player_info.is_on_ground = true;
 				}
@@ -529,7 +562,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	{
 		debugging.in_debug_mode = !debugging.in_debug_mode;
 	}
+
+
 }
+
 
 
 void WorldSystem::on_mouse_input(int button, int action, int mod) {

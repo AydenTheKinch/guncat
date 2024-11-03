@@ -12,6 +12,12 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
+vec2 PhysicsSystem::get_bounding_box_2(const Motion &motion)
+{
+	// abs is to avoid negative scale due to the facing direction.
+	return {abs(motion.scale.x), abs(motion.scale.y)};
+}
+
 
 bool collides(const Motion &motion1, const Motion &motion2)
 {
@@ -26,6 +32,37 @@ bool collides(const Motion &motion1, const Motion &motion2)
 	return collision_x && collision_y;
 }
 
+
+std::vector<vec2> transformVertices(const std::vector<ColoredVertex> &cat_vertices, const Transform &transform)
+{
+	std::vector<vec2> transformed_vertices;
+	for (const auto &vertex : cat_vertices)
+	{
+		vec3 transformed_vertex = transform.mat * vec3(vertex.position.x, vertex.position.y, 1.0f);
+		vec2 vec = {transformed_vertex.x, transformed_vertex.y};
+		transformed_vertices.push_back(vec);
+	}
+	return transformed_vertices;
+}
+bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& motion) {
+	Transform transform;
+	transform.translate(player_motion.position);
+	transform.rotate(player_motion.angle);
+	transform.scale(player_motion.scale);
+
+	std::vector<vec2> transformed_vertices = transformVertices(cat_mesh.vertices, transform);
+
+	vec2 bounding_box = get_bounding_box(motion);
+	for (vec2 vertex : transformed_vertices) {
+		if (vertex.y < motion.position.y + (bounding_box.y / 2) && vertex.y > motion.position.y - (bounding_box.y / 2) &&
+			vertex.x < motion.position.x + (bounding_box.x / 2) && vertex.x > motion.position.x - (bounding_box.x / 2)) { 
+			return true;
+		}
+	}
+
+	return false;
+
+}
 
 void PhysicsSystem::step(float elapsed_ms)
 {
@@ -61,10 +98,23 @@ void PhysicsSystem::step(float elapsed_ms)
 			if (collides(motion_i, motion_j))
 			{
 				Entity entity_j = motion_container.entities[j];
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+
+				// normal collision
+				if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
+				else if (registry.players.has(entity_i) && catMeshCollides(*registry.meshPtrs.get(entity_i), motion_i, motion_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);	
+				}
+				else if (registry.players.has(entity_j) && catMeshCollides(*registry.meshPtrs.get(entity_j), motion_i, motion_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
 			}
 		}
 	}
