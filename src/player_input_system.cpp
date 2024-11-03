@@ -25,6 +25,8 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	Player &player = registry.players.get(registry.players.entities[0]);
 	Animation &animation = registry.animations.get(entity);
 
+	jump_sound = Mix_LoadWAV(audio_path("jump_sound.wav").c_str());
+
 	if (key == GLFW_KEY_A)
 	{
 		if (action == GLFW_PRESS)
@@ -52,24 +54,27 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
 	float jump_speed = 500.02f;
 
-if (space_key == GLFW_PRESS)
+	if (space_key == GLFW_PRESS)
 	{
 		if (player.left_wall_jump)
 		{
 			motion.velocity.y -= jump_speed;
 			motion.velocity.x = jump_speed;
 			animation.type = JUMP;
+			Mix_PlayChannel(-1, jump_sound, 0);
 		}
 		else if (player.right_wall_jump)
 		{
 			motion.velocity.y -= jump_speed;
 			motion.velocity.x = -jump_speed;
 			animation.type = JUMP;
+			Mix_PlayChannel(-1, jump_sound, 0);
 		}
 		else if (player.is_on_ground)
 		{
 			motion.velocity.y -= jump_speed;
 			animation.type = JUMP;
+			Mix_PlayChannel(-1, jump_sound, 0);
 		}
 	}
 }

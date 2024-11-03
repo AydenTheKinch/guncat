@@ -437,8 +437,8 @@ bool topCollide(Motion &motion, Motion &other_motion) {
 bool bottomCollide(Motion &motion, Motion &other_motion){
 	return (motion.velocity.y < 0 &&
 			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - TILE_PIXEL &&
-			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
-			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 -  5);
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 10 &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 -  10);
 }
 
 
@@ -496,10 +496,12 @@ void WorldSystem::handle_collisions() {
 
 				if(leftCollide(motion, other_motion)){
 					motion.position.x = other_motion.position.x + other_motion.scale.x/2 + abs(motion.scale.x/2);
+					motion.velocity.x = -1; // intentionally not 0 to enable wall jump
 					player_info.left_wall_jump = true;
 				}
 				else if(rightCollide(motion, other_motion)){
 					motion.position.x = other_motion.position.x - other_motion.scale.x/2 - abs(motion.scale.x/2);
+					motion.velocity.x = 1; // intentionally not 0 to enable wall jump
 					player_info.right_wall_jump = true;
 				}
 			}
