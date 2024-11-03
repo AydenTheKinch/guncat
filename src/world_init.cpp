@@ -42,6 +42,25 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
+Entity createLine(vec2 position, vec2 scale)
+{
+	Entity entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::DEBUG_LINE});
+
+	// Create motion
+	Motion &motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = {0, 0};
+	motion.position = position;
+	motion.scale = scale;
+
+	registry.debugComponents.emplace(entity);
+	return entity;
+}
+
 std::vector<ObstacleProps> obstacleProps = {
 	{vec2({WALL_BB_WIDTH, WALL_BB_HEIGHT}), TEXTURE_ASSET_ID::WALL}, // WALL
 	{vec2({FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT}), TEXTURE_ASSET_ID::FLOOR} // PLATFORM
@@ -162,24 +181,5 @@ Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
 	registry.renderRequests.insert(
 		entity, {TEXTURE_ASSET_ID::BG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
 
-	return entity;
-}
-
-Entity createLine(vec2 position, vec2 scale)
-{
-	Entity entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	registry.renderRequests.insert(
-		entity, {TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::DEBUG_LINE});
-
-	// Create motion
-	Motion &motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
-	motion.velocity = {0, 0};
-	motion.position = position;
-	motion.scale = scale;
-
-	registry.debugComponents.emplace(entity);
 	return entity;
 }

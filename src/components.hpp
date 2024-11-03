@@ -43,7 +43,8 @@ struct Deadly
 struct Enemy
 {
 	ENEMY_TYPE enemy_type = ENEMY_TYPE::FLYER;
-	float timer_s = 0;
+	float turn_timer_s = 0;
+	float shoot_timer_s = 0;
 	bool track_player = false; // track player even if behind enemy after first seen
 };
 

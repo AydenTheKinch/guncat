@@ -94,7 +94,7 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> g
 				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
 				if (enemyFlyerData.find(id) != enemyFlyerData.end())
 				{
-					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x, pos.y});
+					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y - 32.f}); // align with background
 				}
 				else
 				{
@@ -112,8 +112,9 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> g
 				auto width = entity.getSize().x; // get size
 				auto height = entity.getSize().y;
 
-				vec2 topLeft{pos.x, pos.y}; 
-				vec2 bottomRight{pos.x + width, pos.y + height}; 
+				// -32px to align with background
+				vec2 topLeft{pos.x - 32.f, pos.y - 32.f}; 
+				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};  
 
 				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
 				if (enemyFlyerData.find(id) != enemyFlyerData.end())

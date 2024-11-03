@@ -171,7 +171,7 @@ BT_STATUS action_randomTurnTimer(float elapsed_s, Entity &enemy, Entity &player)
 { 
 	(void)player;
 	
-	float &turn_timer = registry.enemies.get(enemy).timer_s;
+	float &turn_timer = registry.enemies.get(enemy).turn_timer_s;
 
 	turn_timer += elapsed_s;
 	if (turn_timer < PATROL_TURN_WAIT)
@@ -287,7 +287,7 @@ BT_STATUS action_collide(float elapsed_s, Entity &enemy, Entity &player)
 
 BT_STATUS action_shoot(float elapsed_s, Entity &enemy, Entity &player)
 {
-	float &timer = registry.enemies.get(enemy).timer_s;
+	float &timer = registry.enemies.get(enemy).shoot_timer_s;
 
 	timer += elapsed_s;
 	if (timer < SLIME_SHOOT_COOLDOWN)
