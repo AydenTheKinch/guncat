@@ -16,10 +16,20 @@
 #include "camera_system.hpp"
 #include "ai_system.hpp"
 #include "weapon_system.hpp"
+#include "friction_system.hpp"
+
+#include <LDtkLoader/Project.hpp>
+
+#include "invincibility_system.hpp"
+
 
 using Clock = std::chrono::high_resolution_clock;
 
 constexpr float MAX_TICK_MS =  16.f; // ~60 FPS
+
+int frame_count = 0;
+float fps_timer = 0.0f;
+float fps = 0.0f;
 
 // Entry point
 int main()
@@ -32,9 +42,11 @@ int main()
 	CameraSystem cameras;
 	AISystem ai;
 	CleanupSystem cleanup;
+	PlayerInputSystem playerinput;
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
+	
 
 
 	// Initializing window
@@ -68,14 +80,29 @@ int main()
 
 		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
+		frame_count++;
+		fps_timer += elapsed_ms;
+
+		if (fps_timer >= 1000.0f)
+		{
+			fps = frame_count * (1000.0f / fps_timer);
+			frame_count = 0;
+			fps_timer = 0.0f;
+			// std::cout << "FPS: " << fps << std::endl;
+		}
+
 		world.step(elapsed_ms);
 		gravity.step(elapsed_ms);
-		world.handle_collisions();
+		playerinput.step(elapsed_ms);
 		ai.step(elapsed_ms);
 		cameras.step(elapsed_ms);
 		physics.step(elapsed_ms);
+		friction_system.step(elapsed_ms);
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
+		world.handle_collisions();
+		invincibility_system.step(elapsed_ms);
+		
 	
 
 		buffered_elapsed_ms += elapsed_ms;

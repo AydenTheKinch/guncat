@@ -5,6 +5,10 @@
 
 bool should_fall(Entity entity)
 {
+	// Will get fixed once PR on wall jump is merged in to access falling attributes and such.
+
+	return true;
+
 	if (registry.motions.has(entity))
 	{
 		float y_pos = registry.motions.get(entity).position.y;
@@ -13,8 +17,6 @@ bool should_fall(Entity entity)
 			return true;
 		}
 	}
-
-	return false;
 }
 
 void update_fall_gravity(const Entity &entity, const float elapsed_ms)

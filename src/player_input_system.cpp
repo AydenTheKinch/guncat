@@ -4,6 +4,14 @@
 #include "tiny_ecs_registry.hpp"
 #include "weapon_system.hpp"
 
+bool inputs[2] = {0};
+
+enum input
+{
+	A,
+	D
+};
+
 PlayerInputSystem::PlayerInputSystem()
 {
 	// stub
@@ -11,141 +19,57 @@ PlayerInputSystem::PlayerInputSystem()
 // modified to take another entity so that we can get player animation.
 void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, int action, GLFWwindow *window)
 {
-	static bool a_key_was_pressed = false;
-	static bool d_key_was_pressed = false;
-
-	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
 	int a_key = glfwGetKey(window, GLFW_KEY_A);
 	int d_key = glfwGetKey(window, GLFW_KEY_D);
 
-	float movement_speed = 200.f;
-	float jump_speed = 400.02f;
-	float momentum_boost = 50.f; 
-	float momentum_slow = 100.f; 
-	float max_velocity = 300.f; 
-	float friction = 0.98f; 
+	Player &player = registry.players.get(registry.players.entities[0]);
+	Animation &animation = registry.animations.get(entity);
 
-	
-	bool isUnderMomentum = fabs(motion.velocity.x) > movement_speed;
-
-	if (registry.players.has(entity))
+	if (key == GLFW_KEY_A)
 	{
-		Player &player = registry.players.get(entity);
-		Animation &animation = registry.animations.get(entity);
-	
-	
-		// Movement to the left
-		if (a_key == GLFW_PRESS && d_key == GLFW_RELEASE)
+		if (action == GLFW_PRESS)
 		{
-			if (isUnderMomentum && motion.velocity.x < 0)
-			{
-				// Add momentum boost if moving left due to a shot
-				motion.velocity.x -= momentum_boost;
-			}
-			else if (isUnderMomentum && motion.velocity.x > 0)
-			{
-				// Counter-strafe to slow down momentum to the right
-				motion.velocity.x -= momentum_slow;
-			}
-			else
-			{
-				// Regular left movement
-				motion.velocity.x = -movement_speed;
-			}
-
-			// Clamp to maximum velocity
-			if (motion.velocity.x < -max_velocity)
-			{
-				motion.velocity.x = -max_velocity;
-			}
-
-			a_key_was_pressed = true;
-			animation.type = WALK;
+			inputs[A] = 1;
 		}
-		else if (a_key == GLFW_RELEASE && a_key_was_pressed)
+		if (action == GLFW_RELEASE)
 		{
-			a_key_was_pressed = false;
-			animation.type = IDLE;
+			inputs[A] = 0;
 		}
-
-		// Movement to the right
-		if (d_key == GLFW_PRESS && a_key == GLFW_RELEASE)
+	}
+	else if (key == GLFW_KEY_D)
+	{
+		if (action == GLFW_PRESS)
 		{
-			if (isUnderMomentum && motion.velocity.x > 0)
-			{
-				// Add momentum boost if moving right due to a shot
-				motion.velocity.x += momentum_boost;
-			}
-			else if (isUnderMomentum && motion.velocity.x < 0)
-			{
-				// Counter-strafe to slow down momentum to the left
-				motion.velocity.x += momentum_slow;
-			}
-			else
-			{
-				// Regular right movement
-				motion.velocity.x = movement_speed;
-			}
-
-			// Clamp to maximum velocity cap
-			if (motion.velocity.x > max_velocity)
-			{
-				motion.velocity.x = max_velocity;
-			}
-
-			d_key_was_pressed = true;
-			animation.type = WALK;
+			inputs[D] = 1;
 		}
-		else if (d_key == GLFW_RELEASE && d_key_was_pressed)
+		if (action == GLFW_RELEASE)
 		{
-			d_key_was_pressed = false;
-			animation.type = IDLE;
+			inputs[D] = 0;
 		}
+	}
 
-		// If both A and D are pressed, stop horizontal 
-		if (a_key == GLFW_PRESS && d_key == GLFW_PRESS)
-		{
-			motion.velocity.x = 0;
-			a_key_was_pressed = false;
-			d_key_was_pressed = false;
-			animation.type = IDLE;
-		}
+	// Update the space key for jumping
+	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
+	float jump_speed = 500.02f;
 
-		// Apply friction when no keys are pressed
-		if (a_key == GLFW_RELEASE && d_key == GLFW_RELEASE)
-		{
-			if (isUnderMomentum)
-			{
-				motion.velocity.x *= friction;
-				if (fabs(motion.velocity.x) < 1.f)
-				{
-					motion.velocity.x = 0;
-				}
-			}
-			else
-			{
-				motion.velocity.x = 0; 
-			}
-		}
-
-		// Jump
-		if (space_key == GLFW_PRESS && player.isOnGround == true)
+if (space_key == GLFW_PRESS)
+	{
+		if (player.left_wall_jump)
 		{
 			motion.velocity.y -= jump_speed;
-			player.isOnGround = false;
+			motion.velocity.x = jump_speed;
 			animation.type = JUMP;
 		}
-
-		// update on ground status
-		if (motion.velocity.y >= 0 && !player.isOnGround)
+		else if (player.right_wall_jump)
 		{
-			player.isOnGround = true;
-
-			// Update animation based on horizontal movement
-			if (motion.velocity.x != 0)
-				animation.type = WALK;
-			else
-				animation.type = IDLE;
+			motion.velocity.y -= jump_speed;
+			motion.velocity.x = -jump_speed;
+			animation.type = JUMP;
+		}
+		else if (player.is_on_ground)
+		{
+			motion.velocity.y -= jump_speed;
+			animation.type = JUMP;
 		}
 	}
 }
@@ -169,7 +93,6 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 		{
 			animation.type = IDLE;
 		}
-
 		if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
 		{
 			if (weapon.round_count < weapon.magazine_capactity)
@@ -178,4 +101,88 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 			}
 		}
 	}
+}
+
+void PlayerInputSystem::step(float elapsed_ms_since_last_update)
+{
+	Motion &motion = registry.motions.get(registry.players.entities[0]);
+
+	float movement_speed = 200.f;
+	float momentum_boost = 10.f;
+	float momentum_slow = 10.f; 
+	float max_velocity = 4000.f;
+	//float friction = 0.995f; 
+
+	bool isUnderMomentum = fabs(motion.velocity.x) > movement_speed;
+
+	// Check the state of the A and D keys
+	Entity entity = registry.players.entities[0];
+	Animation &animation = registry.animations.get(entity);
+	if (inputs[A] && !inputs[D])
+	{
+		// Movement to the left
+		if (isUnderMomentum && motion.velocity.x < 0)
+		{
+			motion.velocity.x -= momentum_boost;
+		}
+		else if (isUnderMomentum && motion.velocity.x > 0)
+		{
+			motion.velocity.x -= momentum_slow;
+		}
+		else
+		{
+			motion.velocity.x = -movement_speed;
+		}
+		// Clamp to maximum velocity
+		if (motion.velocity.x < -max_velocity)
+		{
+			motion.velocity.x = -max_velocity;
+		}
+		animation.type = WALK;
+	}
+	else if (inputs[D] && !inputs[A])
+	{
+		// Movement to the right
+		if (isUnderMomentum && motion.velocity.x > 0)
+		{
+			motion.velocity.x += momentum_boost;
+		}
+		else if (isUnderMomentum && motion.velocity.x < 0)
+		{
+			motion.velocity.x += momentum_slow;
+		}
+		else
+		{
+			motion.velocity.x = movement_speed;
+		}
+		// Clamp to maximum velocity
+		if (motion.velocity.x > max_velocity)
+		{
+			motion.velocity.x = max_velocity;
+		}
+		animation.type = WALK;
+	}
+	else if (inputs[A] && inputs[D])
+	{
+		// If both A and D are pressed, stop horizontal movement
+		motion.velocity.x = 0;
+		animation.type = IDLE;
+	}
+	//else if (!inputs[A] && !inputs[D])
+	//{
+	//	// Apply friction when no keys are pressed
+	//	if (isUnderMomentum)
+	//	{
+	//		//motion.velocity.x *= friction;
+	//		//if (fabs(motion.velocity.x) < 1.f)
+	//		//{
+	//		//	motion.velocity.x = 0;
+	//		//}
+	//	}
+	//	else
+	//	{
+	//		//motion.velocity.x = 0;
+	//		//animation.type = IDLE;
+	//	}
+	//}
 }

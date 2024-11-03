@@ -28,21 +28,21 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 	switch (animation.type)
 	{
 	case IDLE:
-		if (player.isOnGround)
+		if (player.is_on_ground)
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 						 GEOMETRY_BUFFER_ID::CAT_IDLE, TEXTURE_ASSET_ID::CAT_IDLE, CAT_IDLE_WALK_FRAME, frame_width);
 		updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100);
 		break;
 
 	case WALK:
-		if (player.isOnGround)
+		if (player.is_on_ground)
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 						 GEOMETRY_BUFFER_ID::CAT_WALK, TEXTURE_ASSET_ID::CAT_WALK, CAT_IDLE_WALK_FRAME, frame_width);
 		updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100);
 		break;
 
 	case JUMP:
-		if (!player.isOnGround)
+		if (!player.is_on_ground)
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 						 GEOMETRY_BUFFER_ID::CAT_JUMP, TEXTURE_ASSET_ID::CAT_JUMP, CAT_JUMP_FRAME, frame_width);
 		updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_JUMP_FRAME, 1);

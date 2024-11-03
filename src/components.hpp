@@ -28,20 +28,30 @@ struct Animation
 // Player component
 struct Player
 {
-	bool isOnGround = true;
+	bool right_wall_jump = false;
+	bool left_wall_jump = false;
+	bool is_on_ground = false;
 };
 
 // anything that is deadly to the player on collision
 // All enemy types: bullets, flyer, charger, etc.
 struct Deadly
 {
-	float damage = 1;
+	int damage = 1;
 };
 
 struct Enemy
 {
 	ENEMY_TYPE enemy_type = ENEMY_TYPE::FLYER;
-	AI_STATE ai_state = AI_STATE::PATROL;
+	float turn_timer_s = 0;
+	float shoot_timer_s = 0;
+	bool track_player = false; // track player even if behind enemy after first seen
+};
+
+// shot by enemy
+struct EnemyBullet
+{
+
 };
 
 // anything that counts as a wall
@@ -109,8 +119,14 @@ struct Collision
 
 struct Gravity
 {
-	float gravity = 400.0f;
+	float gravity = 500.0f;
 	float terminal_velocity = 500.0f;
+};
+
+struct Friction
+{
+	float ground_friction = 3.f;
+	float air_friction = 1.f;
 };
 
 // player detection box
@@ -118,7 +134,11 @@ struct PatrolBox
 {
 	vec2 top_left_point = { 0, 0 };
 	vec2 bottom_right_point = { 0, 0 };
-	vec2 patrol_line = { 1, 1 }; // axis line to patrol on; x != y; one axis must be zero and other must be a non-zero value
+};
+
+struct Health
+{
+	int health = 3;
 };
 
 // Data structure for toggling debug mode
@@ -141,9 +161,12 @@ struct DebugComponent
 };
 
 // A timer that will be associated to dying salmon
-struct DeathTimer
+struct InvincibilityTimer
 {
-	float counter_ms = 3000;
+	float counter_ms;
+	float original_time;
+
+	InvincibilityTimer(float time = 500) : counter_ms(time), original_time(time) {};
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -207,15 +230,19 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_LONG,
 	BULLET_SHORT,
 	BULLET_ROUND,
+	LAB_TILESET,
+	BG,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
 enum class EFFECT_ASSET_ID {
-	COLOURED ,
+	COLOURED,
 	SALMON,
 	TEXTURED,
 	WATER,
+	//RELOAD,
+	EGG,
 	EFFECT_COUNT
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
@@ -225,7 +252,7 @@ enum class GEOMETRY_BUFFER_ID {
 	SPRITE,
 	DEBUG_LINE,
 	SCREEN_TRIANGLE,
-
+	//RELOAD,
 	
 	CAT_IDLE,
 	CAT_WALK,
@@ -233,6 +260,7 @@ enum class GEOMETRY_BUFFER_ID {
 	ENEMY_FLYER,
 	WEAPON_IDLE,
 	WEAPON_ATTACK,
+	LAB_TILESET,
 
 	GEOMETRY_COUNT
 };

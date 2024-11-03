@@ -6,8 +6,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SALMON);
 	registry.meshPtrs.emplace(entity, &mesh);
+
+	registry.healths.emplace(entity);
 
 	// Setting initial motion values
 	Motion& motion = registry.motions.emplace(entity);
@@ -18,6 +21,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 
 	// adding gravity to player
 	registry.gravities.emplace(entity);
+	// adding friction to player
+	registry.frictions.emplace(entity);
 
 	//adding animation
 	Animation& anim = registry.animations.emplace(entity);
@@ -27,25 +32,48 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	registry.renderRequests.insert(
 		entity,
 		{
+
 			TEXTURE_ASSET_ID::CAT_IDLE, 
-			EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::CAT_IDLE });
+
+	registry.opacities.emplace(entity, 1.0f);
 
 	return entity;
 }
 
+Entity createLine(vec2 position, vec2 scale)
+{
+	Entity entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::DEBUG_LINE});
+
+	// Create motion
+	Motion &motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = {0, 0};
+	motion.position = position;
+	motion.scale = scale;
+
+	registry.debugComponents.emplace(entity);
+	return entity;
+}
 
 std::vector<ObstacleProps> obstacleProps = {
 	{vec2({WALL_BB_WIDTH, WALL_BB_HEIGHT}), TEXTURE_ASSET_ID::WALL}, // WALL
 	{vec2({FLOOR_BB_WIDTH, FLOOR_BB_HEIGHT}), TEXTURE_ASSET_ID::FLOOR} // PLATFORM
 };
 
-Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type)
+Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type, glm::vec2 cell_scale)
+
 {
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	//// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
+	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	//registry.meshPtrs.emplace(entity, &mesh);
 
 	// Add wall
 	registry.obstacles.emplace(entity);
@@ -58,10 +86,13 @@ Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type)
 	motion.position = position;
 
 
-	const auto &properties = obstacleProps[static_cast<int>(type)];
-	motion.scale = properties.scale;
+	//const auto &properties = obstacleProps[static_cast<int>(type)];
+	motion.scale = cell_scale;
 
-	registry.renderRequests.insert(entity, {properties.textureId, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	// can be ignored eventually. just process the collision information
+	// I left it one for now, for debugging purposes (collisions)
+	//registry.renderRequests.insert(
+	//	entity, {TEXTURE_ASSET_ID::LAB_TILESET, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::LAB_TILESET});
 
 	return entity;
 }
@@ -123,20 +154,32 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	motion.velocity = {100.f, 0.f};
 	motion.scale = vec2({ ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT });
 
-	// TODO: add constructor to component to pass args in during emplace to reduce writes
-	PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
-	patrolBox.top_left_point = left_point;
-	patrolBox.bottom_right_point = right_point;
-	patrolBox.patrol_line = {0, pos.y};
-
 	// adding animation
 	Animation &anim = registry.animations.emplace(entity);
 
-	// create an empty Player component for our character
-	registry.deadlys.emplace(entity);
+	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
+	/*PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
+	patrolBox.top_left_point = left_point;
+	patrolBox.bottom_right_point = right_point;*/
+	
+	registry.deadlys.emplace(entity, Deadly{2});
 	registry.enemies.emplace(entity);
+	registry.healths.emplace(entity);
 	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
 
 	return entity;
 }
 
+Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
+{
+	auto entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = scale;
+
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::BG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}

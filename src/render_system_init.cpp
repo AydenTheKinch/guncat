@@ -66,11 +66,11 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 
 void RenderSystem::initializeGlTextures()
 {
-	// Make sure these paths remain in sync with the associated enumerators.
+	// Make sure these paths remain in sync with the associated enumerators. 
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE] = textures_path("gun_cat_idle.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK] = textures_path("gun_cat_walk.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP] = textures_path("gun_cat_jump.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("texture_stone.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("temp_block.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::WALL] = textures_path("wall.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer_anim.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_normal.png");
@@ -80,6 +80,10 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_LONG] = textures_path("player_ammo_bullet.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_SHORT] = textures_path("player_ammo_bullet_2.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_ROUND] = textures_path("player_ammo_bullet_3.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::LAB_TILESET] = textures_path("tilesLab.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::BG] = textures_path("_composite.png");
+
+
 
 
 	glGenTextures((GLsizei)texture_gl_handles.size(), texture_gl_handles.data());
@@ -181,6 +185,20 @@ void RenderSystem::initializeGlGeometryBuffers()
 	// Counterclockwise as it's the default opengl front winding direction.
 	const std::vector<uint16_t> textured_indices = { 0, 3, 1, 1, 3, 2 };
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SPRITE, textured_vertices, textured_indices);
+
+	//////////////////////////
+	// Initialize LabTiles
+	// The position corresponds to the center of the texture.
+	std::vector<TexturedVertex> labTile_vertices(4);
+	labTile_vertices[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	labTile_vertices[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	labTile_vertices[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	labTile_vertices[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	labTile_vertices[0].texcoord = {0.f, 1.f/3}; 
+	labTile_vertices[1].texcoord = {1.f / 8, 1.f/3}; 
+	labTile_vertices[2].texcoord = {1.f / 8, 0}; 
+	labTile_vertices[3].texcoord = {0.f, 0.f};
+	bindVBOandIBO(GEOMETRY_BUFFER_ID::LAB_TILESET, labTile_vertices, textured_indices);
 
 	//////////////////////////////////
 	// Initialize debug line

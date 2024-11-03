@@ -14,6 +14,6 @@ struct Bullet
 {
 	// having the type here helps save on inserting to a component container since bullets are short-lived objects
 	BulletType type = BulletType::LONG_BULLET;
-	float speed = 200;
+	float speed = 600;
 	unsigned int damage = 1;
 };

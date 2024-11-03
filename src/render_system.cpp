@@ -5,7 +5,7 @@
 
 #include "tiny_ecs_registry.hpp"
 #include "Animation/animation_system.hpp"
-
+#include "weapon_system.hpp"
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
@@ -39,8 +39,20 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
 	gl_has_errors();
 
-	// Input data location as in the vertex buffer
-	if (render_request.used_effect == EFFECT_ASSET_ID::TEXTURED)
+	if (render_request.used_effect == EFFECT_ASSET_ID::EGG)
+	{
+		GLint in_position_loc = glGetAttribLocation(program, "in_position");
+		GLint in_color_loc = glGetAttribLocation(program, "in_color");
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_position_loc);
+		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)0);
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_color_loc);
+		glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)sizeof(vec3));
+		gl_has_errors();
+	}else if (render_request.used_effect == EFFECT_ASSET_ID::TEXTURED)
 	{
 		GLint in_position_loc = glGetAttribLocation(program, "in_position");
 		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
@@ -77,6 +89,20 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 		gl_has_errors();
 		///////////////////////ANIMATION//////////////////////////
 	}
+	else if (render_request.used_effect == EFFECT_ASSET_ID::EGG)
+	{
+		GLint in_position_loc = glGetAttribLocation(program, "in_position");
+		GLint in_color_loc = glGetAttribLocation(program, "in_color");
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_position_loc);
+		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)0);
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_color_loc);
+		glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)sizeof(vec3));
+		gl_has_errors();
+	}
 	else
 	{
 		assert(false && "Type of render request not supported");
@@ -86,6 +112,11 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 	GLint color_uloc = glGetUniformLocation(program, "fcolor");
 	const vec3 color = registry.colors.has(entity) ? registry.colors.get(entity) : vec3(1);
 	glUniform3fv(color_uloc, 1, (float *)&color);
+	gl_has_errors();
+
+	GLint opacity_uloc = glGetUniformLocation(program, "opacity");
+	const float opacity = registry.opacities.has(entity) ? registry.opacities.get(entity) : 1.f;
+	glUniform1f(opacity_uloc, opacity);
 	gl_has_errors();
 
 	// Get number of indices from index buffer, which has elements uint16_t
@@ -183,7 +214,7 @@ void RenderSystem::draw(float elapsed_ms)
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
 	//glClearColor(GLfloat(128 / 255), GLfloat(128 / 255), GLfloat(128 / 255), 1.0);
-	glClearColor(0.5f,0.5f,0.5f, 1.0);
+	glClearColor(0.13f,0.13f,0.13f, 1.0);
 	
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -217,7 +248,29 @@ void RenderSystem::draw(float elapsed_ms)
 		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms);
 	}
+	//Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
+	//if (weapon.reload_active)
+	//{
+	//	float progress = 1.0 - weapon.reload_time_ms / weapon.reload_timer;
+	//	double cursor_x, cursor_y;
+	//	glfwGetCursorPos(window, &cursor_x, &cursor_y);
+	//	vec2 cursor_pos = vec2(cursor_x, cursor_y);
+	//	GLuint reload_program = effects[(GLuint)EFFECT_ASSET_ID::RELOAD];
 
+	//	glUseProgram(reload_program);
+
+	//	GLint progress_uloc = glGetUniformLocation(reload_program, "progress");
+	//	GLint position_uloc = glGetUniformLocation(reload_program, "cursorPosition");
+	//	glUniform1f(progress_uloc, progress);
+	//	glUniform2f(position_uloc, cursor_x, cursor_y);
+
+
+	//	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glDrawElements(GL_TRIANGLES, , GL_UNSIGNED_SHORT, nullptr);
+	//	gl_has_errors();
+
+	//}
 	// Truely render to the screen
 	drawToScreen();
 

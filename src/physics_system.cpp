@@ -12,6 +12,12 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
+vec2 PhysicsSystem::get_bounding_box_2(const Motion &motion)
+{
+	// abs is to avoid negative scale due to the facing direction.
+	return {abs(motion.scale.x), abs(motion.scale.y)};
+}
+
 
 bool collides(const Motion &motion1, const Motion &motion2)
 {
@@ -27,6 +33,37 @@ bool collides(const Motion &motion1, const Motion &motion2)
 }
 
 
+std::vector<vec2> transformVertices(const std::vector<ColoredVertex> &cat_vertices, const Transform &transform)
+{
+	std::vector<vec2> transformed_vertices;
+	for (const auto &vertex : cat_vertices)
+	{
+		vec3 transformed_vertex = transform.mat * vec3(vertex.position.x, vertex.position.y, 1.0f);
+		vec2 vec = {transformed_vertex.x, transformed_vertex.y};
+		transformed_vertices.push_back(vec);
+	}
+	return transformed_vertices;
+}
+bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& motion) {
+	Transform transform;
+	transform.translate(player_motion.position);
+	transform.rotate(player_motion.angle);
+	transform.scale(player_motion.scale);
+
+	std::vector<vec2> transformed_vertices = transformVertices(cat_mesh.vertices, transform);
+
+	vec2 bounding_box = get_bounding_box(motion);
+	for (vec2 vertex : transformed_vertices) {
+		if (vertex.y < motion.position.y + (bounding_box.y / 2) && vertex.y > motion.position.y - (bounding_box.y / 2) &&
+			vertex.x < motion.position.x + (bounding_box.x / 2) && vertex.x > motion.position.x - (bounding_box.x / 2)) { 
+			return true;
+		}
+	}
+
+	return false;
+
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 	// Move fish based on how much time has passed, this is to (partially) avoid
@@ -34,6 +71,11 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto &motion_registry = registry.motions;
 	for (Entity entity : motion_registry.entities)
 	{
+		// small update to skip some math
+		if (registry.obstacles.has(entity))
+		{
+			continue;
+		}
 		Motion &motion = motion_registry.get(entity);
 
 		float step_seconds = elapsed_ms / 1000.f;
@@ -42,13 +84,50 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	}
 
+
+	ComponentContainer<Motion> &motion_container = registry.motions;
+	//// Check for collision between player and entities
+	//Entity player = registry.players.entities[0];
+	//Motion &motion_player = motion_container.get(player);
+	//for (Entity entity_i : motion_container.entities)
+	//{
+	//	if (!registry.players.has(entity_i))
+	//	{
+	//		Motion &motion_i = motion_container.get(entity_i);
+	//		if (collides(motion_player, motion_i))
+	//		{
+	//			registry.collisions.emplace_with_duplicates(player, entity_i);
+	//			registry.collisions.emplace_with_duplicates(entity_i, player);
+	//		}
+	//	}
+	//}
+
+	//// Check for collission between bullets and entities
+	//for (Entity bullet : registry.bullets.entities)
+	//{
+	//	Motion &motion_bullet = registry.motions.get(bullet);
+	//	for (Entity entity_j : motion_container.entities)
+	//	{
+	//		Motion &motion_j = motion_container.get(entity_j);
+	//		if (collides(motion_bullet, motion_j))
+	//		{
+	//			registry.collisions.emplace_with_duplicates(bullet, entity_j);
+	//			registry.collisions.emplace_with_duplicates(entity_j, bullet);
+	//		}
+	//	}
+	//}
+	
+
 	// Check for collisions between all moving entities
-    ComponentContainer<Motion> &motion_container = registry.motions;
+	// TODO: This has N^2 runtime because it checks every tile with every other tile; should FIX!
+
+
+
+
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
-		Motion& motion_i = motion_container.components[i];
 		Entity entity_i = motion_container.entities[i];
-		
+		Motion &motion_i = motion_container.components[i];
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j<motion_container.components.size(); j++)
 		{
@@ -56,10 +135,23 @@ void PhysicsSystem::step(float elapsed_ms)
 			if (collides(motion_i, motion_j))
 			{
 				Entity entity_j = motion_container.entities[j];
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+
+				// normal collision
+				if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
+				else if (registry.players.has(entity_i) && catMeshCollides(*registry.meshPtrs.get(entity_i), motion_i, motion_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);	
+				}
+				else if (registry.players.has(entity_j) && catMeshCollides(*registry.meshPtrs.get(entity_j), motion_i, motion_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
 			}
 		}
 	}
