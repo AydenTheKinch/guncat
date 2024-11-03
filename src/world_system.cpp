@@ -316,13 +316,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		for (Entity &entity : registry.deadlys.entities)
 		{
 			Motion &motion = registry.motions.get(entity);
-			Entity Line1 = createLine(motion.position + vec2(0, ENEMY_FLYER_BB_HEIGHT / 2), {ENEMY_FLYER_BB_WIDTH, line_width});
-			Entity Line2 =
-				createLine(motion.position + vec2(0, (-ENEMY_FLYER_BB_HEIGHT / 2)), {ENEMY_FLYER_BB_WIDTH, line_width});
-			Entity Line3 =
-				createLine(motion.position + vec2(ENEMY_FLYER_BB_WIDTH / 2, 0), {line_width, ENEMY_FLYER_BB_HEIGHT});
-			Entity Line4 =
-				createLine(motion.position + vec2(-ENEMY_FLYER_BB_WIDTH / 2, 0), {line_width, ENEMY_FLYER_BB_HEIGHT});
+			float height = abs(motion.scale.y);
+			float width = abs(motion.scale.x);
+			Entity Line1 = createLine(motion.position + vec2(0, height / 2), {width, line_width});
+			Entity Line2 = createLine(motion.position + vec2(0, (-height / 2)), {width, line_width});
+			Entity Line3 = createLine(motion.position + vec2(width / 2, 0), {line_width, height});
+			Entity Line4 = createLine(motion.position + vec2(-width / 2, 0), {line_width, height});
 		}
 
 		PhysicsSystem physicsSystem;
@@ -340,21 +339,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Entity e4 = createLine(player_motion.position + vec2(player_bounding_box.x / 2, 0),
 							 {line_width, player_bounding_box.x});
 	 
-	}
-
-
-
-	if (debugging.in_debug_mode)
-	{
-		float line_width = 4.0f;
+		// patrol box debug lines
 		for (PatrolBox &box : registry.patrolBoxes.components)
 		{
 			float height = box.bottom_right_point.y - box.top_left_point.y;
 			float width = box.bottom_right_point.x - box.top_left_point.x;
 			Entity top = createLine(box.top_left_point + vec2(width / 2, 0), {width, line_width});
-			Entity bottom =
-				createLine(vec2(box.top_left_point.x, box.bottom_right_point.y) + vec2(width / 2, 0), {width, line_width});
-			Entity right = createLine(vec2(box.bottom_right_point.x, box.top_left_point.y) + vec2(0, height / 2), {line_width, height});
+			Entity bottom = createLine(vec2(box.top_left_point.x, box.bottom_right_point.y) + vec2(width / 2, 0),
+									   {width, line_width});
+			Entity right = createLine(vec2(box.bottom_right_point.x, box.top_left_point.y) + vec2(0, height / 2),
+									  {line_width, height});
 			Entity left = createLine(box.top_left_point + vec2(0, height / 2), {line_width, height});
 		}
 	}
@@ -529,6 +523,11 @@ void WorldSystem::handle_collisions() {
 		{
 			if(registry.players.has(entity_other) || registry.weapons.has(entity_other) || registry.bullets.has(entity_other)) continue;
 
+			if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
+			{
+				continue;
+			}
+
 			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
 			{
 				registry.healths.get(entity_other).health -= registry.bullets.get(entity).damage;
@@ -545,6 +544,12 @@ void WorldSystem::handle_collisions() {
 			{
 				continue;
 			}
+
+			if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
+			{
+				continue;
+			}
+
 			if (registry.bullets.has(entity_other))
 			{
 				registry.remove_all_components_of(entity_other);
