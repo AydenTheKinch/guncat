@@ -94,11 +94,12 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> g
 				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
 				if (enemyFlyerData.find(id) != enemyFlyerData.end())
 				{
-					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y - 32.f}); // align with background
+					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y + 32.f}); // align with background
 				}
 				else
 				{
-					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}), std::vector<vec2>{vec2{pos.x, pos.y}});
+					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}),
+														 std::vector<vec2>{vec2{pos.x - 32.f, pos.y + 32.f}});
 				}
 			}
 		}
