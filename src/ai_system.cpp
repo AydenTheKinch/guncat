@@ -43,7 +43,7 @@ Entity spawnSlimeBullet(vec2 pos, vec2 velocity, int damage)
 	Motion &motion = registry.motions.emplace(slime,
 		Motion{pos, atan2(velocity.y, velocity.x), velocity, {53, 53}});
 	
-	registry.deadlys.emplace(slime);
+	registry.deadlys.emplace(slime, Deadly{1});
 	registry.enemyBullets.emplace(slime);
 	registry.healths.emplace(slime, Health{1});
 	registry.renderRequests.insert(

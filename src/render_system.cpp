@@ -114,6 +114,11 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 	glUniform3fv(color_uloc, 1, (float *)&color);
 	gl_has_errors();
 
+	GLint opacity_uloc = glGetUniformLocation(program, "opacity");
+	const float opacity = registry.opacities.has(entity) ? registry.opacities.get(entity) : 1.f;
+	glUniform1f(opacity_uloc, opacity);
+	gl_has_errors();
+
 	// Get number of indices from index buffer, which has elements uint16_t
 	GLint size = 0;
 	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);

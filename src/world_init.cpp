@@ -10,6 +10,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SALMON);
 	registry.meshPtrs.emplace(entity, &mesh);
 
+	registry.healths.emplace(entity);
+
 	// Setting initial motion values
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = pos;
@@ -34,6 +36,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 			TEXTURE_ASSET_ID::CAT_IDLE, 
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::CAT_IDLE });
+
+	registry.opacities.emplace(entity, 1.0f);
 
 	return entity;
 }
@@ -139,7 +143,7 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	patrolBox.top_left_point = left_point;
 	patrolBox.bottom_right_point = right_point;*/
 	
-	registry.deadlys.emplace(entity);
+	registry.deadlys.emplace(entity, Deadly{2});
 	registry.enemies.emplace(entity);
 	registry.healths.emplace(entity);
 	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});

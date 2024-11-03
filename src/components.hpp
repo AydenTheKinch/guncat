@@ -160,9 +160,12 @@ struct DebugComponent
 };
 
 // A timer that will be associated to dying salmon
-struct DeathTimer
+struct InvincibilityTimer
 {
-	float counter_ms = 3000;
+	float counter_ms;
+	float original_time;
+
+	InvincibilityTimer(float time = 500) : counter_ms(time), original_time(time) {};
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)

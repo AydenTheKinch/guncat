@@ -20,6 +20,8 @@
 
 #include <LDtkLoader/Project.hpp>
 
+#include "invincibility_system.hpp"
+
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -99,6 +101,7 @@ int main()
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
 		world.handle_collisions();
+		invincibility_system.step(elapsed_ms);
 		
 	
 

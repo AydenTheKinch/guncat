@@ -501,13 +501,22 @@ void WorldSystem::handle_collisions() {
 
 			if (registry.deadlys.has(entity_other))
 			{
-				// just restart game on enemy collision for now
-				restart_game();
+				if(registry.invincibilityTimers.has(entity)) continue;
+
+				Health &health = registry.healths.get(entity);
+				health.health -= registry.deadlys.get(entity_other).damage;
+				if(health.health <= 0)
+				{
+					restart_game();
+					continue;
+				}
+
+				registry.invincibilityTimers.emplace(entity); // default is 500
 			}
 		}
 		else if(registry.bullets.has(entity))
 		{
-			if(registry.players.has(entity_other) || registry.weapons.has(entity_other)) continue;
+			if(registry.players.has(entity_other) || registry.weapons.has(entity_other) || registry.bullets.has(entity_other)) continue;
 
 			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
 			{
@@ -525,8 +534,7 @@ void WorldSystem::handle_collisions() {
 			{
 				continue;
 			}
-			if (registry.players.has(entity_other) ||
-				registry.bullets.has(entity_other))
+			if (registry.bullets.has(entity_other))
 			{
 				registry.remove_all_components_of(entity_other);
 			}

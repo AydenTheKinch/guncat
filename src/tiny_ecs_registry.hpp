@@ -17,7 +17,7 @@ public:
 	ComponentContainer<Crosshair> crosshairs;
 	ComponentContainer<Weapon> weapons;  
 	ComponentContainer<Obstacle> obstacles;
-	ComponentContainer<DeathTimer> deathTimers;
+	ComponentContainer<InvincibilityTimer> invincibilityTimers;
 	ComponentContainer<Gravity> gravities;
 	ComponentContainer<Friction> frictions;
 	ComponentContainer<Motion> motions;
@@ -34,6 +34,7 @@ public:
 	ComponentContainer<Animation> animations;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
+	ComponentContainer<float> opacities;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -44,7 +45,7 @@ public:
 		registry_list.push_back(&crosshairs);
 		registry_list.push_back(&weapons);
 		registry_list.push_back(&obstacles);
-		registry_list.push_back(&deathTimers);
+		registry_list.push_back(&invincibilityTimers);
 		registry_list.push_back(&gravities);
 		registry_list.push_back(&frictions);
 		registry_list.push_back(&motions);
