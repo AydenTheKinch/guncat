@@ -1,6 +1,8 @@
 #pragma once
 
 #include "components.hpp" // For Motion, etc.
+#include <SDL.h>
+#include <SDL_mixer.h>
 
 class PlayerInputSystem
 {
@@ -14,4 +16,5 @@ public:
 
 private:
 	GLFWwindow *window;
+	Mix_Chunk *jump_sound;
 };

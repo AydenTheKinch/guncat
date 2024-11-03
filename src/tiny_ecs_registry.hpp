@@ -62,6 +62,7 @@ public:
 		registry_list.push_back(&animations);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
+		registry_list.push_back(&opacities);
 	}
 
 	void clear_all_components() {
