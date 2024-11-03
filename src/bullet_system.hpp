@@ -12,7 +12,7 @@ public:
 		bullet_texture_mapping[static_cast<size_t>(BulletType::ROUND_BULLET)] = TEXTURE_ASSET_ID::BULLET_ROUND;
 	}
 
-	Entity spawn_bullet(BulletType type, float speed = 200, unsigned int damage = 1);
+	Entity spawn_bullet(BulletType type, float speed = 400, unsigned int damage = 1);
 };
 
 extern BulletSystem bullet_system;

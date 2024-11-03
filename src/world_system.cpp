@@ -15,6 +15,8 @@
 #include "main.h"
 
 constexpr float TILE_PIXEL = 64.f;
+float level_height;
+float level_width;
 
 ////////////////////// Load LDtk level data///////////////////////////
 const std::string level_1 = ldtk_path("Level1.ldtk");
@@ -189,7 +191,7 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwWindowHint(GLFW_RESIZABLE, 0);
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(window_width_px, window_height_px, "Salmon Game Assignment", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, "GunCat", nullptr, nullptr);
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -298,7 +300,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
-		// Remove debug info from the last step
+	Motion &player_motion = registry.motions.get(registry.players.entities[0]);
+	if (player_motion.position.y > level_height || player_motion.position.y < 0)
+	{
+		restart_game();
+	}
+
+	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 		registry.remove_all_components_of(registry.debugComponents.entities.back());
 	float line_width = 4.0f;
@@ -368,8 +376,10 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	const ldtk::Level *level1 = loadLDtkFile(level_1);
-	float level_width = static_cast<float>(level1->size.x);
-	float level_height = static_cast<float>(level1->size.y);
+	//float 
+	level_width = static_cast<float>(level1->size.x);
+	//float 
+	level_height = static_cast<float>(level1->size.y);
 	vec2 playerPosition = getPlayerPosition(level1);
 
 	// Create background with calculated scaling factor

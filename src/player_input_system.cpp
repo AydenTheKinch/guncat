@@ -19,9 +19,6 @@ PlayerInputSystem::PlayerInputSystem()
 // modified to take another entity so that we can get player animation.
 void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, int action, GLFWwindow *window)
 {
-	static bool a_key_was_pressed = false;
-	static bool d_key_was_pressed = false;
-
 	int a_key = glfwGetKey(window, GLFW_KEY_A);
 	int d_key = glfwGetKey(window, GLFW_KEY_D);
 
@@ -114,7 +111,7 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 	float momentum_boost = 10.f;
 	float momentum_slow = 10.f; 
 	float max_velocity = 4000.f;
-	float friction = 0.995f; 
+	//float friction = 0.995f; 
 
 	bool isUnderMomentum = fabs(motion.velocity.x) > movement_speed;
 

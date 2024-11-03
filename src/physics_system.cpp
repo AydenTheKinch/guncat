@@ -84,9 +84,46 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	}
 
+
+	ComponentContainer<Motion> &motion_container = registry.motions;
+	//// Check for collision between player and entities
+	//Entity player = registry.players.entities[0];
+	//Motion &motion_player = motion_container.get(player);
+	//for (Entity entity_i : motion_container.entities)
+	//{
+	//	if (!registry.players.has(entity_i))
+	//	{
+	//		Motion &motion_i = motion_container.get(entity_i);
+	//		if (collides(motion_player, motion_i))
+	//		{
+	//			registry.collisions.emplace_with_duplicates(player, entity_i);
+	//			registry.collisions.emplace_with_duplicates(entity_i, player);
+	//		}
+	//	}
+	//}
+
+	//// Check for collission between bullets and entities
+	//for (Entity bullet : registry.bullets.entities)
+	//{
+	//	Motion &motion_bullet = registry.motions.get(bullet);
+	//	for (Entity entity_j : motion_container.entities)
+	//	{
+	//		Motion &motion_j = motion_container.get(entity_j);
+	//		if (collides(motion_bullet, motion_j))
+	//		{
+	//			registry.collisions.emplace_with_duplicates(bullet, entity_j);
+	//			registry.collisions.emplace_with_duplicates(entity_j, bullet);
+	//		}
+	//	}
+	//}
+	
+
 	// Check for collisions between all moving entities
 	// TODO: This has N^2 runtime because it checks every tile with every other tile; should FIX!
-    ComponentContainer<Motion> &motion_container = registry.motions;
+
+
+
+
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
 		Entity entity_i = motion_container.entities[i];
