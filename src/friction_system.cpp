@@ -22,11 +22,6 @@ void air_friction(const float elapsed_ms, Motion &motion, Friction &friction)
 	float friction_force = friction.air_friction * elapsed_ms/1000;
 
 	motion.velocity.x -= motion.velocity.x * friction_force;
-
-	if(fabs(motion.velocity.x) <= 5.f)
-	{
-		motion.velocity.x = 0.f;
-	}
 }
 
 //Assumption is only the player has friction
