@@ -5,7 +5,7 @@
 
 #include "tiny_ecs_registry.hpp"
 #include "Animation/animation_system.hpp"
-
+#include "weapon_system.hpp"
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
@@ -231,7 +231,29 @@ void RenderSystem::draw(float elapsed_ms)
 		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms);
 	}
+	//Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
+	//if (weapon.reload_active)
+	//{
+	//	float progress = 1.0 - weapon.reload_time_ms / weapon.reload_timer;
+	//	double cursor_x, cursor_y;
+	//	glfwGetCursorPos(window, &cursor_x, &cursor_y);
+	//	vec2 cursor_pos = vec2(cursor_x, cursor_y);
+	//	GLuint reload_program = effects[(GLuint)EFFECT_ASSET_ID::RELOAD];
 
+	//	glUseProgram(reload_program);
+
+	//	GLint progress_uloc = glGetUniformLocation(reload_program, "progress");
+	//	GLint position_uloc = glGetUniformLocation(reload_program, "cursorPosition");
+	//	glUniform1f(progress_uloc, progress);
+	//	glUniform2f(position_uloc, cursor_x, cursor_y);
+
+
+	//	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glDrawElements(GL_TRIANGLES, , GL_UNSIGNED_SHORT, nullptr);
+	//	gl_has_errors();
+
+	//}
 	// Truely render to the screen
 	drawToScreen();
 

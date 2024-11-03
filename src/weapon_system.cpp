@@ -61,7 +61,7 @@ void WeaponSystem::updateWeaponAngle(Entity weapon, float angle)
 void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 
-	if (weapon.round_count > 0)
+	if (weapon.round_count > 0 && weapon.reload_active == false)
 	{
 
 		// change player motion.velocity based on direction
@@ -128,7 +128,10 @@ void WeaponSystem::step(float elapsed_ms) {
 			weapon.reload_active = false;
 			weapon.reload_timer = weapon.reload_time_ms;
 		}
-		
+	}
+	if (weapon.round_count == 0)
+	{
+		reload_weapon();
 	}
 
 }

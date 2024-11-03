@@ -12,6 +12,7 @@
 #include "bullet_system.hpp"
 #include "physics_system.hpp"
 #include "weapon_system.hpp"
+#include "main.h"
 
 constexpr float TILE_PIXEL = 64.f;
 
@@ -292,9 +293,10 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Updating window title with points
-	//std::stringstream title_ss;
-	//title_ss << "Points: " << points;
-	//glfwSetWindowTitle(window, title_ss.str().c_str());
+	std::stringstream title_ss;
+	Weapon &weapon = registry.weapons.get(equipped_weapon);
+	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
+	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
