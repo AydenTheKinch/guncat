@@ -122,12 +122,18 @@ void PhysicsSystem::step(float elapsed_ms)
 	// TODO: This has N^2 runtime because it checks every tile with every other tile; should FIX!
 
 
-
+	Motion &player_motion = motion_container.get(registry.players.entities[0]);
 
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
 		Entity entity_i = motion_container.entities[i];
 		Motion &motion_i = motion_container.components[i];
+
+		if(distance(player_motion.position, motion_i.position) > (window_height_px + window_width_px) / 2 + 500)
+		{
+			continue;
+		}
+
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j<motion_container.components.size(); j++)
 		{
