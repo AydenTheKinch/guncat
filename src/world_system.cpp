@@ -415,7 +415,7 @@ void WorldSystem::restart_game() {
 bool leftCollide(Motion& motion, Motion& other_motion, const float& left_most_collision){
 	return (motion.velocity.x < 0 &&
 			left_most_collision - (other_motion.position.x + other_motion.scale.x / 2) <= 0 &&
-			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 20 &&
+			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 32 &&
 			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) <= abs(motion.scale.y/2) - 20 &&
 			other_motion.position.x - motion.position.x < 0);
 }
@@ -424,7 +424,7 @@ bool rightCollide(Motion &motion, Motion &other_motion, const float &right_most_
 {
 	return (motion.velocity.x > 0 &&
 			(other_motion.position.x - other_motion.scale.x / 2) - right_most_collision <= 0 &&
-			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 20 &&
+			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 32 &&
 			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) <= abs(motion.scale.y/2) - 20 &&
 			other_motion.position.x - motion.position.x > 0);
 }
@@ -496,7 +496,7 @@ void WorldSystem::handle_collisions() {
 					player_info.is_on_ground = true;
 				}
 				else if(bottomCollide(motion, other_motion)){
-					motion.position.y = mix(motion.position.y, motion.position.y + (upper_most_collision - (other_motion.position.y + other_motion.scale.y / 2)), 0.3f);
+					motion.position.y = mix(motion.position.y, motion.position.y - (upper_most_collision - (other_motion.position.y + other_motion.scale.y / 2)), 0.3f);
 
 					motion.velocity.y = 0;
 				}

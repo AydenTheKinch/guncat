@@ -83,8 +83,6 @@ int main()
 		frame_count++;
 		fps_timer += elapsed_ms;
 
-		// elapsed_ms = MAX_TICK_MS;
-
 		if (fps_timer >= 1000.0f)
 		{
 			fps = frame_count * (1000.0f / fps_timer);
