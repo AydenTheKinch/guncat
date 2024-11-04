@@ -94,9 +94,9 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 	}
 	else if (weapon.reload_active == false)
 	{
-		//Mix_PlayChannel(-1, empty_mag_sound, 0);
+		Mix_PlayChannel(-1, empty_mag_sound, 0);
 		std::cout << "Mag empty " << std::endl;
-		reload_weapon();
+		//reload_weapon();
 	}
 }
 
@@ -130,9 +130,9 @@ void WeaponSystem::step(float elapsed_ms) {
 			weapon.reload_timer = weapon.reload_time_ms;
 		}
 	}
-	//if (weapon.round_count == 0)
-	//{
-	//	reload_weapon();
-	//}
+	if (weapon.round_count == 0)
+	{
+		reload_weapon();
+	}
 
 }
