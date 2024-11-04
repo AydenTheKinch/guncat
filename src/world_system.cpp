@@ -94,11 +94,12 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> g
 				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
 				if (enemyFlyerData.find(id) != enemyFlyerData.end())
 				{
-					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y - 32.f}); // align with background
+					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y + 32.f}); // align with background
 				}
 				else
 				{
-					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}), std::vector<vec2>{vec2{pos.x, pos.y}});
+					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}),
+														 std::vector<vec2>{vec2{pos.x - 32.f, pos.y + 32.f}});
 				}
 			}
 		}
@@ -411,19 +412,21 @@ void WorldSystem::restart_game() {
 }
 
 
-bool leftCollide(Motion& motion, Motion& other_motion){
+bool leftCollide(Motion& motion, Motion& other_motion, const float& left_most_collision){
 	return (motion.velocity.x < 0 &&
-			abs(motion.position.x - (other_motion.position.x + other_motion.scale.x / 2)) <= abs(motion.scale.x / 2) &&
-			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1) &&
-			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1));
+			left_most_collision - (other_motion.position.x + other_motion.scale.x / 2) <= 0 &&
+			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 20 &&
+			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) <= abs(motion.scale.y/2) - 20 &&
+			other_motion.position.x - motion.position.x < 0);
 }
 
-bool rightCollide(Motion &motion, Motion &other_motion)
+bool rightCollide(Motion &motion, Motion &other_motion, const float &right_most_collision)
 {
 	return (motion.velocity.x > 0 &&
-			abs((other_motion.position.x - other_motion.scale.x / 2) - motion.position.x) <= abs(motion.scale.x / 2) &&
-			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 1) &&
-			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 1));
+			(other_motion.position.x - other_motion.scale.x / 2) - right_most_collision <= 0 &&
+			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 20 &&
+			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) <= abs(motion.scale.y/2) - 20 &&
+			other_motion.position.x - motion.position.x > 0);
 }
 
 bool topCollide(Motion &motion, Motion &other_motion) {
@@ -479,28 +482,32 @@ void WorldSystem::handle_collisions() {
 				Motion &motion = registry.motions.get(entity);
 				Motion other_motion = registry.motions.get(entity_other);
 
-
-
+				float left_most_collision = collisionsRegistry.components[i].left_most_collision;
+				float right_most_collision = collisionsRegistry.components[i].right_most_collision;
+				float upper_most_collision = collisionsRegistry.components[i].upper_most_collision;
+				float bottom_most_collision = collisionsRegistry.components[i].bottom_most_collision;
 
 				// falling
 				if (topCollide(motion, other_motion))
 				{
-					motion.position.y = other_motion.position.y - other_motion.scale.y/2 - motion.scale.y/2 + 1;
+					motion.position.y = mix(motion.position.y, motion.position.y - (bottom_most_collision - (other_motion.position.y - other_motion.scale.y / 2)), 0.3f);
+
 					motion.velocity.y = 0;
 					player_info.is_on_ground = true;
 				}
 				else if(bottomCollide(motion, other_motion)){
-					motion.position.y = other_motion.position.y + other_motion.scale.y/2 + motion.scale.y/2;
+					motion.position.y = mix(motion.position.y, motion.position.y + (upper_most_collision - (other_motion.position.y + other_motion.scale.y / 2)), 0.3f);
+
 					motion.velocity.y = 0;
 				}
+				else if(leftCollide(motion, other_motion, left_most_collision)){
+					motion.position.x += (other_motion.position.x + other_motion.scale.x / 2) - left_most_collision;
 
-				if(leftCollide(motion, other_motion)){
-					motion.position.x = other_motion.position.x + other_motion.scale.x/2 + abs(motion.scale.x/2);
 					motion.velocity.x = -1; // intentionally not 0 to enable wall jump
 					player_info.left_wall_jump = true;
 				}
-				else if(rightCollide(motion, other_motion)){
-					motion.position.x = other_motion.position.x - other_motion.scale.x/2 - abs(motion.scale.x/2);
+				else if(rightCollide(motion, other_motion, right_most_collision)){
+					motion.position.x -= right_most_collision - (other_motion.position.x - other_motion.scale.x / 2);
 					motion.velocity.x = 1; // intentionally not 0 to enable wall jump
 					player_info.right_wall_jump = true;
 				}

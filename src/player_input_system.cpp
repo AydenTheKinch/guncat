@@ -90,9 +90,14 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
 		{
+			if (weapon.round_count == 0 || weapon.reload_active == true)
+			{
+				return;
+			}
 			animation.type = ATTACK;
 			std::cout << "Firing weapon" << std::endl;
 			weapon_system.fire_weapon(motion, ch);
+
 		}
 		else if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
 		{

@@ -24,7 +24,9 @@ public:
 							 GEOMETRY_BUFFER_ID targetGeometry, TEXTURE_ASSET_ID targetTexture, int total_frames,
 							 GLfloat &frame_width);
 
-	static void updateAnimationFrame(float &frame_counter, int &currFrame, int total_frame, int frame_time);
+	//static void updateAnimationFrame(float &frame_counter, int &currFrame, int total_frame, int frame_time);
+
+	static void updateAnimationFrame(float &frame_counter, int &currFrame, int total_frame, int frame_time, bool loop);
 
 	static void setSprite(TEXTURE_ASSET_ID &currTexture, TEXTURE_ASSET_ID targetTexture);
 

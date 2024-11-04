@@ -114,6 +114,10 @@ struct Collision
 {
 	// Note, the first object is stored in the ECS container.entities
 	Entity other; // the second object involved in the collision
+	float left_most_collision = std::numeric_limits<float>::max();
+	float right_most_collision = -std::numeric_limits<float>::max();
+	float upper_most_collision = std::numeric_limits<float>::max();
+	float bottom_most_collision = -std::numeric_limits<float>::max();
 	Collision(Entity& other) { this->other = other; };
 };
 

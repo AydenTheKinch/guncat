@@ -63,7 +63,7 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 
 	if (weapon.round_count > 0 && weapon.reload_active == false)
 	{
-
+		
 		// change player motion.velocity based on direction
 
 		// if movement is in same direction as velocity, add, if not, reset, then add
