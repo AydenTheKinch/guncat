@@ -44,7 +44,7 @@ std::vector<vec2> transformVertices(const std::vector<ColoredVertex> &cat_vertic
 	}
 	return transformed_vertices;
 }
-bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& motion) {
+bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& motion, float &left_most_collision, float &right_most_collision, float &upper_most_collision, float &bottom_most_collision) {
 	Transform transform;
 	transform.translate(player_motion.position);
 	transform.rotate(player_motion.angle);
@@ -52,15 +52,22 @@ bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& 
 
 	std::vector<vec2> transformed_vertices = transformVertices(cat_mesh.vertices, transform);
 
+	bool collision = false;
+
 	vec2 bounding_box = get_bounding_box(motion);
 	for (vec2 vertex : transformed_vertices) {
 		if (vertex.y < motion.position.y + (bounding_box.y / 2) && vertex.y > motion.position.y - (bounding_box.y / 2) &&
-			vertex.x < motion.position.x + (bounding_box.x / 2) && vertex.x > motion.position.x - (bounding_box.x / 2)) { 
-			return true;
+			vertex.x < motion.position.x + (bounding_box.x / 2) && vertex.x > motion.position.x - (bounding_box.x / 2)) {
+			left_most_collision = std::min(left_most_collision, vertex.x);
+			right_most_collision = std::max(right_most_collision, vertex.x);
+			upper_most_collision = std::min(upper_most_collision, vertex.y);
+			bottom_most_collision = std::max(bottom_most_collision, vertex.y);
+
+			collision = true;
 		}
 	}
 
-	return false;
+	return collision;
 
 }
 
@@ -142,20 +149,30 @@ void PhysicsSystem::step(float elapsed_ms)
 			{
 				Entity entity_j = motion_container.entities[j];
 
+				float collision_points[4] = {std::numeric_limits<float>::max(), -std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()};
+
 				// normal collision
 				if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
 				{
 					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
-				else if (registry.players.has(entity_i) && catMeshCollides(*registry.meshPtrs.get(entity_i), motion_i, motion_j))
+				else if (registry.players.has(entity_i) && catMeshCollides(*registry.meshPtrs.get(entity_i), motion_i, motion_j, collision_points[0], collision_points[1], collision_points[2], collision_points[3]))
 				{
-					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					Collision &cat_collision = registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					cat_collision.left_most_collision = collision_points[0];
+					cat_collision.right_most_collision = collision_points[1];
+					cat_collision.upper_most_collision = collision_points[2];
+					cat_collision.bottom_most_collision = collision_points[3];
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);	
 				}
-				else if (registry.players.has(entity_j) && catMeshCollides(*registry.meshPtrs.get(entity_j), motion_i, motion_j))
+				else if (registry.players.has(entity_j) && catMeshCollides(*registry.meshPtrs.get(entity_j), motion_i, motion_j, collision_points[0], collision_points[1], collision_points[2], collision_points[3]))
 				{
-					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					Collision &cat_collision = registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					cat_collision.left_most_collision = collision_points[0];
+					cat_collision.right_most_collision = collision_points[1];
+					cat_collision.upper_most_collision = collision_points[2];
+					cat_collision.bottom_most_collision = collision_points[3];
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
 			}
