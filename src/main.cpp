@@ -6,21 +6,21 @@
 #include <chrono>
 
 // internal
-#include "tiny_ecs_registry.hpp"
-#include "cleanup_system.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "engine/cleanup_system.hpp"
 
-#include "physics_system.hpp"
-#include "render_system.hpp"
-#include "world_system.hpp"
-#include "gravity_system.hpp"
-#include "camera_system.hpp"
-#include "ai_system.hpp"
-#include "weapon_system.hpp"
-#include "friction_system.hpp"
+#include "physics/physics_system.hpp"
+#include "renderer/render_system.hpp"
+#include "world/world_system.hpp"
+#include "physics/gravity_system.hpp"
+#include "camera/camera_system.hpp"
+#include "ai/ai_system.hpp"
+#include "weapons/weapon_system.hpp"
+#include "physics/friction_system.hpp"
 
 #include <LDtkLoader/Project.hpp>
 
-#include "invincibility_system.hpp"
+#include "player/invincibility_system.hpp"
 
 
 using Clock = std::chrono::high_resolution_clock;

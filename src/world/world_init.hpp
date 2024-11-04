@@ -1,8 +1,8 @@
 #pragma once
 
 #include "common.hpp"
-#include "tiny_ecs.hpp"
-#include "render_system.hpp"
+#include "engine/tiny_ecs.hpp"
+#include "renderer/render_system.hpp"
 
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box

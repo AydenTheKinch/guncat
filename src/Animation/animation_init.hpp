@@ -1,5 +1,5 @@
 #pragma once
-#include "render_system.hpp"
+#include "renderer/render_system.hpp"
 
 void initCatIdle(RenderSystem &renderSystem);
 void initCatWalk(RenderSystem &renderSystem);

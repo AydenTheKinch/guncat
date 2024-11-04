@@ -1,5 +1,5 @@
 #pragma once
-#include "tiny_ecs_registry.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 #include <SDL.h>
 #include <SDL_mixer.h>
 class WeaponSystem

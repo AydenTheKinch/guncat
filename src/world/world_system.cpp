@@ -9,9 +9,9 @@
 #include <tuple>
 
 
-#include "bullet_system.hpp"
-#include "physics_system.hpp"
-#include "weapon_system.hpp"
+#include "weapons/bullet_system.hpp"
+#include "physics/physics_system.hpp"
+#include "weapons/weapon_system.hpp"
 #include "main.h"
 
 constexpr float TILE_PIXEL = 64.f;
@@ -432,8 +432,8 @@ bool rightCollide(Motion &motion, Motion &other_motion, const float &right_most_
 bool topCollide(Motion &motion, Motion &other_motion) {
 	return (motion.velocity.y > 0 &&
 			other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - TILE_PIXEL &&
-			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 5 &&
-			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 - 5);
+			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 10 &&
+			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 - 10);
 }
 
 

@@ -1,7 +1,7 @@
 #include <stdexcept>
 
 #include "weapon_system.hpp"
-#include "tiny_ecs_registry.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 #include "bullet_system.hpp"
 #include <SDL.h>
 #include <SDL_mixer.h>

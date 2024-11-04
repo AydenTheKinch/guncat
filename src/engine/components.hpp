@@ -3,9 +3,9 @@
 #include <vector>
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
-#include "bullet_component.hpp"
+#include "weapons/bullet_component.hpp"
 
-#include "ai_system_types.hpp"
+#include "ai/ai_system_types.hpp"
 
 // Animation Type
 enum ANIMATION_TYPE

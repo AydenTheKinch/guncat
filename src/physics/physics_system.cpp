@@ -1,7 +1,7 @@
 // internal
 #include "physics_system.hpp"
-#include "world_init.hpp"
-#include "gravity_system.hpp"
+#include "world/world_init.hpp"
+#include "physics/gravity_system.hpp"
 
 PhysicsSystem::PhysicsSystem() { gravity_system = GravitySystem(); }
 

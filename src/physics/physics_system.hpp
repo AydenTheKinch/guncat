@@ -1,10 +1,10 @@
 #pragma once
 
 #include "common.hpp"
-#include "tiny_ecs.hpp"
-#include "components.hpp"
-#include "tiny_ecs_registry.hpp"
-#include "gravity_system.hpp"
+#include "engine/tiny_ecs.hpp"
+#include "engine/components.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "physics/gravity_system.hpp"
 
 // A simple physics system that moves rigid bodies and checks for collision
 class PhysicsSystem

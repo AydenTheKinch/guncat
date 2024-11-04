@@ -1,11 +1,11 @@
 // internal
 #include "render_system.hpp"
-#include "camera_system.hpp"
+#include "camera/camera_system.hpp"
 #include <SDL.h>
 
-#include "tiny_ecs_registry.hpp"
-#include "Animation/animation_system.hpp"
-#include "weapon_system.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "animation/animation_system.hpp"
+#include "weapons/weapon_system.hpp"
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {

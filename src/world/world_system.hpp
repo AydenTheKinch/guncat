@@ -17,8 +17,8 @@
 #include <SDL.h>
 #include <SDL_mixer.h>
 
-#include "render_system.hpp"
-#include "player_input_system.hpp"
+#include "renderer/render_system.hpp"
+#include "player/player_input_system.hpp"
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods

@@ -1,7 +1,7 @@
-#include "gravity_system.hpp"
-#include "components.hpp"
-#include "tiny_ecs.hpp"
-#include "tiny_ecs_registry.hpp"
+#include "physics/gravity_system.hpp"
+#include "engine/components.hpp"
+#include "engine/tiny_ecs.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 
 bool should_fall(Entity entity)
 {

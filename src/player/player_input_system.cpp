@@ -1,8 +1,8 @@
 // PlayerInput.cpp
 //#include <GLFW/glfw3.h>
 #include "player_input_system.hpp"
-#include "tiny_ecs_registry.hpp"
-#include "weapon_system.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "weapons/weapon_system.hpp"
 
 bool inputs[2] = {0};
 

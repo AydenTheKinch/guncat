@@ -1,7 +1,7 @@
 #pragma once
 #include "common.hpp"
-#include "components.hpp"
-#include "tiny_ecs_registry.hpp"
+#include "engine/components.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 
 // Animation system
 class AnimationSystem

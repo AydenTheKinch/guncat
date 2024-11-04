@@ -1,4 +1,4 @@
-#include <camera_system.hpp>
+#include <camera/camera_system.hpp>
 
 Entity CameraSystem::createCamera()
 {

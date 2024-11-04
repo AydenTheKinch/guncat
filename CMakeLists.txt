@@ -40,16 +40,27 @@ if (IS_OS_MAC)
 endif()
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES}
-        src/bullet_component.hpp
-        src/cleanup_system.cpp
-        src/cleanup_system.hpp
-        src/bullet_system.cpp
-        src/bullet_system.hpp
-        src/camera_system.cpp 
-        src/Animation/animation_system.cpp 
-        src/Animation/animation_init.cpp
-        src/friction_system.cpp
-        src/invincibility_system.cpp)
+        src/ai/ai_system.cpp
+        src/animation/animation_system.cpp
+        src/animation/animation_init.cpp
+        src/camera/camera_system.cpp 
+        src/engine/cleanup_system.cpp
+        src/engine/components.cpp
+        src/engine/tiny_ecs.cpp
+        src/engine/tiny_ecs_registry.cpp
+        src/physics/gravity_system.cpp
+        src/physics/friction_system.cpp
+        src/physics/physics_system.cpp
+        src/player/invincibility_system.cpp
+        src/player/player_input_system.cpp
+        src/renderer/render_system.cpp
+        src/renderer/render_system_init.cpp
+        src/weapons/weapon_system.cpp
+        src/weapons/bullet_system.cpp
+        src/animation/animation_system.cpp 
+        src/animation/animation_init.cpp
+        src/world/world_system.cpp
+        src/world/world_init.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream

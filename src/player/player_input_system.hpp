@@ -1,6 +1,6 @@
 #pragma once
 
-#include "components.hpp" // For Motion, etc.
+#include "engine/components.hpp" // For Motion, etc.
 #include <SDL.h>
 #include <SDL_mixer.h>
 

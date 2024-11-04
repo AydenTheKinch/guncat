@@ -1,5 +1,5 @@
 #pragma once
-#include "tiny_ecs_registry.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 
 class BulletSystem{
 	static TEXTURE_ASSET_ID bullet_texture_mapping[static_cast<size_t>(BulletType::BULLET_LIST_COUNT)];

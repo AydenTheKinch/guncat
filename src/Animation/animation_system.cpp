@@ -1,4 +1,4 @@
-#include "Animation/animation_system.hpp"
+#include "animation_system.hpp"
 
 void AnimationSystem::applyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width)
 {

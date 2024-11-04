@@ -1,7 +1,7 @@
 #include "invincibility_system.hpp"
-#include "components.hpp"
-#include "tiny_ecs.hpp"
-#include "tiny_ecs_registry.hpp"
+#include "engine/components.hpp"
+#include "engine/tiny_ecs.hpp"
+#include "engine/tiny_ecs_registry.hpp"
 
 InvincibilitySystem invincibility_system;
 

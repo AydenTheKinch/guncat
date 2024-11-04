@@ -1,5 +1,5 @@
 // internal
-#include "render_system.hpp"
+#include "renderer/render_system.hpp"
 
 #include <array>
 #include <fstream>
@@ -7,8 +7,8 @@
 #include "../ext/stb_image/stb_image.h"
 
 // This creates circular header inclusion, that is quite bad.
-#include "tiny_ecs_registry.hpp"
-#include "Animation/animation_system.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "animation/animation_system.hpp"
 
 // stlib
 #include <iostream>

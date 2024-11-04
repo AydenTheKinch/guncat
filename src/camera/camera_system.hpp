@@ -1,10 +1,10 @@
 #pragma once
 
 #include "common.hpp"
-#include "tiny_ecs.hpp"
-#include "components.hpp"
-#include "tiny_ecs_registry.hpp"
-#include "render_system.hpp"
+#include "engine/tiny_ecs.hpp"
+#include "engine/components.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "renderer/render_system.hpp"
 
 // Track and manipulate camera position in game state
 class CameraSystem
