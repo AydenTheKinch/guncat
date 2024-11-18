@@ -70,33 +70,33 @@ void MenuSystem::handleMouseInput(double xpos, double ypos, bool left_click, con
 
 	// NDC -> World
 	vec3 mouse_world = inverse_projection * vec3(ndc_x, ndc_y, 1.0f);
-	std::cout << "Mouse world: " << mouse_world.x << ", " << mouse_world.y << std::endl;
+	// std::cout << "Mouse world: " << mouse_world.x << ", " << mouse_world.y << std::endl;
 	for (Entity entity : registry.buttons.entities)
 	{
-		std::cout << "Button entity: " << entity << std::endl;
+		// std::cout << "Button entity: " << entity << std::endl;
 
 		const Motion &motion = registry.motions.get(entity);
 		vec2 position = motion.position;
 		vec2 scale = motion.scale;
 
 		float left = position.x - scale.x / 2;
-		std::cout << "Left: " << left << std::endl;
+		// std::cout << "Left: " << left << std::endl;
 		float right = position.x + scale.x / 2;
-		std::cout << "Right: " << right << std::endl;
+		// std::cout << "Right: " << right << std::endl;
 		float top = position.y - scale.y / 2;
-		std::cout << "Top: " << top << std::endl;
+		// std::cout << "Top: " << top << std::endl;
 		float bottom = position.y + scale.y / 2;
-		std::cout << "Bottom: " << bottom << std::endl;
+		// std::cout << "Bottom: " << bottom << std::endl;
 
 		if (mouse_world.x >= left && mouse_world.x <= right && mouse_world.y >= top && mouse_world.y <= bottom)
 		{
 			if (registry.renderRequests.has(entity))
 			{
 				TEXTURE_ASSET_ID texture_id = registry.renderRequests.get(entity).used_texture;
-				std::cout << "Button clicked: " << static_cast<int>(texture_id) << std::endl;
+				// std::cout << "Button clicked: " << static_cast<int>(texture_id) << std::endl;
 				if (texture_id == TEXTURE_ASSET_ID::LEVEL_BUTTON)
 				{
-				std::cout << "Level 1 selected!" << std::endl;
+				std::cout << "Level selected!" << std::endl;
 				current_state = GAME_STATE::GAMEPLAY;
 				}
 			}

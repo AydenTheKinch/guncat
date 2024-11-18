@@ -220,8 +220,8 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 	// Handle state transitions
 	if (current_state != previous_state)
 	{
-		std::cout << "State changed from " << static_cast<int>(previous_state) << " to "
-				  << static_cast<int>(current_state) << std::endl;
+		// std::cout << "State changed from " << static_cast<int>(previous_state) << " to "
+				  // << static_cast<int>(current_state) << std::endl;
 
 		clearMenuEntities(previous_state);
 		initializeMenuEntities(current_state);
@@ -367,7 +367,7 @@ Entity RenderSystem::createButton(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 sc
 	motion.scale = scale;
 
 	Button &button = registry.buttons.emplace(entity);
-	std::cout << "Button created: " << entity << std::endl;
+	// std::cout << "Button created: " << entity << std::endl;
 
 	registry.renderRequests.insert(entity, {texture_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -381,13 +381,13 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state)
 
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::MAIN_MENU, {0, 0}, {window_width_px, window_height_px});
 		cached_entities[state].push_back(menu_entity);
-		std::cout << "Main menu created: " << menu_entity << std::endl;
+		// std::cout << "Main menu created: " << menu_entity << std::endl;
 	}
 	else if (state == GAME_STATE::PAUSED)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::PAUSE_MENU, {0, 0}, {window_width_px, window_height_px});
 		cached_entities[state].push_back(menu_entity);
-		std::cout << "Pause menu created: " << menu_entity << std::endl;
+		// std::cout << "Pause menu created: " << menu_entity << std::endl;
 		
 	}
 	else if (state == GAME_STATE::LEVEL_SELECTION)
@@ -397,7 +397,7 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state)
 		
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(level1_button);
-		std::cout << "Level selection menu created: " << menu_entity << std::endl;
+		// std::cout << "Level selection menu created: " << menu_entity << std::endl;
 	}
 }
 
