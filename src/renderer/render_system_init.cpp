@@ -226,6 +226,29 @@ void RenderSystem::initializeGlGeometryBuffers()
 	meshes[geom_index].vertex_indices = line_indices;
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::DEBUG_LINE, line_vertices, line_indices);
 
+	//////////////////////////////////
+	// Initialize particle
+	std::vector<ColoredVertex> particle_vertices;
+	std::vector<uint16_t> particle_indices;
+
+	constexpr vec3 white = {1.0, 1.0, 1.0};
+
+	// Corner points
+	particle_vertices = {
+		{{-0.5, -0.5, 0.1f}, white},
+		{{-0.5, 0.5, 0.1f}, white},
+		{{0.5, 0.5, 0.1f}, white},
+		{{0.5, -0.5, 0.1f}, white},
+	};
+
+	// Two triangles
+	particle_indices = {0, 1, 3, 1, 2, 3};
+
+	int geom_index_p = (int)GEOMETRY_BUFFER_ID::PARTICLE;
+	meshes[geom_index_p].vertices = particle_vertices;
+	meshes[geom_index_p].vertex_indices = particle_indices;
+	bindVBOandIBO(GEOMETRY_BUFFER_ID::PARTICLE, particle_vertices, particle_indices);
+
 	///////////////////////////////////////////////////////
 	// Initialize screen triangle (yes, triangle, not quad; its more efficient).
 	std::vector<vec3> screen_vertices(3);

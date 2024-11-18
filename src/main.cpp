@@ -17,6 +17,7 @@
 #include "ai/ai_system.hpp"
 #include "weapons/weapon_system.hpp"
 #include "physics/friction_system.hpp"
+#include "renderer/particle_system.hpp"
 
 #include <LDtkLoader/Project.hpp>
 
@@ -43,6 +44,7 @@ int main()
 	AISystem ai;
 	CleanupSystem cleanup;
 	PlayerInputSystem playerinput;
+	ParticleSystem particles;
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
@@ -97,6 +99,7 @@ int main()
 		ai.step(elapsed_ms);
 		cameras.step(elapsed_ms);
 		physics.step(elapsed_ms);
+		particles.step(elapsed_ms);
 		friction_system.step(elapsed_ms);
 		weapon_system.step(elapsed_ms);
 		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);

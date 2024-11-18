@@ -7,11 +7,15 @@
 #include <sstream>
 #include <iostream>
 #include <tuple>
+#include <cmath>      // For sin and cos
+#include <cstdlib>    // For rand and srand
+#include <ctime>      // For seeding random numbers
 
 
 #include "weapons/bullet_system.hpp"
 #include "physics/physics_system.hpp"
 #include "weapons/weapon_system.hpp"
+#include "renderer/particle_system.hpp"
 #include "main.h"
 
 constexpr float TILE_PIXEL = 64.f;
@@ -497,7 +501,6 @@ bool bottomCollide(Motion &motion, Motion &other_motion){
 			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 -  10);
 }
 
-
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
@@ -583,20 +586,27 @@ void WorldSystem::handle_collisions() {
 		}
 		else if(registry.bullets.has(entity))
 		{
-			if(registry.players.has(entity_other) || registry.weapons.has(entity_other) || registry.bullets.has(entity_other)) continue;
-
-			if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
+			if (registry.deadlys.has(entity_other) || registry.obstacles.has(entity_other))
 			{
-				continue;
-			}
 
-			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
-			{
-				registry.healths.get(entity_other).health -= registry.bullets.get(entity).damage;
-				if (registry.healths.get(entity_other).health <= 0) registry.remove_all_components_of(entity_other);
-			}
+				// if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
+				//{
+				//	continue;
+				// }
 
-			registry.remove_all_components_of(entity);
+				if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
+				{
+					ParticleSystem::spawnParticles(registry.motions.get(entity).position + (registry.motions.get(entity).velocity * 0.05f),
+												   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f),
+												   3000, vec3(0.455, 0.851, 0.365), 4);
+					registry.healths.get(entity_other).health -= registry.bullets.get(entity).damage;
+					if (registry.healths.get(entity_other).health <= 0)
+						registry.remove_all_components_of(entity_other);
+				}
+
+				registry.remove_all_components_of(entity);
+			}
+			continue;
 		}
 		else if (registry.enemyBullets.has(entity))
 		{

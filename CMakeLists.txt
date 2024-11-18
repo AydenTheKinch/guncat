@@ -60,7 +60,8 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES}
         src/animation/animation_system.cpp 
         src/animation/animation_init.cpp
         src/world/world_system.cpp
-        src/world/world_init.cpp)
+        src/world/world_init.cpp
+        src/renderer/particle_system.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream

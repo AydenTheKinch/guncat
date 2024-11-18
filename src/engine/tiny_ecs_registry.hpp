@@ -38,6 +38,7 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<float> opacities;
+	ComponentContainer<Particle> particles;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -69,6 +70,7 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&opacities);
+		registry_list.push_back(&particles);
 	}
 
 	void clear_all_components() {

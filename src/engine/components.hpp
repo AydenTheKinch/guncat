@@ -178,6 +178,12 @@ struct DebugComponent
 	// Note, an empty struct has size 1
 };
 
+// Particles have a time to live before dissapearing.
+struct Particle
+{
+	float counter_ttl;
+};
+
 // A timer that will be associated to dying salmon
 struct InvincibilityTimer
 {
@@ -271,6 +277,7 @@ enum class GEOMETRY_BUFFER_ID {
 	SALMON,
 	SPRITE,
 	DEBUG_LINE,
+	PARTICLE,
 	SCREEN_TRIANGLE,
 	//RELOAD,
 	
