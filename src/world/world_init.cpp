@@ -147,7 +147,7 @@ Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 	Motion &motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.f;
-	motion.velocity = {100.f, 0.f};
+	motion.velocity = {0.f, 0.f};
 	motion.scale = vec2({ ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT });
 
 	// adding animation
@@ -176,7 +176,7 @@ Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
 	Motion &motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.f;
-	motion.velocity = {random_int(-50, 50), random_int(-50, 50)};
+	motion.velocity = {random_int(0.f, 0.f), random_int(0.f, 0.f)};
 	motion.scale = vec2({ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT});
 
 	// adding animation
