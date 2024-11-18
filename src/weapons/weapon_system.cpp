@@ -113,7 +113,8 @@ void WeaponSystem::reload_weapon()
 
 }
 
-void WeaponSystem::step(float elapsed_ms) {
+void WeaponSystem::step(float elapsed_ms)
+{
 
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 	

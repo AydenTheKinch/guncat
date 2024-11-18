@@ -115,6 +115,7 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 
 void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 {
+
 	Motion &motion = registry.motions.get(registry.players.entities[0]);
 
 	float movement_speed = 200.f;

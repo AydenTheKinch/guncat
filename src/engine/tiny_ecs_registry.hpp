@@ -35,6 +35,7 @@ public:
 	ComponentContainer<Enemy> enemies;
 	ComponentContainer<PatrolBox> patrolBoxes;
 	ComponentContainer<Animation> animations;
+	ComponentContainer<Button> buttons;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<float> opacities;
@@ -67,6 +68,7 @@ public:
 		registry_list.push_back(&enemies);
 		registry_list.push_back(&patrolBoxes);
 		registry_list.push_back(&animations);
+		registry_list.push_back(&buttons);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&opacities);

@@ -39,6 +39,7 @@ public:
 	// Steps the game ahead by ms milliseconds
 	bool step(float elapsed_ms);
 
+
 	// Check for collisions
 	void handle_collisions();
 
@@ -53,7 +54,9 @@ private:
 
 	//place entites in world at game start
 	//void create_world();
-	void create_world(const ldtk::Layer* layer);
+	void create_world(const ldtk::Layer *layer);
+
+
 
 	// restart level
 	void restart_game();

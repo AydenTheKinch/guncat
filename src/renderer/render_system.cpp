@@ -6,6 +6,7 @@
 #include "engine/tiny_ecs_registry.hpp"
 #include "animation/animation_system.hpp"
 #include "weapons/weapon_system.hpp"
+
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
@@ -198,36 +199,69 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 }
 
-// Render our game world
-// http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
-// Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
-void RenderSystem::draw(float elapsed_ms)
+//takes game state to check current state
+void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 {
+	static GAME_STATE previous_state = GAME_STATE::MAIN_MENU;
+	static bool main_menu_initialized = false;
+
 	// Getting size of window
 	int w, h;
-	glfwGetFramebufferSize(window, &w, &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
+	glfwGetFramebufferSize(window, &w,
+						   &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
 
+	// Handle initial setup for MAIN_MENU
+	if (!main_menu_initialized && previous_state == GAME_STATE::MAIN_MENU)
+	{
+		initializeMenuEntities(GAME_STATE::MAIN_MENU);
+		main_menu_initialized = true; // flag
+	}
+
+	// Handle state transitions
+	if (current_state != previous_state)
+	{
+		std::cout << "State changed from " << static_cast<int>(previous_state) << " to "
+				  << static_cast<int>(current_state) << std::endl;
+
+		clearMenuEntities(previous_state);
+		initializeMenuEntities(current_state);
+
+		// Update the previous state
+		previous_state = current_state;
+
+		// to prevent multiple initializations...
+		if (previous_state != GAME_STATE::MAIN_MENU)
+			main_menu_initialized = false;
+	}
+
+	// Render menus if not in gameplay
+	if (current_state != GAME_STATE::GAMEPLAY)
+	{
+		renderMenu(current_state, w, h);
+		return;
+	}
+	
+	// If in gameplay, proceed with normal rendering
 	// First render to the custom framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
 	// Clearing backbuffer
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
-	//glClearColor(GLfloat(128 / 255), GLfloat(128 / 255), GLfloat(128 / 255), 1.0);
-	glClearColor(0.13f,0.13f,0.13f, 1.0);
-	
+	glClearColor(0.13f, 0.13f, 0.13f, 1.0);
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glDisable(GL_DEPTH_TEST); // native OpenGL does not work with a depth buffer
-							  // and alpha blending, one would have to sort
-							  // sprites back to front
+	glDisable(GL_DEPTH_TEST);
 	gl_has_errors();
+
+	// Set up projection and view matrices
 	mat3 projection_2D = createProjectionMatrix();
 	auto camera = registry.cameras.entities[0];
 	mat3 view_2D = CameraSystem::createViewMatrix(camera);
 	mat3 pv_matrix = projection_2D * view_2D;
+
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
@@ -242,39 +276,15 @@ void RenderSystem::draw(float elapsed_ms)
 		// Animation handling
 		AnimationSystem::applyAnimation(entity, elapsed_ms, frame_current, frame_width);
 
-		///////////////////////ANIMATION//////////////////////////
-		
-		// Note, its not very efficient to access elements indirectly via the entity
-		// albeit iterating through all Sprites in sequence. A good point to optimize
-		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms);
+		// Use ortho projection for UI elements, otherwise use perspective view matrix
+
+		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms); // world-space elements
 	}
-	//Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
-	//if (weapon.reload_active)
-	//{
-	//	float progress = 1.0 - weapon.reload_time_ms / weapon.reload_timer;
-	//	double cursor_x, cursor_y;
-	//	glfwGetCursorPos(window, &cursor_x, &cursor_y);
-	//	vec2 cursor_pos = vec2(cursor_x, cursor_y);
-	//	GLuint reload_program = effects[(GLuint)EFFECT_ASSET_ID::RELOAD];
 
-	//	glUseProgram(reload_program);
-
-	//	GLint progress_uloc = glGetUniformLocation(reload_program, "progress");
-	//	GLint position_uloc = glGetUniformLocation(reload_program, "cursorPosition");
-	//	glUniform1f(progress_uloc, progress);
-	//	glUniform2f(position_uloc, cursor_x, cursor_y);
-
-
-	//	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
-	//	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
-	//	glDrawElements(GL_TRIANGLES, , GL_UNSIGNED_SHORT, nullptr);
-	//	gl_has_errors();
-
-	//}
-	// Truely render to the screen
+	// Render final image to the screen
 	drawToScreen();
 
-	// flicker-free display with a double buffer
+	// Flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
 }
@@ -294,4 +304,111 @@ mat3 RenderSystem::createProjectionMatrix()
 	float tx = -(right + left) / (right - left);
 	float ty = -(top + bottom) / (top - bottom);
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
+}
+
+
+//////////////////////////////HUD and MENU////////////////////////////////////
+
+mat3 RenderSystem::createOrthographicProjection(float width, float height)
+{
+	float left = 0.0f;
+	float right = width;
+	float bottom = height;
+	float top = 0.0f;
+
+	// glm::ortho parameters: left, right, bottom, top
+	return glm::ortho(left, right, bottom, top);
+}
+
+void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
+{
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, w, h);
+	glClearColor(0.2f, 0.2f, 0.2f, 1.0); // for debug
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	mat3 ortho_projection = createOrthographicProjection(w, h);
+
+	if (cached_entities.find(current_state) != cached_entities.end())
+	{
+		for (Entity entity : cached_entities[current_state])
+		{
+			drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float, 0);
+		}
+	}
+	else
+	{
+		std::cout << "No cached entities for state: " << static_cast<int>(current_state) << std::endl;
+	}
+
+	glfwSwapBuffers(window);
+	gl_has_errors();
+}
+
+Entity RenderSystem::createMenu(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale)
+{
+	auto entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = scale;
+
+	registry.renderRequests.insert(entity, {texture_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity RenderSystem::createButton(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale)
+{
+	Entity entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = scale;
+
+	Button &button = registry.buttons.emplace(entity);
+	std::cout << "Button created: " << entity << std::endl;
+
+	registry.renderRequests.insert(entity, {texture_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+void RenderSystem::initializeMenuEntities(GAME_STATE state)
+{
+	if (state == GAME_STATE::MAIN_MENU)
+	{
+
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::MAIN_MENU, {0, 0}, {window_width_px, window_height_px});
+		cached_entities[state].push_back(menu_entity);
+		std::cout << "Main menu created: " << menu_entity << std::endl;
+	}
+	else if (state == GAME_STATE::PAUSED)
+	{
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::PAUSE_MENU, {0, 0}, {window_width_px, window_height_px});
+		cached_entities[state].push_back(menu_entity);
+		std::cout << "Pause menu created: " << menu_entity << std::endl;
+		
+	}
+	else if (state == GAME_STATE::LEVEL_SELECTION)
+	{
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::LEVEL_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity level1_button = createButton(TEXTURE_ASSET_ID::LEVEL_BUTTON, {0, 0}, {200, 100});
+		
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(level1_button);
+		std::cout << "Level selection menu created: " << menu_entity << std::endl;
+	}
+}
+
+void RenderSystem::clearMenuEntities(GAME_STATE state)
+{
+	if (cached_entities.find(state) != cached_entities.end())
+	{
+		for (Entity entity : cached_entities[state])
+		{
+			registry.remove_all_components_of(entity);
+		}
+		cached_entities[state].clear();
+	}
 }

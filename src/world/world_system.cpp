@@ -15,6 +15,7 @@
 #include "weapons/bullet_system.hpp"
 #include "physics/physics_system.hpp"
 #include "weapons/weapon_system.hpp"
+#include "menu/menu_system.hpp"	
 #include "renderer/particle_system.hpp"
 #include "main.h"
 
@@ -339,7 +340,8 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 }
 
 // Update our game world
-bool WorldSystem::step(float elapsed_ms_since_last_update) {
+bool WorldSystem::step(float elapsed_ms_since_last_update)
+{
 	// Updating window title with points
 	std::stringstream title_ss;
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
@@ -665,6 +667,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 
 void WorldSystem::on_mouse_input(int button, int action, int mod) {
+	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY)
+	{
+		return; // Ignore world's mouse input in non-GAMEPLAY states
+	}
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 	Motion &motion = registry.motions.get(player);
 	Crosshair &ch = registry.crosshairs.get(crosshair);

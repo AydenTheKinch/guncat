@@ -7,6 +7,11 @@
 
 #include "ai/ai_system_types.hpp"
 
+// button struct
+struct Button
+{
+};
+
 // Animation Type
 enum ANIMATION_TYPE
 {
@@ -258,6 +263,10 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_ROUND,
 	LAB_TILESET,
 	BG,
+	MAIN_MENU,
+	PAUSE_MENU,
+	LEVEL_MENU,
+	LEVEL_BUTTON,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

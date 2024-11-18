@@ -17,6 +17,7 @@
 #include "ai/ai_system.hpp"
 #include "weapons/weapon_system.hpp"
 #include "physics/friction_system.hpp"
+#include "menu/menu_system.hpp"
 #include "renderer/particle_system.hpp"
 
 #include <LDtkLoader/Project.hpp>
@@ -31,6 +32,7 @@ constexpr float MAX_TICK_MS =  16.f; // ~60 FPS
 int frame_count = 0;
 float fps_timer = 0.0f;
 float fps = 0.0f;
+bool esc_key_pressed = false;
 
 // Entry point
 int main()
@@ -38,6 +40,7 @@ int main()
 	// Global systems
 	WorldSystem world;
 	RenderSystem renderer;
+	// MenuSystem menuSystem;
 	GravitySystem gravity;
 	PhysicsSystem physics;
 	CameraSystem cameras;
@@ -48,12 +51,11 @@ int main()
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
-	
-
 
 	// Initializing window
-	GLFWwindow* window = world.create_window();
-	if (!window) {
+	GLFWwindow *window = world.create_window();
+	if (!window)
+	{
 		// Time to read the error message
 		printf("Press any key to exit");
 		getchar();
@@ -62,24 +64,23 @@ int main()
 
 	cameras.createCamera();
 
-	// initialize the main systems
+	// Initialize the main systems
 	renderer.init(window);
 	world.init(&renderer);
 
-	// variable timestep loop
+	// Variable timestep loop
 	auto t = Clock::now();
-	while (!world.is_over()) {
-		// Processes system messages, if this wasn't present the window would become unresponsive
+	while (!world.is_over())
+	{
+		// Process system messages to keep the window responsive
 		glfwPollEvents();
 
-		// Calculating elapsed times in milliseconds from the previous iteration
+		// Calculate elapsed times in milliseconds
 		auto now = Clock::now();
-		float elapsed_ms =
-			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
+		float elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
 		const bool tick_too_long = elapsed_ms > MAX_TICK_MS;
-
 		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
 		frame_count++;
@@ -90,33 +91,43 @@ int main()
 			fps = frame_count * (1000.0f / fps_timer);
 			frame_count = 0;
 			fps_timer = 0.0f;
-			// std::cout << "FPS: " << fps << std::endl;
 		}
 
-		world.step(elapsed_ms);
-		gravity.step(elapsed_ms);
-		playerinput.step(elapsed_ms);
-		ai.step(elapsed_ms);
-		cameras.step(elapsed_ms);
-		physics.step(elapsed_ms);
-		particles.step(elapsed_ms);
-		friction_system.step(elapsed_ms);
-		weapon_system.step(elapsed_ms);
-		weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
-		world.handle_collisions();
-		invincibility_system.step(elapsed_ms);
-		
-	
 
-		buffered_elapsed_ms += elapsed_ms;
+    menuSystem.step(window);
 
-		if(buffered_elapsed_ms >= slower_update_tick_ms)
+		if (menuSystem.getCurrentState() == GAME_STATE::MAIN_MENU || menuSystem.getCurrentState() == GAME_STATE::PAUSED)
 		{
-			cleanup.cleanup();
-			buffered_elapsed_ms = 0;
+			renderer.draw(menuSystem.getCurrentState(), 0);
+			continue;
 		}
-		// Note, render now takes the elapsed time for animation purposes
-		renderer.draw(elapsed_ms);
+		// Only update game systems when in GAMEPLAY state
+		if (menuSystem.getCurrentState() == GAME_STATE::GAMEPLAY)
+		{
+			world.step(elapsed_ms);
+			gravity.step(elapsed_ms);
+			playerinput.step(elapsed_ms);
+			ai.step(elapsed_ms);
+			cameras.step(elapsed_ms);
+			physics.step(elapsed_ms);
+			friction_system.step(elapsed_ms);
+			weapon_system.step(elapsed_ms);
+			weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
+			world.handle_collisions();
+			invincibility_system.step(elapsed_ms);
+
+			// Cleanup
+			buffered_elapsed_ms += elapsed_ms;
+			if (buffered_elapsed_ms >= slower_update_tick_ms)
+			{
+				cleanup.cleanup();
+				buffered_elapsed_ms = 0;
+			}
+		}
+
+		// Render the current frame
+		renderer.draw(menuSystem.getCurrentState(), elapsed_ms);
+
 	}
 
 	return EXIT_SUCCESS;
