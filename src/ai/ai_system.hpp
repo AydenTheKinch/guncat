@@ -18,4 +18,5 @@ private:
 	void traverseBT(float elapsed_s, Entity &enemy, Entity &player);
 
 	std::shared_ptr<BTNode> root_node;
+	uint frame_count = 0;
 };

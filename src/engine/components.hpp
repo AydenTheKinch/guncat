@@ -48,10 +48,24 @@ struct Enemy
 	bool track_player = false; // track player even if behind enemy after first seen
 };
 
+struct FlyerEnemy
+{
+};
+
+struct BOIDEnemy
+{
+};
+
+struct BossEnemy
+{
+	vec2 spawn_origin = { 0.f , 0.f };
+	float jump_timer_s = 0.f;
+	float boid_spawn_timer_s = 0.f;
+};
+
 // shot by enemy
 struct EnemyBullet
 {
-
 };
 
 // anything that counts as a wall
@@ -226,6 +240,8 @@ enum class TEXTURE_ASSET_ID {
 	CAT_JUMP,
 	FLOOR,
 	WALL,
+	ENEMY_BOSS_IDLE,
+	ENEMY_BOSS_JUMP,
 	ENEMY_FLYER,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,
@@ -261,6 +277,8 @@ enum class GEOMETRY_BUFFER_ID {
 	CAT_IDLE,
 	CAT_WALK,
 	CAT_JUMP,
+	ENEMY_BOSS_IDLE,
+	ENEMY_BOSS_JUMP,
 	ENEMY_FLYER,
 	WEAPON_IDLE,
 	WEAPON_ATTACK,

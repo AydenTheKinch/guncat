@@ -8,6 +8,8 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initCatIdle(renderSystem);
 	initCatWalk(renderSystem);
 	initCatJump(renderSystem);
+	initEnemyBossIdle(renderSystem);
+	initEnemyBossJump(renderSystem);
 	initEnemyFlyer(renderSystem);
 	initWeaponIdle(renderSystem);
 	initWeaponAttack(renderSystem);
@@ -69,6 +71,34 @@ void initEnemyFlyer(RenderSystem &renderSystem)
 	enemy_flyer[2].texcoord = {0.125, 0.f};
 	enemy_flyer[3].texcoord = {0.f, 0.f}; 
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_FLYER, enemy_flyer, textured_indices);
+}
+
+void initEnemyBossIdle(RenderSystem& renderSystem)
+{
+	std::vector<TexturedVertex> enemy_boss_idle(4);
+	enemy_boss_idle[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_boss_idle[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_boss_idle[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_boss_idle[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_boss_idle[0].texcoord = {0.f, 1.f};
+	enemy_boss_idle[1].texcoord = {0.1f, 1.f};
+	enemy_boss_idle[2].texcoord = {0.1f, 0.f};
+	enemy_boss_idle[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE, enemy_boss_idle, textured_indices);
+}
+
+void initEnemyBossJump(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_boss_jump(4);
+	enemy_boss_jump[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_boss_jump[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_boss_jump[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_boss_jump[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_boss_jump[0].texcoord = {0.f, 1.f};
+	enemy_boss_jump[1].texcoord = {1.f, 1.f};
+	enemy_boss_jump[2].texcoord = {1.f, 0.f};
+	enemy_boss_jump[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_BOSS_JUMP, enemy_boss_jump, textured_indices);
 }
 
 void initWeaponIdle(RenderSystem &renderSystem)

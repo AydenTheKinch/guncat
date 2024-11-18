@@ -139,13 +139,9 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 	return entity;
 }
 
-Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 right_point)
+Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 { 
 	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object
-	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::ENEMY_FLYER);
-	//registry.meshPtrs.emplace(entity, &mesh);
 
 	// Setting initial motion values
 	Motion &motion = registry.motions.emplace(entity);
@@ -163,9 +159,63 @@ Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 
 	patrolBox.bottom_right_point = right_point;*/
 	
 	registry.deadlys.emplace(entity, Deadly{2});
-	registry.enemies.emplace(entity);
+	registry.enemies.emplace(
+		entity, Enemy{ENEMY_TYPE::FLYER, random_float(0.f, PATROL_TURN_WAIT), random_float(0.f, SLIME_SHOOT_COOLDOWN)});
 	registry.healths.emplace(entity);
+	registry.flyerEnemies.emplace(entity);
 	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
+
+	return entity;
+}
+
+Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
+{
+	auto entity = Entity();
+
+	// Setting initial motion values
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = {random_int(-50, 50), random_int(-50, 50)};
+	motion.scale = vec2({ENEMY_FLYER_BB_WIDTH, ENEMY_FLYER_BB_HEIGHT});
+
+	// adding animation
+	Animation &anim = registry.animations.emplace(entity);
+
+	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
+
+	registry.deadlys.emplace(entity, Deadly{2});
+	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::BOID, 0.f, random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN)});
+	registry.healths.emplace(entity);
+	registry.boidEnemies.emplace(entity);
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
+
+	return entity;
+}
+
+Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point)
+{
+	auto entity = Entity();
+
+	// Setting initial motion values
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = { 0.f , 0.f };
+	motion.scale = vec2({ENEMY_BOSS_BB_WIDTH, ENEMY_BOSS_BB_HEIGHT});
+
+	// adding animation
+	Animation &anim = registry.animations.emplace(entity);
+
+	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
+
+	registry.deadlys.emplace(entity, Deadly{2});
+	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::BOSS});
+	registry.healths.emplace(entity, Health{5}); // boss starts with health of 5
+	registry.bossEnemies.emplace(entity, BossEnemy{pos});
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE});
 
 	return entity;
 }

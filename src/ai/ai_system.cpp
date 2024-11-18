@@ -1,11 +1,27 @@
 // internal
 #include "ai_system.hpp"
-#include <glm/glm.hpp>
+#include "world/world_init.hpp"
 
+#include <glm/glm.hpp>
 #include <functional>
 
 // return -1, 1, or 0
 float getSign(float x) { return static_cast<float>((x > 0) - (x < 0)); }
+
+vec2 getRandomNormalizedDirection()
+{
+	int x = 0;
+	int y = 0;
+	while (x == 0 || y == 0)
+	{
+		x = random_int(-10, 10); // static_cast<float>(std::rand()) / RAND_MAX * 2.0f - 1.0f;
+		y = random_int(-10, 10); // static_cast<float>(std::rand()) / RAND_MAX * 2.0f - 1.0f;
+	}
+	vec2 random_direction = {x, y};
+
+	// Normalize the vector to ensure it has a length of 1
+	return glm::normalize(random_direction);
+}
 
 // checks if need to switch direction of patrol movement because too close to patrol box bounds on x-axis
 bool atXPatrolBounds(Motion &motion, PatrolBox &patrolBox)
@@ -363,17 +379,357 @@ void AISystem::traverseBT(float elapsed_s, Entity &enemy, Entity &player)
 	root_node->tick(elapsed_s, enemy, player);
 }
 
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////// BOID ////////////////////////////////////////////////////
+
+vec2 compute_flock_force(Entity boid, vec2 &boid_position, vec2 &boid_velocity)
+{
+	vec2 separation_force(0.0f);
+	vec2 alignment_force(0.0f);
+	vec2 cohesion_force(0.0f);
+	int neighbor_count = 0;
+
+	for (Entity other : registry.boidEnemies.entities)
+	{
+		if (boid == other)
+			continue;
+
+		vec2 other_position = registry.motions.get(other).position;
+		vec2 other_velocity = registry.motions.get(other).velocity;
+
+		float distance = length(other_position - boid_position);
+
+		if (distance < SEPARATION_RADIUS || distance < ALIGNMENT_RADIUS || distance < COHESION_RADIUS)
+		{
+			// separation: move away from neighbors that are too close
+			if (distance != 0.f && distance < SEPARATION_RADIUS)
+			{
+				separation_force += (boid_position - other_position) / distance;
+			}
+
+			// alignment: match velocity of neighbors
+			if (distance < ALIGNMENT_RADIUS)
+			{
+				alignment_force += other_velocity;
+			}
+
+			// cohesion: move toward the average position of neighbors
+			if (distance < COHESION_RADIUS)
+			{
+				cohesion_force += other_position;
+			}
+
+			neighbor_count++;
+		}
+	}
+
+	// get averages
+	if (neighbor_count > 0)
+	{
+		alignment_force /= static_cast<float>(neighbor_count);
+		if (length(alignment_force - boid_velocity) != 0.f)
+		{
+			alignment_force = glm::normalize(alignment_force - boid_velocity);
+		}
+		else
+		{
+			alignment_force = getRandomNormalizedDirection();
+		}
+
+		cohesion_force /= static_cast<float>(neighbor_count);
+		if (length(cohesion_force - boid_position) != 0.f)
+		{
+			cohesion_force = glm::normalize(cohesion_force - boid_position);
+		}
+		else
+		{
+			cohesion_force = getRandomNormalizedDirection();
+		}
+	}
+
+	// normalize separation force
+	if (length(separation_force) == 0.f)
+	{
+		separation_force = getRandomNormalizedDirection();
+	}
+	else
+	{
+		separation_force = normalize(separation_force);
+	}
+
+	return separation_force * SEPARATION_WEIGHT + alignment_force * ALIGNMENT_WEIGHT + cohesion_force * COHESION_WEIGHT;
+}
+
+
+vec2 compute_swarm_force(const vec2 &boid_position, const vec2 &target_position, float time)
+{
+	vec2 to_target = target_position - boid_position;
+	float distance = length(to_target);
+	vec2 normalized_to_target = normalize(to_target);
+
+	vec2 swarm_force(0.0f);
+
+	if (distance > SWARM_RADIUS)
+	{
+		// move closer to the target
+		swarm_force = normalized_to_target;
+	}
+	else if (distance < MIN_SWARM_DISTANCE)
+	{
+		// move away slightly to maintain safety distance
+		swarm_force = -normalized_to_target;
+	}
+	else
+	{
+		// random direction
+		swarm_force = getRandomNormalizedDirection();
+	}
+
+	return swarm_force;
+}
+
+vec2 compute_edge_avoidance_force(const glm::vec2 &boid_position, const PatrolBox &patrol_box)
+{
+	vec2 force(0.0f);
+
+	if (boid_position.x < patrol_box.top_left_point.x + EDGE_BUFFER)
+		force.x += 1.0f;
+	else if (boid_position.x > patrol_box.bottom_right_point.x - EDGE_BUFFER)
+		force.x -= 1.0f;
+
+	if (boid_position.y < patrol_box.top_left_point.y + EDGE_BUFFER)
+		force.y += 1.0f;
+	else if (boid_position.y > patrol_box.bottom_right_point.y - EDGE_BUFFER)
+		force.y -= 1.0f;
+
+	if (length(force) == 0)
+	{
+		return force;
+	}
+	else
+	{
+		return normalize(force);
+	}
+}
+
+void limit_velocity(vec2 &velocity)
+{
+	float speed = length(velocity);
+	if (speed > MAX_BOID_SPEED)
+	{
+		velocity = glm::normalize(velocity) * MAX_BOID_SPEED;
+	}
+}
+
+void boidUpdate(float elapsed_s, Entity boid, Entity player, vec2 target_position)
+{
+	auto &boid_position = registry.motions.get(boid).position;
+	vec2 &boid_velocity = registry.motions.get(boid).velocity;
+	auto &patrol_box = registry.patrolBoxes.get(boid); // Assuming you have patrol boxes defined.
+	vec2 &boid_scale = registry.motions.get(boid).scale;
+	bool player_detected = condition_playerDetected(elapsed_s, boid, player);
+
+	// flocking behavior
+	vec2 flocking_force = compute_flock_force(boid, boid_position, boid_velocity);
+
+	// swarm target behavior
+	vec2 swarm_force(0.f);
+	if (player_detected)
+	{
+		swarm_force = compute_swarm_force(boid_position, target_position, elapsed_s);
+	}
+
+	// patrol box edge avoidance
+	vec2 edge_avoidance_force = compute_edge_avoidance_force(boid_position, patrol_box);
+
+	// random jitter
+	vec2 jitter = getRandomNormalizedDirection();
+
+	// combine forces
+	vec2 new_velocity = boid_velocity + flocking_force + swarm_force * SWARM_FORCE_WEIGHT +
+		edge_avoidance_force * EDGE_AVOIDANCE_WEIGHT + jitter * JITTER_WEIGHT;
+
+	limit_velocity(new_velocity);
+	boid_velocity = new_velocity;
+	
+	
+	vec2 &player_position = registry.motions.get(player).position;
+	// shoot at player
+	float &shoot_timer = registry.enemies.get(boid).shoot_timer_s;
+	shoot_timer += elapsed_s;
+	if (registry.enemyBullets.entities.size() < MAX_BOID_COUNT && shoot_timer > BOID_SLIME_SHOOT_COOLDOWN)
+	{
+		vec2 direction = normalize(player_position - boid_position);
+		spawnSlimeBullet(boid_position, direction * SLIME_BULLET_SPEED, 1);
+		shoot_timer = 0.f;
+	}
+
+	// set facing direction of boid
+	if (player_detected && getSign(player_position.x - boid_position.x) != 0)
+	{
+		// face player
+		boid_scale.x = getSign(player_position.x - boid_position.x) * abs(boid_scale.x);
+	}
+	else if (boid_velocity.x != 0)
+	{
+		// just face direction of movement
+		boid_scale.x = getSign(boid_velocity.x) * abs(boid_scale.x);
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////// BOSS ////////////////////////////////////////////////////
+
+void updateBoss(float elapsed_s, Entity &boss, Entity &player, bool &defense_mode) 
+{
+	BossEnemy &boss_component = registry.bossEnemies.get(boss);
+	Motion &boss_motion = registry.motions.get(boss);
+	Motion &player_motion = registry.motions.get(player);
+	
+	// spawn boids
+	float &boid_spawn_timer = boss_component.boid_spawn_timer_s;
+	boid_spawn_timer += elapsed_s;
+	if (registry.boidEnemies.entities.size() < MAX_BOID_COUNT && boid_spawn_timer > BOSS_BOID_SPAWN_COOLDOWN)
+	{
+		// spawn boid using same patrol box as boss
+		PatrolBox &boss_patrolBox = registry.patrolBoxes.get(boss);
+		createEnemyBoid(boss_motion.position, boss_patrolBox.top_left_point, boss_patrolBox.bottom_right_point);
+		boid_spawn_timer = 0.f;
+	}
+	else
+	{
+		// vertical jump when not spawning boids
+		bool is_jumping = abs(boss_motion.velocity.y) != 0.f;
+		if (!is_jumping)
+		{
+			float &jump_timer = boss_component.jump_timer_s;
+			jump_timer += elapsed_s;
+
+			// jump only if player is in reach
+			bool can_reach = true;
+			float vertical_difference = player_motion.position.y - boss_motion.position.y;
+			if (vertical_difference > 0 || abs(vertical_difference) > 460.f + ENEMY_BOSS_BB_HEIGHT / 2 + PLAYER_BB_HEIGHT / 2)
+			{
+				can_reach = false;
+			}
+			float horizontal_difference = abs(player_motion.position.x - boss_motion.position.x);
+			if (horizontal_difference > (ENEMY_BOSS_BB_WIDTH / 2 + PLAYER_BB_WIDTH / 2))
+			{
+				can_reach = false;
+			}
+
+			if (jump_timer > BOSS_JUMP_COOLDOWN && can_reach)
+			{
+				// jump
+				boss_motion.velocity.y = -600.f; // jump strenth set to 100 for now
+				jump_timer = 0.f;
+				registry.animations.get(boss).type = JUMP;
+			}
+		}
+		else
+		{
+			boss_motion.velocity.y += 400.f * elapsed_s;
+
+			/*if (abs(boss_motion.velocity.y) < 10.f && boss_motion.velocity.y < 0)
+			{
+				std::cout << "jump peak: " << boss_motion.position.y << std::endl; // ~460px currently
+			}*/
+
+			// check if landed by comparing current position with spawn position
+			if (boss_motion.velocity.y > 0 && (length(boss_component.spawn_origin - boss_motion.position) < 10.f ||
+				boss_motion.position.y > boss_component.spawn_origin.y))
+			{
+				// landed, stop jump movement
+				boss_motion.velocity.y = 0.f;
+				boss_motion.position = boss_component.spawn_origin;
+				registry.animations.get(boss).type = IDLE;
+			}
+		}
+	}
+
+	// defense if player's health is greater than boss's, or boss is about to die
+	int &boss_health = registry.healths.get(boss).health;
+	int &player_health = registry.healths.get(player).health;
+	if (boss_health < player_health || boss_health == 1)
+	{
+		defense_mode = true;
+	}
+}
 
 void AISystem::step(float elapsed_ms)
 {
 	float elapsed_s = elapsed_ms / 1000;
+	frame_count++;
 	
 	// get player entity to determine enemy state
 	assert(registry.players.entities.size() == 1); // assume only one player exists
 	Entity player = registry.players.entities.front();
-	
-	for (Entity enemy : registry.enemies.entities)
-	{		
-		traverseBT(elapsed_s, enemy, player);
+	vec2 &player_position = registry.motions.get(player).position;
+
+	//////////////////// FLYER /////////////////////
+	// normal flyer enemies use BT
+	for (Entity flyer : registry.flyerEnemies.entities)
+	{
+		vec2 &flyer_position = registry.motions.get(flyer).position;
+		if (distance(player_position, flyer_position) > (window_height_px + window_width_px) / 2 + 500)
+		{
+			continue;
+		}
+		traverseBT(elapsed_s, flyer, player);
 	}
+
+	//////////////////// BOSS /////////////////////
+	// get boss if it exists (assume only one boss for now)
+	bool boss_exists = false;
+	bool defense_mode = false;
+	vec2 boss_position(0.f);
+	if (registry.bossEnemies.entities.size() != 0)
+	{
+		Entity boss = registry.bossEnemies.entities.front();
+
+		// only update boss when player is detected
+		if (condition_playerDetected(elapsed_s, boss, player))
+		{
+			updateBoss(elapsed_s, boss, player, defense_mode);
+		}
+
+		boss_position = registry.motions.get(boss).position;
+		boss_exists = true;
+	}
+
+	//////////////////// BOID /////////////////////
+	
+	// only update boids every 10 frames
+	if (frame_count % 10 != 0)
+	{
+		return;
+	}
+	if (registry.boidEnemies.entities.size() == 0)
+		return;
+
+	uint defense_boid_num = 0;
+	int total_boids = registry.boidEnemies.entities.size();
+	if (boss_exists)
+	{
+		if (defense_mode)
+		{
+			defense_boid_num = total_boids / 2; // half swarm boss
+		}
+		else
+		{
+			defense_boid_num = total_boids / 4; // quarter swarm boss
+		}
+	}
+
+	for (Entity boid : registry.boidEnemies.entities)
+	{
+		vec2 swarm_target = player_position;
+		if (defense_boid_num > 0)
+		{
+			swarm_target = boss_position;
+			defense_boid_num--;
+		}
+		boidUpdate(elapsed_s, boid, player, swarm_target); // swarming only when player is detected
+	}
+	frame_count = 0;
 }

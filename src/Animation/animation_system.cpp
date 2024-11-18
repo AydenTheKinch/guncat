@@ -65,10 +65,41 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 	animation.frame_counter -= elapsed_ms;
 	int animation_type = animation.type;
 
-	setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-				 GEOMETRY_BUFFER_ID::ENEMY_FLYER, TEXTURE_ASSET_ID::ENEMY_FLYER, ENEMY_FLYER_IDLE_FRAME, frame_width);
+	switch (enemy.enemy_type)
+	{
+	case ENEMY_TYPE::FLYER:
+	case ENEMY_TYPE::BOID:
+		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+					 GEOMETRY_BUFFER_ID::ENEMY_FLYER, TEXTURE_ASSET_ID::ENEMY_FLYER, ENEMY_FLYER_IDLE_FRAME,
+					 frame_width);
 
-	updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_FLYER_IDLE_FRAME, 75, true);
+		updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_FLYER_IDLE_FRAME, 75, true);
+		break;
+	case ENEMY_TYPE::BOSS:
+		switch (animation.type)
+		{
+		case IDLE:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE, TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE, ENEMY_BOSS_IDLE_FRAME,
+						 frame_width);
+
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_BOSS_IDLE_FRAME, 100, true);
+			break;
+		case JUMP:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_BOSS_JUMP, TEXTURE_ASSET_ID::ENEMY_BOSS_JUMP, ENEMY_BOSS_JUMP_FRAME,
+						 frame_width);
+
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_BOSS_JUMP_FRAME, 1, false);
+			break;
+		default:
+			assert(false, "animation not supported");
+			break;
+		}
+		break;
+	default:
+		assert(false, "animation not supported");
+	}
 	frame_current = animation.frame_current;
 }
 

@@ -68,42 +68,60 @@ vec2 getPlayerPosition(const ldtk::Level *level)
 	}
 	return {100, window_height_px - 400}; // Default if Player is not found
 }
+
 // load enemy position and corresponding patrol boxes
-// tuple (patrol_box, list_of_enemie_positions)
-std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> getEnemyFlyerData(const ldtk::Level *level)
+// tuple (patrol_box, list of tuple(enemy type, enemy position))
+std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tuple<ENEMY_TYPE, vec2>>>> getEnemySpawnData(const ldtk::Level *level)
 {
-	std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> enemyFlyerData;
+	std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tuple<ENEMY_TYPE, vec2>>>> enemySpawnData;
 
 	if (!level)
 	{
 		std::cerr << "Level not loaded." << std::endl;
-		return enemyFlyerData; // Return empty vector if level not loaded
+		return enemySpawnData; // Return empty vector if level not loaded
 	}
+
+	bool flyers_populated = false;
+	bool boids_populated = false;
+	bool boss_populated = false;
+
+	auto populate_data = [&](auto &enemies, ENEMY_TYPE enemy_type)
+	{
+		for (const auto &entity_ref : enemies)
+		{
+			const auto &entity = entity_ref.get();
+			// Extract the position using __worldX and __worldY attributes
+			auto point = entity.getWorldPosition();
+			vec2 pos = {point.x - 32.f, point.y - 32.f}; // align with background
+			if (enemy_type == ENEMY_TYPE::BOSS)
+			{
+				// boss uses left top corner point as pivot, apply offset
+				pos.x += ENEMY_BOSS_BB_WIDTH / 2;
+				pos.y += ENEMY_BOSS_BB_HEIGHT / 2 + 5.f;
+			}
+
+			int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
+			if (enemySpawnData.find(id) != enemySpawnData.end())
+			{
+				std::get<1>(enemySpawnData[id]).push_back(std::make_tuple(enemy_type, pos));
+			}
+			else
+			{
+				enemySpawnData[id] =
+					std::make_tuple(std::make_tuple(vec2{}, vec2{}),
+									std::vector<std::tuple<ENEMY_TYPE, vec2>>{std::make_tuple(enemy_type, pos)});
+			}
+		}
+	};
 
 	for (const auto &layer : level->allLayers())
 	{
-		if (layer.getName() == "Entities" && layer.hasEntity("Enemy_Flyer"))
+		if (layer.getName() != "Entities")
 		{
-			const auto &enemy_flyers = layer.getEntitiesByName("Enemy_Flyer");
-			for (const auto &entity_ref : enemy_flyers)
-			{
-				const auto &entity = entity_ref.get();
-				// Extract the position using __worldX and __worldY attributes
-				auto pos = entity.getWorldPosition();
-
-				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
-				if (enemyFlyerData.find(id) != enemyFlyerData.end())
-				{
-					std::get<1>(enemyFlyerData[id]).push_back(vec2{pos.x - 32.f, pos.y + 32.f}); // align with background
-				}
-				else
-				{
-					enemyFlyerData[id] = std::make_tuple(std::make_tuple(vec2{}, vec2{}),
-														 std::vector<vec2>{vec2{pos.x - 32.f, pos.y + 32.f}});
-				}
-			}
+			continue;
 		}
-		if (layer.getName() == "Entities" && layer.hasEntity("Enemy_Patrol_Box"))
+
+		if (layer.hasEntity("Enemy_Patrol_Box"))
 		{
 			for (const auto &entity_ref : layer.getEntitiesByName("Enemy_Patrol_Box"))
 			{
@@ -114,22 +132,44 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> g
 				auto height = entity.getSize().y;
 
 				// -32px to align with background
-				vec2 topLeft{pos.x - 32.f, pos.y - 32.f}; 
-				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};  
+				vec2 topLeft{pos.x - 32.f, pos.y - 32.f};
+				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};
 
 				int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
-				if (enemyFlyerData.find(id) != enemyFlyerData.end())
+				if (enemySpawnData.find(id) != enemySpawnData.end())
 				{
-					std::get<0>(enemyFlyerData[id]) = std::make_tuple(topLeft, bottomRight); 
+					std::get<0>(enemySpawnData[id]) = std::make_tuple(topLeft, bottomRight);
 				}
 				else
 				{
-					enemyFlyerData[id] = std::make_tuple(std::make_tuple(topLeft, bottomRight), std::vector<vec2>());
+					enemySpawnData[id] = std::make_tuple(std::make_tuple(topLeft, bottomRight),
+														 std::vector<std::tuple<ENEMY_TYPE, vec2>>());
 				}
 			}
 		}
+
+		if (layer.hasEntity("Enemy_Flyer") && !flyers_populated)
+		{
+			const auto &enemy_flyers = layer.getEntitiesByName("Enemy_Flyer");
+			populate_data(enemy_flyers, ENEMY_TYPE::FLYER);
+			flyers_populated = true;
+		}
+		if (layer.hasEntity("Enemy_Boid") && !boids_populated)
+		{
+			const auto &enemy_boids = layer.getEntitiesByName("Enemy_Boid");
+			populate_data(enemy_boids, ENEMY_TYPE::BOID);
+			boids_populated = true;
+		}
+		if (layer.hasEntity("Enemy_Boss") && !boss_populated)
+		{
+			const auto &enemy_boss = layer.getEntitiesByName("Enemy_Boss");
+			populate_data(enemy_boss, ENEMY_TYPE::BOSS);
+			boss_populated = true;
+		}
+
+		break;
 	}
-	return enemyFlyerData;
+	return enemySpawnData;
 }
 
 ////////////////////// Load LDtk level data///////////////////////////
@@ -396,18 +436,31 @@ void WorldSystem::restart_game() {
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
 	// create enemies - location from LDtk
-	// Retrieve all enemy flyer positions nad patrol boxes
-	std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<vec2>>> enemyPositions = getEnemyFlyerData(level1);
+	auto enemyPositions = getEnemySpawnData(level1);
 
 	// Spawn each enemy at its respective position
-	for (const auto &enemyPosition : enemyPositions)
+	for (const auto &patrolBoxId : getEnemySpawnData(level1))
 	{
-		for (auto& pos : std::get<1>(enemyPosition.second))
+		auto patrolBox = std::get<0>(patrolBoxId.second);
+		for (auto& enemyData : std::get<1>(patrolBoxId.second))
 		{
-			auto enemy = createEnemyFlyer(renderer, pos,
-										  std::get<0>(std::get<0>(enemyPosition.second)), std::get<1>(std::get<0>(enemyPosition.second)));
+			vec2 pos = std::get<1>(enemyData);
+			ENEMY_TYPE enemy_type = std::get<0>(enemyData);
+			switch (enemy_type)
+			{
+			case ENEMY_TYPE::FLYER:
+				createEnemyFlyer(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
+				break;
+			case ENEMY_TYPE::BOID:
+				createEnemyBoid(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
+				break;
+			case ENEMY_TYPE::BOSS:
+				createEnemyBoss(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
+				break;
+			default:
+				break;
+			}
 		}
-		//std::cout << "Spawned Enemy_Flyer at position (" << enemyPosition.x << ", " << enemyPosition.y << ")" << std::endl;
 	}
 }
 

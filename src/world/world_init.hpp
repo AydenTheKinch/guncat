@@ -10,6 +10,8 @@ const float PLAYER_BB_WIDTH  = 122.f;
 const float PLAYER_BB_HEIGHT = 116.f;
 const float FLOOR_BB_WIDTH = 64.f;
 const float FLOOR_BB_HEIGHT = 64.f;
+const float ENEMY_BOSS_BB_WIDTH = 768.f;
+const float ENEMY_BOSS_BB_HEIGHT = 512.f;
 const float ENEMY_FLYER_BB_WIDTH = 104.f;
 const float ENEMY_FLYER_BB_HEIGHT = 116.f;
 const float ENEMY_CHARGER_BB_WIDTH = 110.f;
@@ -55,7 +57,9 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 
 // the flyer enemy 
 // TODO: probably overload it to support multiple enemy types
-Entity createEnemyFlyer(RenderSystem *renderer, vec2 pos, vec2 left_point, vec2 right_point);
+Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point);
+Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point);
+Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point);
 
 Entity createBackground(RenderSystem *renderer, vec2 pos, vec2 scale);
 

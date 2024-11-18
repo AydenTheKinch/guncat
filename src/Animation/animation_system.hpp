@@ -11,6 +11,8 @@ public:
 	// Variables
 	static const int CAT_IDLE_WALK_FRAME = 6;
 	static const int CAT_JUMP_FRAME = 1;
+	static const int ENEMY_BOSS_IDLE_FRAME = 10;
+	static const int ENEMY_BOSS_JUMP_FRAME = 1;
 	static const int ENEMY_FLYER_IDLE_FRAME = 8;
 	static const int WEAPON_ATTACK_FRAME = 5;
 	
