@@ -303,6 +303,11 @@ BT_STATUS action_collide(float elapsed_s, Entity &enemy, Entity &player)
 
 BT_STATUS action_shoot(float elapsed_s, Entity &enemy, Entity &player)
 {
+	if (registry.deathTimers.has(enemy))
+	{
+		return BT_STATUS::FAILURE;
+	
+	}
 	float &timer = registry.enemies.get(enemy).shoot_timer_s;
 
 	timer += elapsed_s;
