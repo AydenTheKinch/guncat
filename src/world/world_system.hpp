@@ -6,11 +6,7 @@
 // stlib
 #include <vector>
 #include <random>
-#include <LDtkLoader/Project.hpp>
-#include <LDtkLoader/Level.hpp>
-#include <LDtkLoader/Layer.hpp>
-#include <LDtkLoader/Tile.hpp>
-#include <LDtkLoader/Entity.hpp>
+#include <string>
 
 
 #define SDL_MAIN_HANDLED
@@ -20,6 +16,13 @@
 #include "renderer/render_system.hpp"
 #include "player/player_input_system.hpp"
 
+#include <LDtkLoader/Entity.hpp>
+#include <LDtkLoader/Layer.hpp>
+#include <LDtkLoader/Level.hpp>
+#include <LDtkLoader/Project.hpp>
+#include <LDtkLoader/Tile.hpp>
+
+
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
 class WorldSystem
@@ -28,10 +31,10 @@ public:
 	WorldSystem();
 
 	// Creates a window
-	GLFWwindow* create_window();
+	GLFWwindow *create_window();
 
 	// starts the game
-	void init(RenderSystem* renderer);
+	void init(RenderSystem *renderer);
 
 	// Releases all associated resources
 	~WorldSystem();
@@ -44,7 +47,7 @@ public:
 	void handle_collisions();
 
 	// Should the game be over ?
-	bool is_over()const;
+	bool is_over() const;
 
 private:
 	// Input callback functions
@@ -53,23 +56,24 @@ private:
 	void on_mouse_move(vec2 pos);
 	void processDeathTimers(float elapsed_ms);
 
-	//place entites in world at game start
-	//void create_world();
+	// place entites in world at game start
+	// void create_world();
 	void create_world(const ldtk::Layer *layer);
-
-
 
 	// restart level
 	void restart_game();
 
+	// swap to new level
+	void swap_level(int level_index);
+
 	// OpenGL window handle
-	GLFWwindow* window;
+	GLFWwindow *window;
 
 	// Number of fish eaten by the salmon, displayed in the window title
 	unsigned int points;
 
 	// Game state
-	RenderSystem* renderer;
+	RenderSystem *renderer;
 	float current_speed;
 	float next_eel_spawn;
 	float next_fish_spawn;
@@ -81,12 +85,22 @@ private:
 	// map of enemy positions and patrol boxes
 
 	// music references
-	Mix_Music* background_music;
+	Mix_Music *background_music;
 	Mix_Chunk *salmon_dead_sound;
-	Mix_Chunk* salmon_eat_sound;
+	Mix_Chunk *salmon_eat_sound;
 
 
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
+
+	// LDtk level info
+	int level_index;
+
+	float level_height;
+	float level_width;
+
+	std::string project_path = ldtk_path("GunCat.ldtk");
+
+	std::vector<std::string> level_names = {"Level_0", "Level_1", "Level_2"};
 };

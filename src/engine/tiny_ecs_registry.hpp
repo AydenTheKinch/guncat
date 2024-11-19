@@ -38,10 +38,13 @@ public:
 	ComponentContainer<Animation> animations;
 	ComponentContainer<HUD> huds;
 	ComponentContainer<Button> buttons;
+	ComponentContainer<Background> backgrounds;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<float> opacities;
 	ComponentContainer<Particle> particles;
+	ComponentContainer<TriggerBox> tbox;
+	ComponentContainer<LevelOut> level_out; 
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -73,9 +76,12 @@ public:
 		registry_list.push_back(&animations);
 		registry_list.push_back(&huds);
 		registry_list.push_back(&buttons);
+		registry_list.push_back(&backgrounds);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&opacities);
+		registry_list.push_back(&tbox);
+		registry_list.push_back(&level_out);
 		registry_list.push_back(&particles);
 	}
 

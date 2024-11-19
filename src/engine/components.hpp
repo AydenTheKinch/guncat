@@ -165,6 +165,11 @@ struct Health
 	int health = 3;
 };
 
+// Background Check
+struct Background
+{
+};
+
 // Data structure for toggling debug mode
 struct Debug {
 	bool in_debug_mode = 0;
@@ -204,6 +209,20 @@ struct InvincibilityTimer
 	float original_time;
 
 	InvincibilityTimer(float time = 500) : counter_ms(time), original_time(time) {};
+};
+
+struct TriggerBox
+{
+	vec2 top_left_point = {0, 0};
+	vec2 bottom_right_point = {0, 0};
+	void *func;
+};
+
+struct LevelOut
+{
+	int level_index;
+	vec2 top_left_point = {0, 0};
+	vec2 bottom_right_point = {0, 0};
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -259,6 +278,12 @@ struct HUD
  */
 
 enum class TEXTURE_ASSET_ID {
+	LEVEL0,
+	LEVEL1,
+	LEVEL2,
+
+
+
 	CAT_IDLE,
 	CAT_WALK,
 	CAT_JUMP,
@@ -276,7 +301,6 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_SHORT,
 	BULLET_ROUND,
 	LAB_TILESET,
-	BG,
 	PLAYER_HEALTH,
 	BULLET_CONTAINER,
   

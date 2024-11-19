@@ -89,6 +89,11 @@ void RenderSystem::initializeCrosshair()
 
 void RenderSystem::initializeGlTextures()
 {
+	///////////////////////////////////Backgrounds///////////////////////////////////////
+	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL0] = textures_path("level_0.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL1] = textures_path("level_1.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL2] = textures_path("level_2.png");
+	///////////////////////////////////Backgrounds///////////////////////////////////////
 	// Make sure these paths remain in sync with the associated enumerators. 
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE] = textures_path("gun_cat_idle.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK] = textures_path("gun_cat_walk.png");
@@ -107,7 +112,6 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_SHORT] = textures_path("player_ammo_bullet_2.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_ROUND] = textures_path("player_ammo_bullet_3.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LAB_TILESET] = textures_path("tilesLab.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::BG] = textures_path("_composite.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::PLAYER_HEALTH] = textures_path("player_health_ui.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_CONTAINER] = textures_path("bullet_container.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::MAIN_MENU] = textures_path("main_menu_screen.png");

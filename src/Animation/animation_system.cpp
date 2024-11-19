@@ -94,6 +94,7 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 		switch (animation.type)
 		{
 		case IDLE:
+		case DEATH: // TODO: this is a place holder for M4 Boss death animation
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 						 GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE, TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE, ENEMY_BOSS_IDLE_FRAME,
 						 frame_width);

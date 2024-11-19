@@ -220,7 +220,7 @@ Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point)
 	return entity;
 }
 
-Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
+Entity createBackground(RenderSystem *renderer, vec2 pos, vec2 scale, TEXTURE_ASSET_ID level_bg)
 {
 	auto entity = Entity();
 
@@ -228,8 +228,18 @@ Entity createBackground(RenderSystem *renderer, vec2 pos , vec2 scale)
 	motion.position = pos;
 	motion.scale = scale;
 
-	registry.renderRequests.insert(
-		entity, {TEXTURE_ASSET_ID::BG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	registry.renderRequests.insert(entity, {level_bg, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	registry.backgrounds.emplace(entity);
+
+	return entity;
+}
+
+Entity createLevelExit(int index, vec2 left_point, vec2 right_point) 
+{
+	auto entity = Entity();
+
+	registry.level_out.emplace(entity, LevelOut{index, left_point, right_point});
 
 	return entity;
 }

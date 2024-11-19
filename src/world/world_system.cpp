@@ -2,6 +2,7 @@
 #include "world_system.hpp"
 #include "world_init.hpp"
 #include "HUD/hud_system.hpp"
+#include "level_system.hpp";
 
 // stlib
 #include <cassert>
@@ -21,20 +22,20 @@
 #include "main.h"
 
 constexpr float TILE_PIXEL = 64.f;
-float level_height;
-float level_width;
+//float level_height;
+//float level_width;
+int curr_level;
 
 ////////////////////// Load LDtk level data///////////////////////////
-const std::string level_1 = ldtk_path("Level1.ldtk");
-const ldtk::Level* loadLDtkFile(const std::string &filepath)
+const ldtk::Level *loadLDtkFile(const std::string level_name, const std::string &project_path = ldtk_path("GunCat.ldtk"))
 {
 	try
 	{
 		static ldtk::Project project;
-		project.loadFromFile(filepath);
+		project.loadFromFile(project_path);
 
 		const auto &world = project.getWorld();
-		const auto &level = world.getLevel("Level_0");
+		const auto &level = world.getLevel(level_name);
 
 		return &level; // Return the level pointer
 	}
@@ -67,7 +68,7 @@ vec2 getPlayerPosition(const ldtk::Level *level)
 			if (!players.empty())
 			{
 				const auto &player = players[0].get();
-				auto pos = player.getWorldPosition();
+				auto pos = player.getPosition();
 				return {pos.x, pos.y};
 			}
 		}
@@ -97,7 +98,7 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 		{
 			const auto &entity = entity_ref.get();
 			// Extract the position using __worldX and __worldY attributes
-			auto point = entity.getWorldPosition();
+			auto point = entity.getPosition();
 			vec2 pos = {point.x - 32.f, point.y - 32.f}; // align with background
 			if (enemy_type == ENEMY_TYPE::BOSS)
 			{
@@ -131,9 +132,10 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 		{
 			for (const auto &entity_ref : layer.getEntitiesByName("Enemy_Patrol_Box"))
 			{
+				std::cout << "loading patrol box" << std::endl;
 				const auto &entity = entity_ref.get();
 				// Extract the position using __worldX and __worldY attributes
-				auto pos = entity.getWorldPosition();
+				auto pos = entity.getPosition();
 				auto width = entity.getSize().x; // get size
 				auto height = entity.getSize().y;
 
@@ -176,6 +178,34 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 		break;
 	}
 	return enemySpawnData;
+}
+
+//load level exit
+std::vector<std::tuple<int, std::tuple<vec2,vec2>>> getLevelExits(const ldtk::Level *level) {
+	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> exits;
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Level_Exit"))
+		{
+			for (const auto &entity_ref : layer.getEntitiesByName("Level_Exit"))
+			{
+				std::cout << "loading exit box" << std::endl;
+				const auto &entity = entity_ref.get();
+				// Extract the position using __worldX and __worldY attributes
+				auto pos = entity.getPosition();
+				auto width = entity.getSize().x; // get size
+				auto height = entity.getSize().y;
+
+				// -32px to align with background
+				vec2 topLeft{pos.x - 32.f, pos.y - 32.f};
+				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};
+
+				int index = entity.getField<int>("to_level").value();
+				exits.push_back(std::make_tuple(index, std::make_tuple(topLeft, bottomRight)));
+			}
+		}
+	}
+	return exits;
 }
 
 ////////////////////// Load LDtk level data///////////////////////////
@@ -293,9 +323,11 @@ GLFWwindow* WorldSystem::create_window() {
 void WorldSystem::init(RenderSystem* renderer_arg) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
+	// disabled for debug purposes
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
+	curr_level = 0;
 	// Set all states to default
     restart_game();
 
@@ -349,10 +381,29 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
+	//reset level if player falls out of bounds
 	Motion &player_motion = registry.motions.get(registry.players.entities[0]);
 	if (player_motion.position.y > level_height || player_motion.position.y < 0)
 	{
 		restart_game();
+	}
+
+	//generate new level if player touches level exit
+	for (Entity entity : registry.level_out.entities) {
+		const auto level_out = registry.level_out.get(entity);
+		float player_y = player_motion.position.y;
+		float player_x = player_motion.position.x;
+
+		float lbox_top = level_out.top_left_point.y;
+		float lbox_bottom = level_out.bottom_right_point.y;
+		float lbox_left = level_out.top_left_point.x;
+		float lbox_right = level_out.bottom_right_point.x;
+
+
+		if (player_y > lbox_top && player_y < lbox_bottom && player_x > lbox_left && player_x < lbox_right) {
+			std::cout << "Player has reached the level exit" << std::endl;
+			swap_level(level_out.level_index);
+		}
 	}
 
 	// Remove debug info from the last step
@@ -422,6 +473,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	return true;
 }
 
+void WorldSystem::swap_level(int level_index) {
+	curr_level = level_index;
+	restart_game();
+}
+
 // Reset the world state to its initial state, useful for debugging
 void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
@@ -433,19 +489,23 @@ void WorldSystem::restart_game() {
 	while (registry.motions.entities.size() > 0)
 	    registry.remove_all_components_of(registry.motions.entities.back());
 
+	registry.level_out.clear();
+
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	const ldtk::Level *level1 = loadLDtkFile(level_1);
+	const ldtk::Level *level = loadLDtkFile(level_names[curr_level]);
 	//float 
-	level_width = static_cast<float>(level1->size.x);
+	level_width = static_cast<float>(level->size.x);
 	//float 
-	level_height = static_cast<float>(level1->size.y);
-	vec2 playerPosition = getPlayerPosition(level1);
+	level_height = static_cast<float>(level->size.y);
+	vec2 playerPosition = getPlayerPosition(level);
 
+	TEXTURE_ASSET_ID level_bg = static_cast<TEXTURE_ASSET_ID>(curr_level);
 	// Create background with calculated scaling factor
-	createBackground(renderer, {level_width / 2 - 32, level_height/2 - 32},
-					{level_width, level_height});
+	createBackground(renderer, 
+		{level_width / 2 - 32, level_height/2 - 32}, 
+		{level_width, level_height}, level_bg);
 
 	// create a new Player
 	player = createPlayer(renderer, playerPosition);
@@ -454,7 +514,7 @@ void WorldSystem::restart_game() {
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
 
 	
-	create_world(&level1->getLayer("Wall"));
+	create_world(&level->getLayer("Wall"));
 
 	//create weapon
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 400.0, 9, 2500.0));
@@ -462,10 +522,10 @@ void WorldSystem::restart_game() {
 
 
 	// create enemies - location from LDtk
-	auto enemyPositions = getEnemySpawnData(level1);
+	auto enemyPositions = getEnemySpawnData(level);
 
 	// Spawn each enemy at its respective position
-	for (const auto &patrolBoxId : getEnemySpawnData(level1))
+	for (const auto &patrolBoxId : getEnemySpawnData(level))
 	{
 		auto patrolBox = std::get<0>(patrolBoxId.second);
 		for (auto& enemyData : std::get<1>(patrolBoxId.second))
@@ -487,6 +547,15 @@ void WorldSystem::restart_game() {
 				break;
 			}
 		}
+	}
+
+	//create level out
+
+	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> levelExits = getLevelExits(level);
+
+	for (const auto &levelExit : levelExits) 
+	{
+		createLevelExit(std::get<0>(levelExit), std::get<0>(std::get<1>(levelExit)), std::get<1>(std::get<1>(levelExit)));
 	}
 
 	// Initialize UI with health and bullet counts
@@ -545,10 +614,8 @@ void WorldSystem::handle_collisions() {
 		Entity entity_other = collisionsRegistry.components[i].other;
 
 		// Skip collisions with background
-		if ((registry.renderRequests.has(entity) &&
-			 registry.renderRequests.get(entity).used_texture == TEXTURE_ASSET_ID::BG) ||
-			(registry.renderRequests.has(entity_other) &&
-			 registry.renderRequests.get(entity_other).used_texture == TEXTURE_ASSET_ID::BG))
+		if ((registry.renderRequests.has(entity) && registry.backgrounds.has(entity)) ||
+			(registry.renderRequests.has(entity_other) && registry.backgrounds.has(entity_other)))
 		{
 			continue;
 		}
