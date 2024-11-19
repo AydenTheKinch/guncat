@@ -109,8 +109,8 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER_DEATH] = textures_path("enemy_flyer_death.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_normal.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BULLET] = textures_path("enemy_bullet.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON_IDLE] = textures_path("weapon.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::WEAPON_ATTACK] = textures_path("weapon_fire.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::RIFLE_IDLE] = textures_path("weapon.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::RIFLE_ATTACK] = textures_path("weapon_fire.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_LONG] = textures_path("player_ammo_bullet.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_SHORT] = textures_path("player_ammo_bullet_2.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_ROUND] = textures_path("player_ammo_bullet_3.png");
@@ -122,6 +122,10 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL_MENU] = textures_path("level_select_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL_BUTTON] = textures_path("level_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::RELOADED_TEXT] = textures_path("reloaded_text.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE_LAUNCHER_IDLE] = textures_path("grenade_launcher.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE_LAUNCHER_ATTACK] = textures_path("grenade_launcher_fire.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE] = textures_path("grenade.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE_EXPLODE] = textures_path("grenade_explode.png");
 
 
 

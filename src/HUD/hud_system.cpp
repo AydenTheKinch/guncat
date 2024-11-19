@@ -5,7 +5,7 @@
 // Define the global UI_System instance
 HUD_System HUD_system;
 
-void HUD_System::initializeHUD(int health_count, int bullet_count)
+void HUD_System::initializeHUD(int health_count)
 {
 	// Initialize health icons
 	health_icons.clear();

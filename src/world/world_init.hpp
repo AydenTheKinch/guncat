@@ -22,6 +22,8 @@ const float WEAPON_BB_WIDTH = 164.f;
 const float WEAPON_BB_HEIGHT = 67.f;
 const float WALL_BB_WIDTH = (1024.f / 4) * 1.25;
 const float WALL_BB_HEIGHT = 1024.f * 1.25;
+const float GRENADE_BB_WIDTH = 50.f;
+const float GRENADE_BB_HEIGHT = 50.f;
 
 enum class ObstacleType
 {
@@ -53,7 +55,7 @@ Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type, 
 // the crosshair
 Entity createCrosshair();
 
-Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time);
+Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time, WEAPON_TYPE weapon_type);
 
 // the flyer enemy 
 // TODO: probably overload it to support multiple enemy types

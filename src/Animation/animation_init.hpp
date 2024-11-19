@@ -11,3 +11,6 @@ void initEnemyFlyer(RenderSystem &renderSystem);
 void initWeaponIdle(RenderSystem &renderSystem);
 void initWeaponAttack(RenderSystem &renderSystem);
 void initEnemyFlyerDeath(RenderSystem &renderSystem);
+void initGrenadeLauncherWeaponIdle(RenderSystem &renderSystem);
+void initGrenadeLauncherWeaponAttack(RenderSystem &renderSystem);
+void initExplode(RenderSystem &renderSystem);

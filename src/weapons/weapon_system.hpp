@@ -16,6 +16,7 @@ public:
 	// setter for equipped_weapon
 	void set_equipped_weapon(Entity weapon);
 
+
 	// getter for equipped_weapon
 	Entity get_equipped_weapon() const;
 
@@ -24,15 +25,26 @@ public:
 	void reload_weapon();
 
 	void step(float elapsed_ms);
+
+	std::vector<Entity> available_weapons;
+
 	
 	Entity equipped_weapon;
 
+	WEAPON_TYPE equipped_weapon_type = WEAPON_TYPE::RIFLE;
+
+	int equipped_weapon_index = 0;
+
 private:
+
+
 	float recoil_timer;
 	float recoil_distance;
 	Mix_Chunk *gunshot_sound;
 	Mix_Chunk *empty_mag_sound;
 	Mix_Chunk *weapon_reload_sound;
+	Mix_Chunk *grenade_explosion;
+	Mix_Chunk *grenade_launcher_fire_sound;
 
 	Entity bullet_reload_entity;
 	Entity reloaded_text_entity;

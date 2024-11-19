@@ -111,7 +111,8 @@ Entity createCrosshair()
 	return entity;
 }
 
-Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time)
+Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil,
+					int magazine_capacity, float reload_time, WEAPON_TYPE weapon_type)
 {
 	auto entity = Entity();
 
@@ -132,12 +133,20 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 	weapon.reload_time_ms = reload_time;
 	weapon.reload_timer = reload_time;
 	weapon.round_count = magazine_capacity;
+	weapon.weapon_type = weapon_type;
 
 	// adding animation
 	Animation &anim = registry.animations.emplace(entity);
-
-	registry.renderRequests.insert(
-		entity, {TEXTURE_ASSET_ID::WEAPON_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::WEAPON_IDLE});
+	if (weapon_type == RIFLE)
+	{
+		registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::RIFLE_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::RIFLE_IDLE});
+	}
+	else if (weapon_type == GRENADE_LAUNCHER)
+	{
+		registry.renderRequests.insert(entity,
+			{TEXTURE_ASSET_ID::GRENADE_LAUNCHER_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_IDLE});
+	}
+	
 
 	return entity;
 }

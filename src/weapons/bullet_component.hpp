@@ -7,6 +7,7 @@ enum class BulletType
 	LONG_BULLET,
 	SHORT_BULLET,
 	ROUND_BULLET,
+	GRENADE,
 	BULLET_LIST_COUNT
 };
 

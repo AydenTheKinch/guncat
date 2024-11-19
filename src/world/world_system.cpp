@@ -306,6 +306,7 @@ GLFWwindow* WorldSystem::create_window() {
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
+	grenade_bounce_sound = Mix_LoadWAV(audio_path("grenade_bounce_sound.wav").c_str());
 
 
 	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
@@ -378,7 +379,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 {
 	// Updating window title with points
 	std::stringstream title_ss;
-	Weapon &weapon = registry.weapons.get(equipped_weapon);
+	Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
 	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
 
 	if (playerInputSystem.fps_toggle)
@@ -530,8 +531,15 @@ void WorldSystem::restart_game() {
 	create_world(&level->getLayer("Wall"));
 
 	//create weapon
-	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 400.0, 9, 2500.0));
-	equipped_weapon = weapon_system.get_equipped_weapon();
+	weapon_system.available_weapons.clear(); 
+	weapon_system.available_weapons.push_back(createWeapon(renderer, {-1, -1}, 0.0, 0.0, 0.0, 0, 0.0, NO_WEAPON));
+	weapon_system.available_weapons.push_back(
+		createWeapon(renderer, {-1000, -1000}, 200.0, 250.0, 400.0, 9, 2500.0, RIFLE));
+	weapon_system.available_weapons.push_back(createWeapon(renderer, {-1050, -1000}, 300.0, 200.0, 0.0, 1, 4500.0, GRENADE_LAUNCHER));
+	
+	weapon_system.set_equipped_weapon(weapon_system.available_weapons[0]);
+
+	/*equipped_weapon = weapon_system.get_equipped_weapon();*/
 
 
 	// create enemies - location from LDtk
@@ -573,8 +581,8 @@ void WorldSystem::restart_game() {
 
 	// Initialize UI with health and bullet counts
 	int player_health = registry.healths.get(player).health;
-	int bullet_count = registry.weapons.get(equipped_weapon).round_count;
-	HUD_system.initializeHUD(player_health, bullet_count);
+	//int bullet_count = registry.weapons.get(equipped_weapon).round_count;
+	HUD_system.initializeHUD(player_health);
 	
 }
 
@@ -585,6 +593,21 @@ bool leftCollide(Motion& motion, Motion& other_motion, const float& left_most_co
 			other_motion.position.y - other_motion.scale.y/2 - motion.position.y <= abs(motion.scale.y/2) - 32 &&
 			motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) <= abs(motion.scale.y/2) - 20 &&
 			other_motion.position.x - motion.position.x < 0);
+}
+
+bool leftCollideNonMesh(Motion &motion, Motion &other_motion)
+{
+	return (motion.velocity.x < 0 &&
+			abs(motion.position.x - (other_motion.position.x + other_motion.scale.x / 2)) <= abs(motion.scale.x / 2) &&
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 8) &&
+			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 8));
+}
+
+bool rightCollideNonMesh(Motion& motion, Motion& other_motion) {
+	return (motion.velocity.x > 0 &&
+			abs((other_motion.position.x - other_motion.scale.x / 2) - motion.position.x) <= abs(motion.scale.x / 2) &&
+			!(other_motion.position.y - other_motion.scale.y / 2 - motion.position.y >= motion.scale.y / 2 - 8) &&
+			!(motion.position.y - (other_motion.position.y + other_motion.scale.y / 2) >= motion.scale.y / 2 - 8));
 }
 
 bool rightCollide(Motion &motion, Motion &other_motion, const float &right_most_collision)
@@ -611,7 +634,8 @@ bool bottomCollide(Motion &motion, Motion &other_motion){
 }
 
 // Compute collisions between entities
-void WorldSystem::handle_collisions() {
+void WorldSystem::handle_collisions() 
+{
 	// Loop over all collisions detected by the physics system
 	Player &player_info = registry.players.get(player);
 
@@ -739,7 +763,7 @@ void WorldSystem::handle_collisions() {
 				if (registry.enemies.has(entity_other) && registry.healths.has(entity_other))
 				{
 					Health &enemy_health = registry.healths.get(entity_other);
-					enemy_health.health -= 1; 
+					enemy_health.health -= 1;
 
 					if (enemy_health.health <= 0)
 						registry.remove_all_components_of(entity_other);
@@ -768,6 +792,64 @@ void WorldSystem::handle_collisions() {
 				registry.remove_all_components_of(entity);
 			}
 		}
+		else if (registry.bounces.has(entity))
+		{
+			// TODO: should move bounce behavior out of world_system.cpp
+			Motion &motion = registry.motions.get(entity);
+
+			if (registry.obstacles.has(entity_other))
+			{
+				// TODO: should move bounce behavior out of world_system.cppd
+				Motion &motion = registry.motions.get(entity);
+				Motion other_motion = registry.motions.get(entity_other);
+
+				float left_most_collision = collisionsRegistry.components[i].left_most_collision;
+				float right_most_collision = collisionsRegistry.components[i].right_most_collision;
+				float upper_most_collision = collisionsRegistry.components[i].upper_most_collision;
+				float bottom_most_collision = collisionsRegistry.components[i].bottom_most_collision;
+
+				// falling
+				if (topCollide(motion, other_motion))
+				{
+					/*motion.position.y =
+						mix(motion.position.y,
+							motion.position.y -
+								(bottom_most_collision - (other_motion.position.y - other_motion.scale.y / 2)),
+							0.3f);*/
+					Mix_PlayChannel(-1, grenade_bounce_sound, 0);
+					motion.position.y -= 25.0f;
+					motion.velocity.y *= -0.8;
+					//player_info.is_on_ground = true;ada
+				}
+				else if (bottomCollide(motion, other_motion))
+				{
+					/*motion.position.y =
+						mix(motion.position.y,
+							motion.position.y - 
+								(upper_most_collision - (other_motion.position.y + other_motion.scale.y / 2)),
+							0.3f);*/
+					Mix_PlayChannel(-1, grenade_bounce_sound, 0);
+					motion.position.y += 25.0f;
+
+					motion.velocity.y *= -0.8;
+				}
+				else if (leftCollideNonMesh(motion, other_motion))
+				{
+					Mix_PlayChannel(-1, grenade_bounce_sound, 0);
+					motion.position.x += 25.0f;
+					
+					motion.velocity.x *= -0.8; // intentionally not 0 to enable wall jump
+					//player_info.left_wall_jump = true;
+				}
+				else if (rightCollideNonMesh(motion, other_motion))
+				{
+					Mix_PlayChannel(-1, grenade_bounce_sound, 0);
+					motion.position.x -= 25.f;
+					motion.velocity.x *= -0.8; // intentionally not 0 to enable wall jump
+					//player_info.right_wall_jump = true;
+				}
+			}
+		}
 	}
 
 	// Remove all collisions from this simulation step
@@ -792,7 +874,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	playerInputSystem.processKeyInput(player, motion, key, action, window);
   
 	// Resetting game
-	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_R) 
+	{
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
 
@@ -814,10 +897,10 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 	{
 		return; // Ignore world's mouse input in non-GAMEPLAY states
 	}
-	Weapon &weapon = registry.weapons.get(equipped_weapon);
+	Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
 	Motion &motion = registry.motions.get(player);
 	Crosshair &ch = registry.crosshairs.get(crosshair);
-	playerInputSystem.processMouseInput(equipped_weapon, motion, weapon, ch, button, action, window);
+	playerInputSystem.processMouseInput(weapon_system.equipped_weapon, motion, weapon, ch, button, action, window);
 
 }
 
@@ -844,7 +927,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 
 	vec2 difference = vec2(mouse_world.x, mouse_world.y) - player_position;
 
-	Motion &gun_motion = registry.motions.get(equipped_weapon);
+	Motion &gun_motion = registry.motions.get(weapon_system.equipped_weapon);
 
 
 	Crosshair &ch = registry.crosshairs.get(crosshair);
@@ -866,7 +949,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	}
 	
 	// update weapon angle
-	weapon_system.updateWeaponAngle(equipped_weapon, ch.angle);
+	weapon_system.updateWeaponAngle(weapon_system.equipped_weapon, ch.angle);
 
 }
 

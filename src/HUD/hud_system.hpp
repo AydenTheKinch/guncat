@@ -10,7 +10,7 @@ public:
 	vec2 BULLET_ICON_SIZE = {24.f, 24.f};
 	vec2 BULLET_CONTAINER_SIZE = {300.f / 1.25, 100.f / 1.25};
 
-	void initializeHUD(int health_count, int bullet_count);
+	void initializeHUD(int health_count);
 
 	// Health UI
 	std::vector<Entity> health_icons;

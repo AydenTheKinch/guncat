@@ -7,6 +7,7 @@
 
 #include <SDL.h>
 #include <SDL_mixer.h>
+#include "world/world_system.hpp"
 
 WeaponSystem weapon_system;
 
@@ -24,11 +25,18 @@ WeaponSystem::WeaponSystem():
 	gunshot_sound = Mix_LoadWAV(audio_path("gunshot_sound.wav").c_str());
 	empty_mag_sound = Mix_LoadWAV(audio_path("mag_empty_sound.wav").c_str());
 	weapon_reload_sound = Mix_LoadWAV(audio_path("weapon_reload_sound.wav").c_str());
+	grenade_explosion = Mix_LoadWAV(audio_path("grenade_explosion.wav").c_str());
+	grenade_launcher_fire_sound = Mix_LoadWAV(audio_path("grenade_launcher_fire_sound.wav").c_str());
 }
 
 // setter for equipped_weapon
 void WeaponSystem::set_equipped_weapon(Entity weapon)
 {
+	if (equipped_weapon != Entity() && registry.motions.has(equipped_weapon))
+	{
+		registry.motions.get(equipped_weapon).position = vec2(-1000, -1000); // Move off-screen
+	}
+
 	equipped_weapon = weapon;
 }
 
@@ -92,9 +100,18 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 		weapon.round_count -= 1;
 		//HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
 		std::cout << "Mag capacity :" << weapon.round_count << "/" << weapon.magazine_capactity << std::endl;
+		if (weapon.weapon_type == RIFLE)
+		{
+			Mix_PlayChannel(-1, gunshot_sound, 0);
+			bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
+		}
+		else if (weapon.weapon_type == GRENADE_LAUNCHER)
+		{
+			Mix_PlayChannel(-1, grenade_launcher_fire_sound, 0);
+			bullet_system.spawn_bullet(BulletType::GRENADE, 1000);
+		}
 
-		bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
-		Mix_PlayChannel(-1, gunshot_sound, 0);
+		
 	}
 	else if (weapon.reload_active == false)
 	{
@@ -181,6 +198,86 @@ void WeaponSystem::step(float elapsed_ms)
 	if (weapon.round_count == 0)
 	{
 		reload_weapon();
+	}
+
+	Entity player = registry.players.entities[0];
+	Motion &player_motion = registry.motions.get(player);
+
+	for (Entity entity : registry.grenades.entities)
+	{
+		Timer &timer = registry.timers.get(entity);
+		Grenade &grenade = registry.grenades.get(entity);
+		Animation &anim = registry.animations.get(entity);
+		Motion &motion = registry.motions.get(entity);
+		
+		
+		float speed = sqrt(motion.velocity.x * motion.velocity.x + motion.velocity.y * motion.velocity.y);
+		motion.angular_velocity = std::min(speed * 0.001f, 360.0f);
+		if (motion.velocity.x > 0)
+		{
+			motion.angle += motion.angular_velocity;
+		}
+		else
+		{
+			motion.angle -= motion.angular_velocity;
+		}
+		
+		if (timer.time_left_ms > 0)
+		{
+			timer.time_left_ms -= elapsed_ms;
+		}
+		else if (timer.time_left_ms <= 0 && anim.type != EXPLODE)
+		{
+			
+	
+			anim.type = EXPLODE;
+			std::cout << anim.type << std::endl;
+			motion.velocity = {0, 0};
+			Mix_PlayChannel(-1, grenade_explosion, 0);
+			float distance = glm::length(player_motion.position - motion.position);
+			vec2 difference = player_motion.position - motion.position;
+			vec2 normal_vector = normalize(difference);
+			float SAFE_DISTANCE = 500.f;
+			if (distance < SAFE_DISTANCE)
+			{
+				float distance_factor = 1 - (distance / SAFE_DISTANCE);
+				std::cout << distance_factor << std::endl;
+				player_motion.velocity += normal_vector * 2800.f * distance_factor;
+			}
+			for (Entity enemy : registry.enemies.entities)
+			{
+				Motion &enemy_motion = registry.motions.get(enemy);
+				Health &enemy_health = registry.healths.get(enemy);
+				float distance = glm::length(enemy_motion.position - motion.position);
+				// vec2 difference = player_motion.position - motion.position;
+				std::cout << "Enemy health: " << enemy_health.health << ", Distance: " << distance << std::endl;
+				if (distance < SAFE_DISTANCE)
+				{
+					int damage = 1;
+					if (distance < 200.f)
+					{
+						damage = 3;
+					}
+					else if (distance < 350.f)
+					{
+						damage = 2;
+					}
+					enemy_health.health -= damage;
+					if (enemy_health.health <= 0)
+					{
+						registry.remove_all_components_of(enemy);
+					}
+				}
+			}
+
+		}
+		if (grenade.exploded == true)
+		{
+			registry.remove_all_components_of(entity);
+		}
+
+
+
 	}
 
 }

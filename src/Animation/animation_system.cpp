@@ -1,5 +1,6 @@
 #include "animation_system.hpp"
 
+
 void AnimationSystem::applyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width)
 {
 	if (registry.players.has(entity))
@@ -13,6 +14,10 @@ void AnimationSystem::applyAnimation(Entity entity, float elapsed_ms, int &frame
 	else if (registry.weapons.has(entity))
 	{
 		handleWeaponAnimation(entity, elapsed_ms, frame_current, frame_width);
+	}
+	else if (registry.grenades.has(entity))
+	{
+		handleGrenadeAnimation(entity, elapsed_ms, frame_current, frame_width);
 	}
 }
 
@@ -126,6 +131,8 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 	frame_current = animation.frame_current;
 }
 
+
+
 // handle weapon animation
 void AnimationSystem::handleWeaponAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width)
 {
@@ -135,25 +142,72 @@ void AnimationSystem::handleWeaponAnimation(Entity entity, float elapsed_ms, int
 
 	animation.frame_counter -= elapsed_ms;
 
-	switch (animation.type)
-	{
-	case IDLE:
-		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-					 GEOMETRY_BUFFER_ID::WEAPON_IDLE, TEXTURE_ASSET_ID::WEAPON_IDLE, 1, frame_width);
-		updateAnimationFrame(animation.frame_counter, animation.frame_current, 1, 1, false);
-		break;
+		switch (animation.type)
+		{
+		case IDLE:
+			if (weapon.weapon_type == RIFLE)
+			{
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::RIFLE_IDLE, TEXTURE_ASSET_ID::RIFLE_IDLE, 1, frame_width);
+				updateAnimationFrame(animation.frame_counter, animation.frame_current, WEAPON_ATTACK_FRAME, 1, false);
+			}
+			else if (weapon.weapon_type == GRENADE_LAUNCHER)
+			{
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+									 GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_IDLE, TEXTURE_ASSET_ID::GRENADE_LAUNCHER_IDLE, 1, frame_width);
+				updateAnimationFrame(animation.frame_counter, animation.frame_current, 1, 1, false);
+			}
 
-	case ATTACK:
-		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-					 GEOMETRY_BUFFER_ID::WEAPON_ATTACK, TEXTURE_ASSET_ID::WEAPON_ATTACK, WEAPON_ATTACK_FRAME,
-					 frame_width);
-		updateAnimationFrame(animation.frame_counter, animation.frame_current, WEAPON_ATTACK_FRAME, 45, false);
-		break;
-	default:
-		break;
-	}
+			break;
+
+		case ATTACK:
+			if (weapon.weapon_type == RIFLE)
+			{
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::RIFLE_ATTACK, TEXTURE_ASSET_ID::RIFLE_ATTACK, 5, frame_width);
+				updateAnimationFrame(animation.frame_counter, animation.frame_current, WEAPON_ATTACK_FRAME, 45, false);
+			}
+			else if (weapon.weapon_type == GRENADE_LAUNCHER)
+			{
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_ATTACK, TEXTURE_ASSET_ID::GRENADE_LAUNCHER_ATTACK,
+							 GRENADE_LAUNCHER_ATTACK_FRAME,
+							 frame_width);
+				updateAnimationFrame(animation.frame_counter, animation.frame_current, GRENADE_LAUNCHER_ATTACK_FRAME,
+									 45, false);
+			}
+		default:
+			break;
+		}
 
 	frame_current = animation.frame_current;
+}
+
+void AnimationSystem::handleGrenadeAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width)
+{
+	auto &grenade = registry.grenades.get(entity);
+	auto &animation = registry.animations.get(entity);
+	auto &renderRequest = registry.renderRequests.get(entity);
+	auto &motion = registry.motions.get(entity);
+	
+
+	animation.frame_counter -= elapsed_ms;
+
+	if (animation.type == EXPLODE)
+	{
+		motion.angle = 0;
+		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+					 GEOMETRY_BUFFER_ID::GRENADE_EXPLODE, TEXTURE_ASSET_ID::GRENADE_EXPLODE, GRENADE_EXPLODE_FRAME,
+					 frame_width);
+		updateAnimationFrame(animation.frame_counter, animation.frame_current, GRENADE_EXPLODE_FRAME, 25, false);
+	}
+	frame_current = animation.frame_current;
+
+	if (frame_current == GRENADE_EXPLODE_FRAME - 1)
+	{
+		grenade.exploded = true;
+	}
+	
 }
 
 // set animation along with corresponding geometry and texture

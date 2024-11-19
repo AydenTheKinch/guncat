@@ -48,6 +48,9 @@ public:
 	ComponentContainer<Timer> timers;
 	ComponentContainer<Text> texts;
 	ComponentContainer<SpinCoolDown> spinCoolDown;
+	ComponentContainer<Grenade> grenades; 
+	ComponentContainer<Bounce> bounces;
+	ComponentContainer<Explosive> explosives;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -89,6 +92,10 @@ public:
 		registry_list.push_back(&timers);
 		registry_list.push_back(&texts);
 		registry_list.push_back(&spinCoolDown);
+		registry_list.push_back(&grenades);
+		registry_list.push_back(&bounces);
+		registry_list.push_back(&explosives);
+
 	}
 
 	void clear_all_components() {

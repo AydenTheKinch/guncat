@@ -22,6 +22,7 @@ enum ANIMATION_TYPE
 	DEATH,
 	HEALTH_ICON,
 	SPIN,
+	EXPLODE
 };
 
 // Animation Struct
@@ -126,7 +127,12 @@ struct Crosshair
 	vec2 direction = { 0, 0 }; // unit vector from player entity to crosshair
 	vec2 position = { 0, 0 }; // mouse position
 };
-
+enum WEAPON_TYPE
+{
+	RIFLE,
+	GRENADE_LAUNCHER,
+	NO_WEAPON
+};
 struct Weapon
 {
 	float damage = 0;
@@ -138,6 +144,7 @@ struct Weapon
 	float reload_timer = 0;
 	bool reload_active = false;
 	vec2 offsets = {-10.0f, 25.0f};
+	WEAPON_TYPE weapon_type;
 };
 
 // All data relevant to the shape and motion of entities
@@ -146,7 +153,10 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 scale = { 10, 10 };
+	float angular_velocity = 0;
 };
+
+
 
 // Stucture to store collision information
 struct Collision
@@ -179,6 +189,27 @@ struct PatrolBox
 	vec2 bottom_right_point = { 0, 0 };
 };
 
+struct Bounce
+{
+	float damping_factor = 0.8;
+};
+
+struct Timer
+{
+	float time_left_ms = 2000.0;
+	float counter_ms = 1000;
+};
+
+struct Explosive
+{
+
+};
+
+struct Grenade
+{
+	bool exploded = false;
+};
+
 struct Health
 {
 	int health = 3;
@@ -200,11 +231,6 @@ extern Debug debugging;
 struct ScreenState
 {
 	float darken_screen_factor = -1;
-};
-
-struct Timer
-{
-	float counter_ms = 1000;
 };
 
 // A struct to refer to debugging graphics in the ECS
@@ -326,8 +352,8 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY_FLYER_DEATH,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,
-	WEAPON_IDLE,
-	WEAPON_ATTACK,
+	RIFLE_IDLE,
+	RIFLE_ATTACK,
 	BULLET_LONG,
 	BULLET_SHORT,
 	BULLET_ROUND,
@@ -340,6 +366,10 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_MENU,
 	LEVEL_BUTTON,
 	RELOADED_TEXT,
+	GRENADE_LAUNCHER_IDLE,
+	GRENADE_LAUNCHER_ATTACK,
+	GRENADE,
+	GRENADE_EXPLODE,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -372,8 +402,12 @@ enum class GEOMETRY_BUFFER_ID {
 	WEAPON_IDLE,
 	WEAPON_ATTACK,
 	PLAYER_HEALTH,
+	RIFLE_IDLE,
+	RIFLE_ATTACK,
 	LAB_TILESET,
-
+	GRENADE_LAUNCHER_IDLE,
+	GRENADE_LAUNCHER_ATTACK,
+	GRENADE_EXPLODE,
 	GEOMETRY_COUNT
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
@@ -383,4 +417,6 @@ struct RenderRequest {
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
+
+
 

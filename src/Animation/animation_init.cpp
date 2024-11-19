@@ -15,6 +15,9 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initWeaponIdle(renderSystem);
 	initWeaponAttack(renderSystem);
 	initEnemyFlyerDeath(renderSystem);
+	initGrenadeLauncherWeaponIdle(renderSystem);
+	initGrenadeLauncherWeaponAttack(renderSystem);
+	initExplode(renderSystem);
 }
 const std::vector<uint16_t> textured_indices = {0, 3, 1, 1, 3, 2};
 
@@ -144,8 +147,24 @@ void initWeaponIdle(RenderSystem &renderSystem)
 	weapon_idle[1].texcoord = {1.f, 1.f};
 	weapon_idle[2].texcoord = {1.f, 0.f};
 	weapon_idle[3].texcoord = {0.f, 0.f};
-	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::WEAPON_IDLE, weapon_idle, textured_indices);
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::RIFLE_IDLE, weapon_idle, textured_indices);
+	
 }
+
+void initGrenadeLauncherWeaponIdle(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> gweapon_idle(4);
+	gweapon_idle[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	gweapon_idle[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	gweapon_idle[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	gweapon_idle[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	gweapon_idle[0].texcoord = {0.f, 1.f};
+	gweapon_idle[1].texcoord = {1.f, 1.f};
+	gweapon_idle[2].texcoord = {1.f, 0.f};
+	gweapon_idle[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_IDLE, gweapon_idle, textured_indices);
+}
+
 
 void initWeaponAttack(RenderSystem &renderSystem)
 {
@@ -158,5 +177,34 @@ void initWeaponAttack(RenderSystem &renderSystem)
 	weapon_attack[1].texcoord = {1.f / 5, 1.f};
 	weapon_attack[2].texcoord = {1.f / 5, 0.f};
 	weapon_attack[3].texcoord = {0.f, 0.f};
-	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::WEAPON_ATTACK, weapon_attack, textured_indices);
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::RIFLE_ATTACK, weapon_attack, textured_indices);
 }
+
+void initGrenadeLauncherWeaponAttack(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> gweapon_attack(4);
+	gweapon_attack[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	gweapon_attack[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	gweapon_attack[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	gweapon_attack[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	gweapon_attack[0].texcoord = {0.f, 1.f};
+	gweapon_attack[1].texcoord = {1.f / 7, 1.f};
+	gweapon_attack[2].texcoord = {1.f / 7, 0.f};
+	gweapon_attack[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_ATTACK, gweapon_attack, textured_indices);
+}
+
+void initExplode(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> grenade_explode(4);
+	grenade_explode[0].position = {-4.f , +4.f, 0.f};
+	grenade_explode[1].position = {+4.f, +4.f, 0.f};
+	grenade_explode[2].position = {+4.f, -4.f, 0.f};
+	grenade_explode[3].position = {-4.f, -4.f, 0.f};
+	grenade_explode[0].texcoord = {0.f, 1.f};
+	grenade_explode[1].texcoord = {1.f / 12, 1.f};
+	grenade_explode[2].texcoord = {1.f / 12, 0.f};
+	grenade_explode[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::GRENADE_EXPLODE, grenade_explode, textured_indices);
+}
+

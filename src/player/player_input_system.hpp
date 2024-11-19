@@ -19,4 +19,5 @@ public:
 private:
 	GLFWwindow *window;
 	Mix_Chunk *jump_sound;
+	Mix_Chunk *weapon_swap_sound;
 };

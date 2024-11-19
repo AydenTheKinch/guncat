@@ -79,7 +79,7 @@ private:
 	float next_eel_spawn;
 	float next_fish_spawn;
 	Entity player;
-	Entity equipped_weapon;
+	//Entity equipped_weapon;
 	Entity crosshair;
 	PlayerInputSystem playerInputSystem;
 
@@ -88,8 +88,8 @@ private:
 	// music references
 	Mix_Music *background_music;
 	Mix_Chunk *salmon_dead_sound;
-	Mix_Chunk *salmon_eat_sound;
-
+	Mix_Chunk* salmon_eat_sound;
+	Mix_Chunk *grenade_bounce_sound; 
 
 	Entity fps_text;
 
