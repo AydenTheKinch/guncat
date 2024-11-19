@@ -29,7 +29,6 @@ using Clock = std::chrono::high_resolution_clock;
 
 constexpr float MAX_TICK_MS =  16.f; // ~60 FPS
 
-int frame_count = 0;
 float fps_timer = 0.0f;
 float fps = 0.0f;
 bool esc_key_pressed = false;
@@ -51,6 +50,8 @@ int main()
 
 	float buffered_elapsed_ms = 0;
 	const float slower_update_tick_ms = 1000.f;
+
+	float elapsed_ms_capper = 0;
 
 	// Initializing window
 	GLFWwindow *window = world.create_window();
@@ -81,13 +82,11 @@ int main()
 		float elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
-		frame_count++;
 		fps_timer += elapsed_ms;
 
 		if (fps_timer >= 1000.0f)
 		{
-			fps = frame_count * (1000.0f / fps_timer);
-			frame_count = 0;
+			fps = fmin(1000/elapsed_ms, 60.f);
 			fps_timer = 0.0f;
 			// std::cout << "FPS: " << fps << std::endl;
 		}
@@ -98,6 +97,15 @@ int main()
 
 		// Render the menu first before starting the game steps
 		menuSystem.step(window);
+
+		if(elapsed_ms_capper < MAX_TICK_MS)
+		{
+			elapsed_ms_capper += elapsed_ms;
+			continue;
+		}
+
+		elapsed_ms = elapsed_ms_capper;
+		elapsed_ms_capper = 0;
 
 		if (menuSystem.getCurrentState() == GAME_STATE::MAIN_MENU || menuSystem.getCurrentState() == GAME_STATE::PAUSED)
 		{
