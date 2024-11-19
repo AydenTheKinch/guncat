@@ -170,7 +170,7 @@ Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 	patrolBox.top_left_point = left_point;
 	patrolBox.bottom_right_point = right_point;*/
 	
-	registry.deadlys.emplace(entity, Deadly{2});
+	registry.deadlys.emplace(entity, Deadly{1});
 	registry.enemies.emplace(
 		entity, Enemy{ENEMY_TYPE::FLYER, random_float(0.f, PATROL_TURN_WAIT), random_float(0.f, SLIME_SHOOT_COOLDOWN)});
 	registry.healths.emplace(entity);
@@ -196,7 +196,7 @@ Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
 
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
 
-	registry.deadlys.emplace(entity, Deadly{2});
+	registry.deadlys.emplace(entity, Deadly{1});
 	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::BOID, 0.f, random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN)});
 	registry.healths.emplace(entity);
 	registry.boidEnemies.emplace(entity);

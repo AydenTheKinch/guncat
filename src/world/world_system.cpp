@@ -703,7 +703,7 @@ void WorldSystem::handle_collisions()
 			if (registry.deadlys.has(entity_other))
 			{
 				if(registry.invincibilityTimers.has(entity)) continue;
-				if (registry.deathTimers.has(entity_other))continue;
+				if(registry.deathTimers.has(entity_other)) continue;
 
 				Health &health = registry.healths.get(entity);
 				health.health -= registry.deadlys.get(entity_other).damage;
