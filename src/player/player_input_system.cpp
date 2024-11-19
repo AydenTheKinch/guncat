@@ -9,7 +9,8 @@ bool inputs[2] = {0};
 enum input
 {
 	A,
-	D
+	D,
+	F
 };
 
 PlayerInputSystem::PlayerInputSystem()
@@ -48,6 +49,10 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 		{
 			inputs[D] = 0;
 		}
+	}
+	else if (key == GLFW_KEY_F && action == GLFW_PRESS)
+	{
+		fps_toggle = !fps_toggle;
 	}
 
 	// Update the space key for jumping

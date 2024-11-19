@@ -8,7 +8,7 @@
 #include "engine/tiny_ecs_registry.hpp"
 #include "animation/animation_system.hpp"
 #include "weapons/weapon_system.hpp"
-
+#include <glm/gtc/type_ptr.hpp>
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
@@ -36,6 +36,9 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 	assert(render_request.used_geometry != GEOMETRY_BUFFER_ID::GEOMETRY_COUNT);
 	const GLuint vbo = vertex_buffers[(GLuint)render_request.used_geometry];
 	const GLuint ibo = index_buffers[(GLuint)render_request.used_geometry];
+
+	// setting VAO
+	glBindVertexArray(vao);
 
 	// Setting vertex and index buffers
 	glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -92,20 +95,6 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 		gl_has_errors();
 		///////////////////////ANIMATION//////////////////////////
 	}
-	else if (render_request.used_effect == EFFECT_ASSET_ID::EGG)
-	{
-		GLint in_position_loc = glGetAttribLocation(program, "in_position");
-		GLint in_color_loc = glGetAttribLocation(program, "in_color");
-		gl_has_errors();
-
-		glEnableVertexAttribArray(in_position_loc);
-		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)0);
-		gl_has_errors();
-
-		glEnableVertexAttribArray(in_color_loc);
-		glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)sizeof(vec3));
-		gl_has_errors();
-	}
 	else
 	{
 		assert(false && "Type of render request not supported");
@@ -147,6 +136,8 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 // water
 void RenderSystem::drawToScreen()
 {
+	glBindVertexArray(vao);
+
 	// Setting shaders
 	// get the water texture, sprite mesh, and program
 	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::WATER]);
@@ -199,6 +190,77 @@ void RenderSystem::drawToScreen()
 		nullptr); // one triangle = 3 vertices; nullptr indicates that there is
 				  // no offset from the bound index buffer
 	gl_has_errors();
+}
+
+// from simpleGl lecture 3
+void RenderSystem::renderText(const mat3 &projection)
+{
+
+	// activate the shader program
+	glUseProgram(m_font_shaderProgram);
+	gl_has_errors();
+
+	for (Entity entity : registry.texts.entities)
+	{
+		// if not moving
+		if (!registry.motions.has(entity))
+		{
+			continue;
+		}
+
+		Motion &motion = registry.motions.get(entity);
+		Text &text_component = registry.texts.get(entity);
+		std::string text = text_component.info;
+		float x = motion.position.x;
+		float y = motion.position.y;
+		float scale = motion.scale.x;
+
+		GLint colorLocation = glGetUniformLocation(m_font_shaderProgram, "textColor");
+		assert(colorLocation >= 0);
+		glUniform3f(colorLocation, text_component.color.x, text_component.color.y, text_component.color.z);
+
+		GLint transformLocation = glGetUniformLocation(m_font_shaderProgram, "transform");
+		assert(transformLocation >= 0);
+		glm::mat4 p =
+			glm::mat4(1.0f); // not sure why but this works, dont try to pass in transformation matrix, won't work
+		glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(p));
+		glBindVertexArray(m_font_VAO);
+
+		// iterate through all characters
+		std::string::const_iterator c;
+		for (c = text.begin(); c != text.end(); c++)
+		{
+			Character ch = m_ftCharacters[*c];
+
+			float xpos = x + ch.Bearing.x * scale;
+			float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+
+			float w = ch.Size.x * scale;
+			float h = ch.Size.y * scale;
+			// update VBO for each character
+			float vertices[6][4] = {
+				{xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},		{xpos + w, ypos, 1.0f, 1.0f},
+
+				{xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
+
+			// render glyph texture over quad
+			glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+			// std::cout << "binding texture: " << ch.character << " = " << ch.TextureID << std::endl;
+
+			// update content of VBO memory
+			glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+			glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+			glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+			// render quad
+			glDrawArrays(GL_TRIANGLES, 0, 6);
+
+			// now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+			x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+		}
+		glBindVertexArray(0);
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
 }
 
 //takes game state to check current state
@@ -289,6 +351,25 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 		}
 	}
 
+	//	glUseProgram(reload_program);
+
+	//	GLint progress_uloc = glGetUniformLocation(reload_program, "progress");
+	//	GLint position_uloc = glGetUniformLocation(reload_program, "cursorPosition");
+	//	glUniform1f(progress_uloc, progress);
+	//	glUniform2f(position_uloc, cursor_x, cursor_y);
+
+
+	//	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffers[(GLuint)GEOMETRY_BUFFER_ID::RELOAD]);
+	//	glDrawElements(GL_TRIANGLES, , GL_UNSIGNED_SHORT, nullptr);
+	//	gl_has_errors();
+
+	//}
+	// 
+	// 
+
+	// render text
+	renderText(projection_2D);
 	// Truely render to the screen
 	drawToScreen();
 

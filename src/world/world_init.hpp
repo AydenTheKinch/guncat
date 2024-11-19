@@ -66,3 +66,5 @@ Entity createBackground(RenderSystem *renderer, vec2 pos, vec2 scale, TEXTURE_AS
 Entity createLine(vec2 position, vec2 scale);
 
 Entity createLevelExit(int index, vec2 left_point, vec2 right_point);
+
+Entity createText(RenderSystem *render, std::string info, vec2 pos, float scale, vec3 color);

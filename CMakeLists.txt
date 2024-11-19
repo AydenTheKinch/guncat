@@ -171,6 +171,20 @@ elseif (IS_OS_WINDOWS)
     )
 endif()
 
+# FreeType setup
+set(FREETYPE_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/include")
+set(FREETYPE_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/release static/vs2015-2022/win64/freetype.lib")
+include_directories(${FREETYPE_INCLUDE_DIRS})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${FREETYPE_LIBRARY})
+find_package(Freetype REQUIRED)
+
+if(Freetype_FOUND)
+    target_include_directories(${PROJECT_NAME} PUBLIC ${FREETYPE_INCLUDE_DIRS})
+    target_link_libraries(${PROJECT_NAME} PUBLIC Freetype::Freetype)
+else()
+    message(FATAL_ERROR "FreeType library not found")
+endif()
+
 # Can't find the include and lib. Quit.
 if (NOT GLFW_FOUND OR NOT SDL2_FOUND)
    if (NOT GLFW_FOUND)

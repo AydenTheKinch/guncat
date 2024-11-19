@@ -20,6 +20,7 @@
 #include "menu/menu_system.hpp"	
 #include "renderer/particle_system.hpp"
 #include "main.h"
+#include "player/player_input_system.hpp"
 
 constexpr float TILE_PIXEL = 64.f;
 //float level_height;
@@ -379,6 +380,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	std::stringstream title_ss;
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
+
+	if (playerInputSystem.fps_toggle)
+	{
+		registry.texts.get(fps_text).info = "FPS: " + std::to_string(static_cast<int>(fps));
+	}
+	else
+	{
+		registry.texts.get(fps_text).info = "";
+	}
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	//reset level if player falls out of bounds
@@ -509,6 +520,8 @@ void WorldSystem::restart_game() {
 
 	// create a new Player
 	player = createPlayer(renderer, playerPosition);
+
+	fps_text = createText(renderer, "FPS: ", {0, 0}, 0.5, {1, 1, 0});
 
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();

@@ -14,6 +14,8 @@ public:
 						   GLFWwindow *window);
 	void step(float elapsed_ms_since_last_update);
 
+	bool fps_toggle = false;
+
 private:
 	GLFWwindow *window;
 	Mix_Chunk *jump_sound;

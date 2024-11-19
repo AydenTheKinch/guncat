@@ -67,6 +67,7 @@ int main()
 	// Initialize the main systems
 	renderer.init(window);
 	world.init(&renderer);
+	renderer.fontInit();
 
 	// Variable timestep loop
 	auto t = Clock::now();
@@ -80,20 +81,23 @@ int main()
 		float elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
+		frame_count++;
 		fps_timer += elapsed_ms;
 
 		if (fps_timer >= 1000.0f)
 		{
-			fps = 1000/elapsed_ms;
+			fps = frame_count * (1000.0f / fps_timer);
+			frame_count = 0;
 			fps_timer = 0.0f;
+			// std::cout << "FPS: " << fps << std::endl;
 		}
 
 		const bool tick_too_long = elapsed_ms > MAX_TICK_MS;
+
 		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
-
-
-    menuSystem.step(window);
+		// Render the menu first before starting the game steps
+		menuSystem.step(window);
 
 		if (menuSystem.getCurrentState() == GAME_STATE::MAIN_MENU || menuSystem.getCurrentState() == GAME_STATE::PAUSED)
 		{
@@ -124,9 +128,10 @@ int main()
 			}
 		}
 
-		// Render the current frame
+		// Note, render now takes the elapsed time for animation purposes
 		renderer.draw(menuSystem.getCurrentState(), elapsed_ms);
 
+		buffered_elapsed_ms = 0;
 	}
 
 	return EXIT_SUCCESS;
