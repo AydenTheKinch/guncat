@@ -685,6 +685,12 @@ bool WorldSystem::is_over() const {
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
 
+	// if current state is not GAMEPLAY, ignore key input
+	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY)
+	{
+		return;
+	}
+
 	Motion &motion = registry.motions.get(player);
 	playerInputSystem.processKeyInput(player, motion, key, action, window);
   
