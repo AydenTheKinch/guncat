@@ -71,6 +71,11 @@ bool catMeshCollides(Mesh& cat_mesh, const Motion& player_motion, const Motion& 
 
 }
 
+void reflectBullet(Entity& bullet) {
+	Motion &bullet_motion = registry.motions.get(bullet);
+	bullet_motion.velocity = -bullet_motion.velocity * 3.0f;
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 	// Move fish based on how much time has passed, this is to (partially) avoid
@@ -93,43 +98,34 @@ void PhysicsSystem::step(float elapsed_ms)
 
 
 	ComponentContainer<Motion> &motion_container = registry.motions;
-	//// Check for collision between player and entities
-	//Entity player = registry.players.entities[0];
-	//Motion &motion_player = motion_container.get(player);
-	//for (Entity entity_i : motion_container.entities)
-	//{
-	//	if (!registry.players.has(entity_i))
-	//	{
-	//		Motion &motion_i = motion_container.get(entity_i);
-	//		if (collides(motion_player, motion_i))
-	//		{
-	//			registry.collisions.emplace_with_duplicates(player, entity_i);
-	//			registry.collisions.emplace_with_duplicates(entity_i, player);
-	//		}
-	//	}
-	//}
-
-	//// Check for collission between bullets and entities
-	//for (Entity bullet : registry.bullets.entities)
-	//{
-	//	Motion &motion_bullet = registry.motions.get(bullet);
-	//	for (Entity entity_j : motion_container.entities)
-	//	{
-	//		Motion &motion_j = motion_container.get(entity_j);
-	//		if (collides(motion_bullet, motion_j))
-	//		{
-	//			registry.collisions.emplace_with_duplicates(bullet, entity_j);
-	//			registry.collisions.emplace_with_duplicates(entity_j, bullet);
-	//		}
-	//	}
-	//}
+	
 	
 
 	// Check for collisions between all moving entities
 	// TODO: This has N^2 runtime because it checks every tile with every other tile; should FIX!
-
-
+	Player &player = registry.players.get(registry.players.entities[0]);
 	Motion &player_motion = motion_container.get(registry.players.entities[0]);
+
+	 for (Entity bullet : registry.enemyBullets.entities)
+	{
+		Motion &bullet_motion = registry.motions.get(bullet);
+		vec2 player_pos = player_motion.position;
+		vec2 bullet_pos = bullet_motion.position;
+		float range = distance(player_pos, bullet_pos);
+
+		// If bullet is within reflect range
+		if (range <= reflect_distance)
+		{
+			EnemyBullet &enemy_bullet = registry.enemyBullets.get(bullet);
+
+			// Check if player is actively reflecting
+			if (player.reflect_active && !enemy_bullet.reflected)
+			{
+				reflectBullet(bullet);
+				enemy_bullet.reflected = true;			}
+		}
+	}
+
 
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{

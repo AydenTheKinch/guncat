@@ -17,4 +17,6 @@ public:
 	PhysicsSystem();
 
 	vec2 get_bounding_box_2(const Motion &motion);
+
+	const float reflect_distance = 150.0f;
 };

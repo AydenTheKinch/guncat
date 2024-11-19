@@ -20,7 +20,8 @@ enum ANIMATION_TYPE
 	JUMP,
 	ATTACK,
 	DEATH,
-	HEALTH_ICON
+	HEALTH_ICON,
+	SPIN,
 };
 
 // Animation Struct
@@ -37,6 +38,7 @@ struct Player
 	bool right_wall_jump = false;
 	bool left_wall_jump = false;
 	bool is_on_ground = false;
+	bool reflect_active = false;
 };
 
 // anything that is deadly to the player on collision
@@ -72,6 +74,7 @@ struct BossEnemy
 // shot by enemy
 struct EnemyBullet
 {
+	bool reflected = false;
 };
 
 // anything that counts as a wall
@@ -274,6 +277,12 @@ struct HUD
 {
 };
 
+struct SpinCoolDown
+{
+	float cooldown_timer = 0.f;
+	float cooldown_duration = 500.0f;
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -308,6 +317,7 @@ enum class TEXTURE_ASSET_ID {
 	CAT_IDLE,
 	CAT_WALK,
 	CAT_JUMP,
+	CAT_SPIN,
 	FLOOR,
 	WALL,
 	ENEMY_BOSS_IDLE,
@@ -354,6 +364,7 @@ enum class GEOMETRY_BUFFER_ID {
 	CAT_IDLE,
 	CAT_WALK,
 	CAT_JUMP,
+	CAT_SPIN,
 	ENEMY_BOSS_IDLE,
 	ENEMY_BOSS_JUMP,
 	ENEMY_FLYER,

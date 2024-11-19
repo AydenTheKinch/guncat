@@ -39,9 +39,15 @@ void FrictionSystem::step(const float elapsed_ms)
 
 	if (player_motion.velocity.y >= 0)
 	{
-		// Update animation based on horizontal movement
-		if (fabs(player_motion.velocity.x) >= 0.5)
+
+		if (player_info.reflect_active)
+		{
+			animation.type = SPIN;
+		}
+		else if (fabs(player_motion.velocity.x) >= 0.5)
+		{
 			animation.type = WALK;
+		}
 		else
 			animation.type = IDLE;
 	}

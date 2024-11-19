@@ -733,23 +733,40 @@ void WorldSystem::handle_collisions() {
 		}
 		else if (registry.enemyBullets.has(entity) && !registry.texts.has(entity_other))
 		{
-			if (registry.enemies.has(entity_other) || 
-				registry.enemyBullets.has(entity_other) ||
-				registry.weapons.has(entity_other))
+			EnemyBullet &enemy_bullet = registry.enemyBullets.get(entity);
+			if (enemy_bullet.reflected)
 			{
-				continue;
-			}
+				if (registry.enemies.has(entity_other) && registry.healths.has(entity_other))
+				{
+					Health &enemy_health = registry.healths.get(entity_other);
+					enemy_health.health -= 1; 
 
-			if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
-			{
-				continue;
-			}
+					if (enemy_health.health <= 0)
+						registry.remove_all_components_of(entity_other);
 
-			if (registry.bullets.has(entity_other))
-			{
-				registry.remove_all_components_of(entity_other);
+					registry.remove_all_components_of(entity);
+				}
 			}
-			registry.remove_all_components_of(entity);
+			else
+			{
+				// non reflected bullet -- normal
+				if (registry.enemies.has(entity_other) || registry.enemyBullets.has(entity_other) ||
+					registry.weapons.has(entity_other))
+				{
+					continue;
+				}
+
+				if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
+				{
+					continue;
+				}
+
+				if (registry.bullets.has(entity_other))
+				{
+					registry.remove_all_components_of(entity_other);
+				}
+				registry.remove_all_components_of(entity);
+			}
 		}
 	}
 

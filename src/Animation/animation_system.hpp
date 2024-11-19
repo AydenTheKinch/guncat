@@ -15,6 +15,7 @@ public:
 	static const int ENEMY_FLYER_IDLE_FRAME = 8;
 	static const int ENEMY_FLYER_DEATH_FRAME = 9;
 	static const int WEAPON_ATTACK_FRAME = 5;
+	static const int CAT_SPIN_FRAME = 9;
 	
 
 	static void applyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);

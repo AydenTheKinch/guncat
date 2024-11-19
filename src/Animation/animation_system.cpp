@@ -47,6 +47,12 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 						 GEOMETRY_BUFFER_ID::CAT_JUMP, TEXTURE_ASSET_ID::CAT_JUMP, CAT_JUMP_FRAME, frame_width);
 		updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_JUMP_FRAME, 1, false);
 		break;
+	case SPIN: 
+		if (player.reflect_active)
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::CAT_SPIN, TEXTURE_ASSET_ID::CAT_SPIN, CAT_SPIN_FRAME, frame_width);
+		updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
+		break;
 
 	default:
 		break;

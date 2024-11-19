@@ -4,13 +4,14 @@
 #include "engine/tiny_ecs_registry.hpp"
 #include "weapons/weapon_system.hpp"
 
-bool inputs[2] = {0};
+bool inputs[3] = {0};
 
 enum input
 {
 	A,
 	D,
-	F
+	SHIFT,
+	F,
 };
 
 PlayerInputSystem::PlayerInputSystem()
@@ -22,9 +23,12 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 {
 	int a_key = glfwGetKey(window, GLFW_KEY_A);
 	int d_key = glfwGetKey(window, GLFW_KEY_D);
+	int shift_key = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT);
 
 	Player &player = registry.players.get(registry.players.entities[0]);
 	Animation &animation = registry.animations.get(entity);
+	SpinCoolDown &coolDown = registry.spinCoolDown.get(registry.players.entities[0]);
+
 
 	jump_sound = Mix_LoadWAV(audio_path("jump_sound.wav").c_str());
 
@@ -54,6 +58,28 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	{
 		fps_toggle = !fps_toggle;
 	}
+	else if (key == GLFW_KEY_LEFT_SHIFT)
+	{
+		if (action == GLFW_PRESS)
+		{
+
+			if (coolDown.cooldown_timer <= 0.f )
+			{
+				if (!player.reflect_active)
+				{
+					inputs[SHIFT] = 1;
+					player.reflect_active = true;
+					coolDown.cooldown_timer = coolDown.cooldown_duration;
+					std::cout << "Spin activated" << std::endl;
+				}
+			}
+		}
+		else
+		{
+			inputs[SHIFT] = 0;
+			player.reflect_active = false;
+		}
+	}
 
 	// Update the space key for jumping
 	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
@@ -80,6 +106,10 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 			motion.velocity.y -= jump_speed;
 			animation.type = JUMP;
 			Mix_PlayChannel(-1, jump_sound, 0);
+		}
+		else if (player.reflect_active)
+		{
+			player.reflect_active = false;
 		}
 	}
 }
@@ -131,11 +161,26 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 
 	bool isUnderMomentum = fabs(motion.velocity.x) > movement_speed;
 
-	// Check the state of the A and D keys
+	// Check the state of the A, D and shift keys
 	Entity entity = registry.players.entities[0];
+	Player &player = registry.players.get(registry.players.entities[0]);
 	Animation &animation = registry.animations.get(entity);
+	SpinCoolDown &coolDown = registry.spinCoolDown.get(registry.players.entities[0]);
+
+	// cooldown timer
+	if (coolDown.cooldown_timer > 0.f)
+	{
+		coolDown.cooldown_timer -= elapsed_ms_since_last_update;
+		if (coolDown.cooldown_timer <= 0.f)
+		{
+			coolDown.cooldown_timer = 0.f;
+			std::cout << "spin ready" << std::endl;
+		}
+	}
+
 	if (inputs[A] && !inputs[D])
 	{
+
 		// Movement to the left
 		if (isUnderMomentum && motion.velocity.x < 0)
 		{
@@ -155,9 +200,15 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 			motion.velocity.x = -max_velocity;
 		}
 		animation.type = WALK;
+
+		if (inputs[SHIFT])
+		{
+			animation.type = SPIN;
+		}
 	}
 	else if (inputs[D] && !inputs[A])
 	{
+
 		// Movement to the right
 		if (isUnderMomentum && motion.velocity.x > 0)
 		{
@@ -177,13 +228,29 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 			motion.velocity.x = max_velocity;
 		}
 		animation.type = WALK;
+
+		if (inputs[SHIFT])
+		{
+			animation.type = SPIN;
+		}
 	}
 	else if (inputs[A] && inputs[D])
 	{
 		// If both A and D are pressed, stop horizontal movement
 		motion.velocity.x = 0;
 		animation.type = IDLE;
+
+		if (player.reflect_active)
+		{
+			player.reflect_active = false;
+		}
 	}
+
+	if (inputs[SHIFT])
+	{
+		animation.type = SPIN;
+	}
+
 	//else if (!inputs[A] && !inputs[D])
 	//{
 	//	// Apply friction when no keys are pressed

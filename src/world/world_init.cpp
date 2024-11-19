@@ -24,6 +24,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	// adding friction to player
 	registry.frictions.emplace(entity);
 
+	// adding cooldown to player
+	registry.spinCoolDown.emplace(entity);
+
 	//adding animation
 	Animation& anim = registry.animations.emplace(entity);
 

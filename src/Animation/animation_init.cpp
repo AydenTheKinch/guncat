@@ -8,6 +8,7 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initCatIdle(renderSystem);
 	initCatWalk(renderSystem);
 	initCatJump(renderSystem);
+	initCatSpin(renderSystem);
 	initEnemyBossIdle(renderSystem);
 	initEnemyBossJump(renderSystem);
 	initEnemyFlyer(renderSystem);
@@ -59,6 +60,21 @@ void initCatJump(RenderSystem &renderSystem)
 	cat_jump[3].texcoord = {0.f, 0.f}; // Top left
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_JUMP, cat_jump, textured_indices);
 }
+
+void initCatSpin(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> cat_spin(4);
+	cat_spin[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	cat_spin[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	cat_spin[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	cat_spin[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	cat_spin[0].texcoord = {0.f, 1.f}; // Bottom left
+	cat_spin[1].texcoord = {0.111f, 1.f}; // Bottom right
+	cat_spin[2].texcoord = {0.111f, 0.f}; // Top right
+	cat_spin[3].texcoord = {0.f, 0.f}; // Top left
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_SPIN, cat_spin, textured_indices);
+}
+
 
 void initEnemyFlyer(RenderSystem &renderSystem)
 {
