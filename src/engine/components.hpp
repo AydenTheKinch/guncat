@@ -145,6 +145,7 @@ struct Weapon
 	bool reload_active = false;
 	vec2 offsets = {-10.0f, 25.0f};
 	WEAPON_TYPE weapon_type;
+	Entity bullet_reload_entity;
 };
 
 // All data relevant to the shape and motion of entities

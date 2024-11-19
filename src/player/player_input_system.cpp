@@ -99,36 +99,36 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 		/*world_system.equipped_weapon = weapon_system.get_equipped_weapon();*/
 		std::cout << weapon_system.equipped_weapon << std::endl;
 	}
-	if(key == GLFW_KEY_3)
-	{
-		// Mix_PlayChannel(-1, weapon_swap_sound, 0);
-		// weapon_system.equipped_weapon_type = GRENADE_LAUNCHER;
-		weapon_system.set_equipped_weapon(weapon_system.available_weapons[2]);
-		/*world_system.equipped_weapon = weapon_system.get_equipped_weapon();*/
-		std::cout << weapon_system.equipped_weapon << std::endl;
-	}
+	//if(key == GLFW_KEY_3)
+	//{
+	//	// Mix_PlayChannel(-1, weapon_swap_sound, 0);
+	//	// weapon_system.equipped_weapon_type = GRENADE_LAUNCHER;
+	//	weapon_system.set_equipped_weapon(weapon_system.available_weapons[2]);
+	//	/*world_system.equipped_weapon = weapon_system.get_equipped_weapon();*/
+	//	std::cout << weapon_system.equipped_weapon << std::endl;
+	//}
 
-	if (key == GLFW_KEY_E && action == GLFW_PRESS) // Move to the next weapon
-	{
-		// Increment the equipped weapon index, wrapping around if it exceeds the last index
-		weapon_system.equipped_weapon_index =
-			(weapon_system.equipped_weapon_index + 1) % weapon_system.available_weapons.size();
+	//if (key == GLFW_KEY_E && action == GLFW_PRESS) // Move to the next weapon
+	//{
+	//	// Increment the equipped weapon index, wrapping around if it exceeds the last index
+	//	weapon_system.equipped_weapon_index =
+	//		(weapon_system.equipped_weapon_index + 1) % weapon_system.available_weapons.size();
 
-		// Update the equipped weapon
-		weapon_system.set_equipped_weapon(weapon_system.available_weapons[weapon_system.equipped_weapon_index]);
-		std::cout << "Equipped weapon: " << weapon_system.equipped_weapon_index << std::endl;
-	}
-	else if (key == GLFW_KEY_Q && action == GLFW_PRESS) // Move to the previous weapon
-	{
-		// Decrement the equipped weapon index, wrapping around if it goes below zero
-		weapon_system.equipped_weapon_index =
-			(weapon_system.equipped_weapon_index - 1 + weapon_system.available_weapons.size()) %
-			weapon_system.available_weapons.size();
+	//	// Update the equipped weapon
+	//	weapon_system.set_equipped_weapon(weapon_system.available_weapons[weapon_system.equipped_weapon_index]);
+	//	std::cout << "Equipped weapon: " << weapon_system.equipped_weapon_index << std::endl;
+	//}
+	//else if (key == GLFW_KEY_Q && action == GLFW_PRESS) // Move to the previous weapon
+	//{
+	//	// Decrement the equipped weapon index, wrapping around if it goes below zero
+	//	weapon_system.equipped_weapon_index =
+	//		(weapon_system.equipped_weapon_index - 1 + weapon_system.available_weapons.size()) %
+	//		weapon_system.available_weapons.size();
 
-		// Update the equipped weapon
-		weapon_system.set_equipped_weapon(weapon_system.available_weapons[weapon_system.equipped_weapon_index]);
-		std::cout << "Equipped weapon: " << weapon_system.equipped_weapon_index << std::endl;
-	}
+	//	// Update the equipped weapon
+	//	weapon_system.set_equipped_weapon(weapon_system.available_weapons[weapon_system.equipped_weapon_index]);
+	//	std::cout << "Equipped weapon: " << weapon_system.equipped_weapon_index << std::endl;
+	//}
 
 	// Update the space key for jumping
 	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);

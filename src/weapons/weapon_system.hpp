@@ -46,7 +46,6 @@ private:
 	Mix_Chunk *grenade_explosion;
 	Mix_Chunk *grenade_launcher_fire_sound;
 
-	Entity bullet_reload_entity;
 	Entity reloaded_text_entity;
 };
 

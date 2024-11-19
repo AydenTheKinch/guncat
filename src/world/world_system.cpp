@@ -532,7 +532,7 @@ void WorldSystem::restart_game() {
 
 	//create weapon
 	weapon_system.available_weapons.clear(); 
-	weapon_system.available_weapons.push_back(createWeapon(renderer, {-1, -1}, 0.0, 0.0, 0.0, 0, 0.0, NO_WEAPON));
+	//weapon_system.available_weapons.push_back(createWeapon(renderer, {-1, -1}, 0.0, 0.0, 0.0, 0, 0.0, NO_WEAPON));
 	weapon_system.available_weapons.push_back(
 		createWeapon(renderer, {-1000, -1000}, 200.0, 250.0, 400.0, 9, 2500.0, RIFLE));
 	weapon_system.available_weapons.push_back(createWeapon(renderer, {-1050, -1000}, 300.0, 200.0, 0.0, 1, 4500.0, GRENADE_LAUNCHER));
