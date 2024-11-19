@@ -151,6 +151,43 @@ void PhysicsSystem::step(float elapsed_ms)
 
 				float collision_points[4] = {std::numeric_limits<float>::max(), -std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()};
 
+				// special boss circle collision
+				if (registry.bossEnemies.entities.size() > 0 &&
+					(registry.bossEnemies.has(entity_i) || registry.bossEnemies.has(entity_j)))
+				{
+					float boss_radius = 500.f / 2;
+					float other_radius = 0.f;
+					
+					if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
+					{
+						// boss - bullet collision
+						if (!registry.bossEnemies.has(entity_i))
+						{
+							other_radius = max(motion_i.scale.x, motion_i.scale.y) / 2;
+						}
+						else
+						{
+							other_radius = max(motion_j.scale.x, motion_j.scale.y) / 2;
+						}
+					}
+					else
+					{
+						// boss - player collision
+						other_radius = 100.f / 2;
+					}
+
+					vec2 diff = motion_i.position - motion_j.position;
+					float dist_sq = dot(diff, diff);
+					float r_sq = (boss_radius + other_radius) * (boss_radius + other_radius);
+
+					if (dist_sq <= r_sq)
+					{
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+					continue;
+				}
+
 				// normal collision
 				if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
 				{

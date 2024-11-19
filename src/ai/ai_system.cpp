@@ -321,6 +321,7 @@ BT_STATUS action_shoot(float elapsed_s, Entity &enemy, Entity &player)
 	return BT_STATUS::SUCCESS;
 }
 
+// these pointers are used for full program lifetime; OS will clean them up at program end
 void AISystem::createBT() 
 {
 	////// create patrol subtree
@@ -670,9 +671,11 @@ void AISystem::step(float elapsed_ms)
 	// normal flyer enemies use BT
 	for (Entity flyer : registry.flyerEnemies.entities)
 	{
-		vec2 &flyer_position = registry.motions.get(flyer).position;
-		if (distance(player_position, flyer_position) > (window_height_px + window_width_px) / 2 + 500)
+		Motion &flyer_motion = registry.motions.get(flyer);
+		if (distance(player_position, flyer_motion.position) > PLAYER_RADIUS)
 		{
+			// set velocity to zero if skipping BT tick to prevent flyer from going out of patrol box
+			flyer_motion.velocity = {0.f, 0.f};
 			continue;
 		}
 		traverseBT(elapsed_s, flyer, player);

@@ -68,3 +68,6 @@ constexpr float JITTER_WEIGHT = 30.f;
 constexpr int BOSS_HEALTH_THRESHOLD = 3; // when boss should start defending
 constexpr float BOSS_JUMP_COOLDOWN = 3.f; // seconds
 constexpr float BOSS_BOID_SPAWN_COOLDOWN = 2.f; // seconds
+
+// distance for enemies to be inactive
+constexpr float PLAYER_RADIUS = (window_height_px + window_width_px) / 2 + 500;
