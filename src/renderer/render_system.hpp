@@ -81,6 +81,7 @@ public:
 	Entity createButton(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale);
 	void initializeMenuEntities(GAME_STATE state);
 	void clearMenuEntities(GAME_STATE state);
+	void initializeCrosshair();
 
 	friend void initializeAnimations(RenderSystem &renderSystem);
 

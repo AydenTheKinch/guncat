@@ -26,6 +26,8 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	const int is_fine = gl3w_init();
 	assert(is_fine == 0);
 
+	initializeCrosshair();
+
 	// Create a frame buffer
 	frame_buffer = 0;
 	glGenFramebuffers(1, &frame_buffer);
@@ -63,6 +65,27 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 
 	return true;
 }
+
+void RenderSystem::initializeCrosshair()
+{
+	int cursor_width, cursor_height, cursor_channels;
+
+	unsigned char *cursor_data = stbi_load(textures_path("crosshair.png").c_str(), &cursor_width, &cursor_height, &cursor_channels, 4);
+
+	GLFWimage cursor_image;
+	cursor_image.width = cursor_width;
+	cursor_image.height = cursor_height;
+	cursor_image.pixels = cursor_data;
+
+	int hotspotX = cursor_width/2;
+	int hotspotY = cursor_height/2;
+
+	GLFWcursor *cursor = glfwCreateCursor(&cursor_image, hotspotX, hotspotY);
+	glfwSetCursor(window, cursor);
+
+	stbi_image_free(cursor_data);
+}
+
 
 void RenderSystem::initializeGlTextures()
 {

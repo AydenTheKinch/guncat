@@ -80,18 +80,17 @@ int main()
 		float elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
-		const bool tick_too_long = elapsed_ms > MAX_TICK_MS;
-		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
-
-		frame_count++;
 		fps_timer += elapsed_ms;
 
 		if (fps_timer >= 1000.0f)
 		{
-			fps = frame_count * (1000.0f / fps_timer);
-			frame_count = 0;
+			fps = 1000/elapsed_ms;
 			fps_timer = 0.0f;
 		}
+
+		const bool tick_too_long = elapsed_ms > MAX_TICK_MS;
+		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
+
 
 
     menuSystem.step(window);
