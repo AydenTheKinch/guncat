@@ -45,6 +45,8 @@ public:
 	ComponentContainer<Particle> particles;
 	ComponentContainer<TriggerBox> tbox;
 	ComponentContainer<LevelOut> level_out; 
+	ComponentContainer<Timer> timers;
+	ComponentContainer<Text> texts;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -83,6 +85,8 @@ public:
 		registry_list.push_back(&tbox);
 		registry_list.push_back(&level_out);
 		registry_list.push_back(&particles);
+		registry_list.push_back(&timers);
+		registry_list.push_back(&texts);
 	}
 
 	void clear_all_components() {

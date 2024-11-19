@@ -118,6 +118,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::PAUSE_MENU] = textures_path("paused_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL_MENU] = textures_path("level_select_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL_BUTTON] = textures_path("level_button.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::RELOADED_TEXT] = textures_path("reloaded_text.png");
 
 
 

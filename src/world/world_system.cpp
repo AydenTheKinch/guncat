@@ -718,7 +718,7 @@ void WorldSystem::handle_collisions() {
 			}
 			continue;
 		}
-		else if (registry.enemyBullets.has(entity))
+		else if (registry.enemyBullets.has(entity) && !registry.texts.has(entity_other))
 		{
 			if (registry.enemies.has(entity_other) || 
 				registry.enemyBullets.has(entity_other) ||

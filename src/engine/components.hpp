@@ -183,6 +183,16 @@ struct ScreenState
 	float darken_screen_factor = -1;
 };
 
+struct Timer
+{
+	float counter_ms = 1000;
+};
+
+struct Text
+{
+
+};
+
 // A struct to refer to debugging graphics in the ECS
 struct DebugComponent
 {
@@ -308,6 +318,7 @@ enum class TEXTURE_ASSET_ID {
 	PAUSE_MENU,
 	LEVEL_MENU,
 	LEVEL_BUTTON,
+	RELOADED_TEXT,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

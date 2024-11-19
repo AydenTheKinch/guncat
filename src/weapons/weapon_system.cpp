@@ -10,10 +10,11 @@
 
 WeaponSystem weapon_system;
 
+constexpr vec2 reloaded_text_offset = { 12, -87 };
 
-WeaponSystem::WeaponSystem(): 
+WeaponSystem::WeaponSystem():
 	recoil_timer(20.0f), // Initialize recoil_timer
-	recoil_distance(200.0f) // Initialize recoil_distance 
+	recoil_distance(200.0f) // Initialize recoil_distance
 
 {
 	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1)
@@ -65,7 +66,7 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 
 	if (weapon.round_count > 0 && weapon.reload_active == false)
 	{
-		
+
 		// change player motion.velocity based on direction
 
 		// if movement is in same direction as velocity, add, if not, reset, then add
@@ -104,14 +105,22 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 }
 
 void WeaponSystem::reload_weapon()
-{ 
+{
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
 	if (weapon.reload_active == false && (weapon.round_count != weapon.magazine_capactity))
 	{
 		std::cout << "reload active" << std::endl;
 		weapon.reload_active = true;
+		bullet_reload_entity = Entity();
+		Motion &weapon_motion = registry.motions.get(equipped_weapon);
+		Motion &bullet_motion = registry.motions.emplace(bullet_reload_entity);
+		bullet_motion.position = weapon_motion.position;
+		bullet_motion.angle = 3/2 * M_PI;
+		bullet_motion.velocity = { 0, 0 };
+		bullet_motion.scale = { 40, 20 };
+		registry.renderRequests.emplace(bullet_reload_entity, RenderRequest{ TEXTURE_ASSET_ID::BULLET_LONG, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 		Mix_PlayChannel(-1, weapon_reload_sound, 0);
-	} 
+	}
 
 
 }
@@ -120,19 +129,53 @@ void WeaponSystem::step(float elapsed_ms)
 {
 
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
-	
+
+	if(registry.texts.has(reloaded_text_entity))
+	{
+		Motion &reloaded_text_motion = registry.motions.get(reloaded_text_entity);
+		reloaded_text_motion.position = registry.motions.get(equipped_weapon).position + reloaded_text_offset;
+
+		Timer &timer = registry.timers.get(reloaded_text_entity);
+		timer.counter_ms -= elapsed_ms;
+		if (timer.counter_ms <= 0)
+		{
+			registry.remove_all_components_of(reloaded_text_entity);
+		}
+	}
+
 	//Reload functionality
 	if (weapon.reload_active == true)
 	{
-		
+
 		weapon.reload_timer -= elapsed_ms;
 		//std::cout << weapon.reload_timer << std::endl;
+
+		Motion &weapon_motion = registry.motions.get(equipped_weapon);
+		Motion &bullet_motion = registry.motions.get(bullet_reload_entity);
+
+		bullet_motion.position = weapon_motion.position;
+
+		float progress = 3.f/2.f*M_PI + (weapon.reload_time_ms - weapon.reload_timer)/weapon.reload_time_ms * 2.f * M_PI;
+
+		bullet_motion.angle = progress;
+
 		if (weapon.reload_timer <= 0)
 		{
+			reloaded_text_entity = Entity();
+			Motion &reloaded_text_motion = registry.motions.emplace(reloaded_text_entity);
+			reloaded_text_motion.position = weapon_motion.position + reloaded_text_offset;
+			reloaded_text_motion.angle = 0;
+			reloaded_text_motion.velocity = { 0, 0 };
+			reloaded_text_motion.scale = { 190, 35 };
+			registry.renderRequests.emplace(reloaded_text_entity, RenderRequest{ TEXTURE_ASSET_ID::RELOADED_TEXT, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+			registry.timers.emplace(reloaded_text_entity, Timer{ 1000 });
+			registry.texts.emplace(reloaded_text_entity);
+
 			weapon.round_count = weapon.magazine_capactity;
 			//HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
 			weapon.reload_active = false;
 			weapon.reload_timer = weapon.reload_time_ms;
+			registry.motions.remove(bullet_reload_entity);
 		}
 	}
 	if (weapon.round_count == 0)

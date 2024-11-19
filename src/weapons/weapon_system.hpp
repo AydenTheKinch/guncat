@@ -34,6 +34,8 @@ private:
 	Mix_Chunk *empty_mag_sound;
 	Mix_Chunk *weapon_reload_sound;
 
+	Entity bullet_reload_entity;
+	Entity reloaded_text_entity;
 };
 
 extern WeaponSystem weapon_system;
