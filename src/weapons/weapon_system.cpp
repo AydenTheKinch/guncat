@@ -3,6 +3,8 @@
 #include "weapon_system.hpp"
 #include "engine/tiny_ecs_registry.hpp"
 #include "bullet_system.hpp"
+#include "HUD/hud_system.hpp"
+
 #include <SDL.h>
 #include <SDL_mixer.h>
 
@@ -87,6 +89,7 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 		motion.velocity += ch.direction * -1.0f * weapon.recoil;
 		std::cout << "Fire! " << std::endl;
 		weapon.round_count -= 1;
+		//HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
 		std::cout << "Mag capacity :" << weapon.round_count << "/" << weapon.magazine_capactity << std::endl;
 
 		bullet_system.spawn_bullet(BulletType::ROUND_BULLET);
@@ -127,6 +130,7 @@ void WeaponSystem::step(float elapsed_ms)
 		if (weapon.reload_timer <= 0)
 		{
 			weapon.round_count = weapon.magazine_capactity;
+			//HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
 			weapon.reload_active = false;
 			weapon.reload_timer = weapon.reload_time_ms;
 		}

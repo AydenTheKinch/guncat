@@ -20,6 +20,7 @@ public:
 	ComponentContainer<Crosshair> crosshairs;
 	ComponentContainer<Weapon> weapons;  
 	ComponentContainer<Obstacle> obstacles;
+	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<InvincibilityTimer> invincibilityTimers;
 	ComponentContainer<Gravity> gravities;
 	ComponentContainer<Friction> frictions;
@@ -35,6 +36,7 @@ public:
 	ComponentContainer<Enemy> enemies;
 	ComponentContainer<PatrolBox> patrolBoxes;
 	ComponentContainer<Animation> animations;
+	ComponentContainer<HUD> huds;
 	ComponentContainer<Button> buttons;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
@@ -53,6 +55,7 @@ public:
 		registry_list.push_back(&crosshairs);
 		registry_list.push_back(&weapons);
 		registry_list.push_back(&obstacles);
+		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&invincibilityTimers);
 		registry_list.push_back(&gravities);
 		registry_list.push_back(&frictions);
@@ -68,6 +71,7 @@ public:
 		registry_list.push_back(&enemies);
 		registry_list.push_back(&patrolBoxes);
 		registry_list.push_back(&animations);
+		registry_list.push_back(&huds);
 		registry_list.push_back(&buttons);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);

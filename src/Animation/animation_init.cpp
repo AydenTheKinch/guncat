@@ -13,6 +13,7 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initEnemyFlyer(renderSystem);
 	initWeaponIdle(renderSystem);
 	initWeaponAttack(renderSystem);
+	initEnemyFlyerDeath(renderSystem);
 }
 const std::vector<uint16_t> textured_indices = {0, 3, 1, 1, 3, 2};
 
@@ -71,6 +72,21 @@ void initEnemyFlyer(RenderSystem &renderSystem)
 	enemy_flyer[2].texcoord = {0.125, 0.f};
 	enemy_flyer[3].texcoord = {0.f, 0.f}; 
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_FLYER, enemy_flyer, textured_indices);
+}
+
+
+void initEnemyFlyerDeath(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_flyer_death(4);
+	enemy_flyer_death[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_flyer_death[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_flyer_death[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_flyer_death[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_flyer_death[0].texcoord = {0.f, 1.f};
+	enemy_flyer_death[1].texcoord = {1.f / 9, 1.f};
+	enemy_flyer_death[2].texcoord = {1.f / 9, 0.f};
+	enemy_flyer_death[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_FLYER_DEATH, enemy_flyer_death, textured_indices);
 }
 
 void initEnemyBossIdle(RenderSystem& renderSystem)

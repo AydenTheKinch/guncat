@@ -85,7 +85,6 @@ public:
 
 	friend void initializeAnimations(RenderSystem &renderSystem);
 
-
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3 &projection, int &atFrame, GLfloat &frameWidth, float elapsed_ms);
 	void drawToScreen();

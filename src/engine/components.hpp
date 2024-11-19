@@ -19,7 +19,8 @@ enum ANIMATION_TYPE
 	WALK,
 	JUMP,
 	ATTACK,
-	DEATH
+	DEATH,
+	HEALTH_ICON
 };
 
 // Animation Struct
@@ -183,6 +184,13 @@ struct DebugComponent
 	// Note, an empty struct has size 1
 };
 
+
+// A timer that will be associated to dying enemies
+struct DeathTimer
+{
+	float time_remaining;
+};
+
 // Particles have a time to live before dissapearing.
 struct Particle
 {
@@ -221,6 +229,11 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
+// UI for ortho rendering
+struct HUD
+{
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -254,6 +267,7 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY_BOSS_IDLE,
 	ENEMY_BOSS_JUMP,
 	ENEMY_FLYER,
+	ENEMY_FLYER_DEATH,
 	ENEMY_CHARGER,
 	ENEMY_BULLET,
 	WEAPON_IDLE,
@@ -263,6 +277,9 @@ enum class TEXTURE_ASSET_ID {
 	BULLET_ROUND,
 	LAB_TILESET,
 	BG,
+	PLAYER_HEALTH,
+	BULLET_CONTAINER,
+  
 	MAIN_MENU,
 	PAUSE_MENU,
 	LEVEL_MENU,
@@ -276,7 +293,6 @@ enum class EFFECT_ASSET_ID {
 	SALMON,
 	TEXTURED,
 	WATER,
-	//RELOAD,
 	EGG,
 	EFFECT_COUNT
 };
@@ -288,7 +304,6 @@ enum class GEOMETRY_BUFFER_ID {
 	DEBUG_LINE,
 	PARTICLE,
 	SCREEN_TRIANGLE,
-	//RELOAD,
 	
 	CAT_IDLE,
 	CAT_WALK,
@@ -296,8 +311,10 @@ enum class GEOMETRY_BUFFER_ID {
 	ENEMY_BOSS_IDLE,
 	ENEMY_BOSS_JUMP,
 	ENEMY_FLYER,
+	ENEMY_FLYER_DEATH,
 	WEAPON_IDLE,
 	WEAPON_ATTACK,
+	PLAYER_HEALTH,
 	LAB_TILESET,
 
 	GEOMETRY_COUNT

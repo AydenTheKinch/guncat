@@ -51,6 +51,7 @@ private:
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_input(int button, int action, int mod);
 	void on_mouse_move(vec2 pos);
+	void processDeathTimers(float elapsed_ms);
 
 	//place entites in world at game start
 	//void create_world();

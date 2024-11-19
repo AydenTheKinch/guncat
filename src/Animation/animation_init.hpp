@@ -9,3 +9,4 @@ void initEnemyBossJump(RenderSystem &renderSystem);
 void initEnemyFlyer(RenderSystem &renderSystem);
 void initWeaponIdle(RenderSystem &renderSystem);
 void initWeaponAttack(RenderSystem &renderSystem);
+void initEnemyFlyerDeath(RenderSystem &renderSystem);

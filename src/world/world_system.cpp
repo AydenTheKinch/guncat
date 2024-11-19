@@ -1,6 +1,7 @@
 // Header
 #include "world_system.hpp"
 #include "world_init.hpp"
+#include "HUD/hud_system.hpp"
 
 // stlib
 #include <cassert>
@@ -400,6 +401,24 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
+	// Process DeathTimers
+	auto &deathTimers = registry.deathTimers;
+	for (uint i = 0; i < deathTimers.components.size(); ++i)
+	{
+		Entity entity = deathTimers.entities[i];
+		DeathTimer &timer = deathTimers.components[i];
+
+		// Reduce the timer by the elapsed time
+		timer.time_remaining -= elapsed_ms_since_last_update / 1000.0f; // Convert milliseconds to seconds
+
+		// Check if the timer has expired
+		if (timer.time_remaining <= 0.0f)
+		{
+			// Remove the entity after the death timer expires
+			registry.remove_all_components_of(entity);
+		}
+	}
+
 	return true;
 }
 
@@ -441,6 +460,7 @@ void WorldSystem::restart_game() {
 	weapon_system.set_equipped_weapon(createWeapon(renderer, {100, 100}, 200.0, 250.0, 400.0, 9, 2500.0));
 	equipped_weapon = weapon_system.get_equipped_weapon();
 
+
 	// create enemies - location from LDtk
 	auto enemyPositions = getEnemySpawnData(level1);
 
@@ -468,6 +488,12 @@ void WorldSystem::restart_game() {
 			}
 		}
 	}
+
+	// Initialize UI with health and bullet counts
+	int player_health = registry.healths.get(player).health;
+	int bullet_count = registry.weapons.get(equipped_weapon).round_count;
+	HUD_system.initializeHUD(player_health, bullet_count);
+	
 }
 
 
@@ -494,7 +520,6 @@ bool topCollide(Motion &motion, Motion &other_motion) {
 			other_motion.position.x - other_motion.scale.x / 2 < motion.position.x + abs(motion.scale.x / 2) - 10 &&
 			motion.position.x - abs(motion.scale.x / 2) < other_motion.position.x + other_motion.scale.x / 2 - 10);
 }
-
 
 bool bottomCollide(Motion &motion, Motion &other_motion){
 	return (motion.velocity.y < 0 &&
@@ -583,6 +608,9 @@ void WorldSystem::handle_collisions() {
 					continue;
 				}
 
+				// Update health UI WITH new health value
+				HUD_system.updateHealthHUD(health.health);
+
 				registry.invincibilityTimers.emplace(entity); // default is 500
 			}
 		}
@@ -591,22 +619,35 @@ void WorldSystem::handle_collisions() {
 			if (registry.deadlys.has(entity_other) || registry.obstacles.has(entity_other))
 			{
 
-				// if (debugging.in_debug_mode && registry.debugComponents.has(entity_other))
-				//{
-				//	continue;
-				// }
+			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
+			{
+				Health &health = registry.healths.get(entity_other);
+				health.health -= registry.bullets.get(entity).damage;
 
-				if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
+				ParticleSystem::spawnParticles(registry.motions.get(entity).position +
+												   (registry.motions.get(entity).velocity * 0.05f),
+											   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
+											   vec3(0.455, 0.851, 0.365), 4);
+
+				if (health.health <= 0)
 				{
-					ParticleSystem::spawnParticles(registry.motions.get(entity).position + (registry.motions.get(entity).velocity * 0.05f),
-												   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f),
-												   3000, vec3(0.455, 0.851, 0.365), 4);
-					registry.healths.get(entity_other).health -= registry.bullets.get(entity).damage;
-					if (registry.healths.get(entity_other).health <= 0)
-						registry.remove_all_components_of(entity_other);
-				}
+					std::cout << "Enemy is dead" << std::endl;
 
-				registry.remove_all_components_of(entity);
+					// death animation
+					if (!registry.animations.has(entity_other))
+						registry.animations.emplace(entity_other);
+
+					Animation &animation = registry.animations.get(entity_other);
+					animation.type = DEATH;
+					// deathTimer
+					if (!registry.deathTimers.has(entity_other))
+					{
+						registry.deathTimers.emplace(entity_other, DeathTimer{.75f}); // countdown
+						std::cout << "Death Timer Added" << std::endl;
+					}
+				}
+			}
+			registry.remove_all_components_of(entity);
 			}
 			continue;
 		}
@@ -663,7 +704,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 
 }
-
 
 
 void WorldSystem::on_mouse_input(int button, int action, int mod) {

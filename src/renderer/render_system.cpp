@@ -2,6 +2,8 @@
 #include "render_system.hpp"
 #include "camera/camera_system.hpp"
 #include <SDL.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 #include "engine/tiny_ecs_registry.hpp"
 #include "animation/animation_system.hpp"
@@ -261,33 +263,40 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 	auto camera = registry.cameras.entities[0];
 	mat3 view_2D = CameraSystem::createViewMatrix(camera);
 	mat3 pv_matrix = projection_2D * view_2D;
+	mat3 ortho_projection = createOrthographicProjection(w, h); // ortho projection for ui
 
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
-		if (!registry.motions.has(entity)) // to optimize
+		// Skip entities that don't have a motion component
+		if (!registry.motions.has(entity))
 			continue;
-
-		///////////////////////ANIMATION//////////////////////////
 
 		int frame_current = 0;
 		GLfloat frame_width = 0;
 
-		// Animation handling
+		// Handle animation if it exists
 		AnimationSystem::applyAnimation(entity, elapsed_ms, frame_current, frame_width);
 
 		// Use ortho projection for UI elements, otherwise use perspective view matrix
-
-		drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms); // world-space elements
+		if (registry.huds.has(entity))
+		{
+			drawTexturedMesh(entity, ortho_projection, frame_current, frame_width, elapsed_ms); //UI elements
+		}
+		else
+		{
+			drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms); //world-space elements
+		}
 	}
 
-	// Render final image to the screen
+	// Truely render to the screen
 	drawToScreen();
 
 	// Flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
 }
+
 
 mat3 RenderSystem::createProjectionMatrix()
 {
@@ -296,8 +305,8 @@ mat3 RenderSystem::createProjectionMatrix()
 	float top = 0.f;
 
 	gl_has_errors();
-	float right = (float) window_width_px;
-	float bottom = (float) window_height_px;
+	float right = (float)window_width_px;
+	float bottom = (float)window_height_px;
 
 	float sx = 2.f / (right - left);
 	float sy = 2.f / (top - bottom);
@@ -305,7 +314,6 @@ mat3 RenderSystem::createProjectionMatrix()
 	float ty = -(top + bottom) / (top - bottom);
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
 }
-
 
 //////////////////////////////HUD and MENU////////////////////////////////////
 
@@ -319,6 +327,7 @@ mat3 RenderSystem::createOrthographicProjection(float width, float height)
 	// glm::ortho parameters: left, right, bottom, top
 	return glm::ortho(left, right, bottom, top);
 }
+
 
 void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 {
@@ -412,3 +421,4 @@ void RenderSystem::clearMenuEntities(GAME_STATE state)
 		cached_entities[state].clear();
 	}
 }
+

@@ -60,6 +60,7 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES}
         src/animation/animation_system.cpp 
         src/animation/animation_init.cpp
         src/world/world_system.cpp
+        src/HUD/hud_system.cpp
         src/menu/menu_system.cpp
         src/world/world_init.cpp
         src/renderer/particle_system.cpp)

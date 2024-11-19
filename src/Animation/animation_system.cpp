@@ -69,12 +69,27 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 	{
 	case ENEMY_TYPE::FLYER:
 	case ENEMY_TYPE::BOID:
-		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-					 GEOMETRY_BUFFER_ID::ENEMY_FLYER, TEXTURE_ASSET_ID::ENEMY_FLYER, ENEMY_FLYER_IDLE_FRAME,
-					 frame_width);
+		switch (animation.type)
+		{
+		case IDLE:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_FLYER, TEXTURE_ASSET_ID::ENEMY_FLYER, ENEMY_FLYER_IDLE_FRAME,
+						 frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_FLYER_IDLE_FRAME, 75, true);
+			break;
 
-		updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_FLYER_IDLE_FRAME, 75, true);
+		case DEATH:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_FLYER_DEATH, TEXTURE_ASSET_ID::ENEMY_FLYER_DEATH,
+						 ENEMY_FLYER_DEATH_FRAME, frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_FLYER_DEATH_FRAME, 100, false);
+			break;
+		default:
+			assert(false, "animation not supported");
+			break;
+		}
 		break;
+	
 	case ENEMY_TYPE::BOSS:
 		switch (animation.type)
 		{
@@ -100,6 +115,7 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 	default:
 		assert(false, "animation not supported");
 	}
+
 	frame_current = animation.frame_current;
 }
 
@@ -117,12 +133,13 @@ void AnimationSystem::handleWeaponAnimation(Entity entity, float elapsed_ms, int
 	case IDLE:
 		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 					 GEOMETRY_BUFFER_ID::WEAPON_IDLE, TEXTURE_ASSET_ID::WEAPON_IDLE, 1, frame_width);
-		updateAnimationFrame(animation.frame_counter, animation.frame_current, WEAPON_ATTACK_FRAME, 1, false);
+		updateAnimationFrame(animation.frame_counter, animation.frame_current, 1, 1, false);
 		break;
 
 	case ATTACK:
 		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-					 GEOMETRY_BUFFER_ID::WEAPON_ATTACK, TEXTURE_ASSET_ID::WEAPON_ATTACK, 5, frame_width);
+					 GEOMETRY_BUFFER_ID::WEAPON_ATTACK, TEXTURE_ASSET_ID::WEAPON_ATTACK, WEAPON_ATTACK_FRAME,
+					 frame_width);
 		updateAnimationFrame(animation.frame_counter, animation.frame_current, WEAPON_ATTACK_FRAME, 45, false);
 		break;
 	default:
@@ -146,16 +163,7 @@ void AnimationSystem::setAnimation(GEOMETRY_BUFFER_ID &currGeometry, TEXTURE_ASS
 	frame_width = 1.f / total_frames;
 }
 
-//// update animation frame
-//void AnimationSystem::updateAnimationFrame(float &frame_counter, int &currFrame, int total_frame, int frame_time)
-//{
-//	if (frame_counter <= 0)
-//	{
-//		currFrame = (currFrame + 1) % total_frame;
-//		frame_counter = frame_time;
-//	}
-//}
-
+// with loop
 void AnimationSystem::updateAnimationFrame(float &frame_counter, int &currFrame, int total_frame, int frame_time,
 										   bool loop = true)
 {
@@ -185,5 +193,3 @@ void AnimationSystem::setSprite(TEXTURE_ASSET_ID &currTexture, TEXTURE_ASSET_ID 
 	//	currTexture = targetTexture;
 	//}
 }
-
-
