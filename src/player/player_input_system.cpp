@@ -17,7 +17,8 @@ enum input
 
 PlayerInputSystem::PlayerInputSystem()
 {
-	// stub
+	jump_sound = Mix_LoadWAV(audio_path("jump_sound.wav").c_str());
+	weapon_swap_sound = Mix_LoadWAV(audio_path("weapon_swap_sound.wav").c_str());
 }
 // modified to take another entity so that we can get player animation.
 void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, int action, GLFWwindow *window)
@@ -29,10 +30,6 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	Player &player = registry.players.get(registry.players.entities[0]);
 	Animation &animation = registry.animations.get(entity);
 	SpinCoolDown &coolDown = registry.spinCoolDown.get(registry.players.entities[0]);
-
-
-	jump_sound = Mix_LoadWAV(audio_path("jump_sound.wav").c_str());
-	weapon_swap_sound = Mix_LoadWAV(audio_path("weapon_swap_sound.wav").c_str());
 
 	if (key == GLFW_KEY_A)
 	{
