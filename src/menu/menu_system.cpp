@@ -57,6 +57,16 @@ void MenuSystem::step(GLFWwindow *window)
 			handleMouseInput(xpos, ypos, true, inverse_projection);
 		}
 	}
+
+	
+	if (current_state == GAME_STATE::PAUSED)
+	{
+		if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+		{
+			// pause menu press q to quit the game
+			glfwSetWindowShouldClose(window, GLFW_TRUE);
+		}
+	}
 }
 
 void MenuSystem::handleMouseInput(double xpos, double ypos, bool left_click, const mat3 &inverse_projection)
