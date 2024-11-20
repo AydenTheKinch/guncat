@@ -42,7 +42,7 @@ Entity BulletSystem::spawn_bullet(BulletType type, float speed, unsigned int dam
 	}
 
 	// each weapon in the future should have this as an attribute for x and y/make the barrel align wih the center for ease of calculation with no need of offset
-	float weapon_x_offset = 9.f;
+	float weapon_x_offset = -9.f;
 	float weapon_y_offset = -9.f;
 
 	
