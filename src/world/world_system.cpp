@@ -303,6 +303,8 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
+	Mix_AllocateChannels(16);
+
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());

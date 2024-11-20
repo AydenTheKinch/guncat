@@ -122,8 +122,8 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 	}
 	else if (weapon.reload_active == false)
 	{
-		Mix_PlayChannel(-1, empty_mag_sound, 0);
-		std::cout << "Mag empty " << std::endl;
+		//Mix_PlayChannel(-1, empty_mag_sound, 0);
+		//std::cout << "Mag empty " << std::endl;
 		//reload_weapon();
 	}
 }
