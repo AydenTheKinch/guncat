@@ -103,7 +103,7 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 			vec2 pos = {point.x - 32.f, point.y - 32.f}; // align with background
 			if (enemy_type == ENEMY_TYPE::BOSS)
 			{
-				// boss uses left top corner point as pivot, apply offset
+				// only boss uses left top corner point as pivot, apply offset
 				pos.x += ENEMY_BOSS_BB_WIDTH / 2;
 				pos.y += ENEMY_BOSS_BB_HEIGHT / 2 + 5.f;
 			}
