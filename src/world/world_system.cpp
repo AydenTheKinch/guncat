@@ -27,6 +27,8 @@ constexpr float TILE_PIXEL = 64.f;
 //float level_width;
 int curr_level;
 
+bool isRestarting = false;
+
 ////////////////////// Load LDtk level data///////////////////////////
 const ldtk::Level *loadLDtkFile(const std::string level_name, const std::string &project_path = ldtk_path("GunCat.ldtk"))
 {
@@ -498,6 +500,8 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 	printf("Restarting\n");
 
+	isRestarting = true;
+
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all fish, eels, ... but that would be more cumbersome
 	while (registry.motions.entities.size() > 0)
@@ -585,7 +589,10 @@ void WorldSystem::restart_game() {
 	int player_health = registry.healths.get(player).health;
 	//int bullet_count = registry.weapons.get(equipped_weapon).round_count;
 	HUD_system.initializeHUD(player_health);
-	
+
+	glfwPollEvents();
+
+	isRestarting = false;
 }
 
 
@@ -868,7 +875,7 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// if current state is not GAMEPLAY, ignore key input
-	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY)
+	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY || isRestarting)
 	{
 		return;
 	}
@@ -896,7 +903,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 
 void WorldSystem::on_mouse_input(int button, int action, int mod) {
-	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY)
+	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY || isRestarting)
 	{
 		return; // Ignore world's mouse input in non-GAMEPLAY states
 	}
