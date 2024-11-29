@@ -9,14 +9,22 @@
 class AISystem
 {
 public:
-	AISystem() { createBT();}
+	AISystem() 
+	{
+		createFlyerBT();
+		createChargerBT();
+	}
 
 	void step(float elapsed_ms);
 
 private:
-	void createBT();
-	void traverseBT(float elapsed_s, Entity &enemy, Entity &player);
+	void createFlyerBT();
+	void createChargerBT();
 
-	std::shared_ptr<BTNode> root_node;
+	void traverseFlyerBT(float elapsed_s, Entity &enemy, Entity &player);	
+	void traverseChargerBT(float elapsed_s, Entity &enemy, Entity &player);
+
+	std::shared_ptr<BTNode> flyer_root_node;
+	std::shared_ptr<BTNode> charger_root_node;
 	uint frame_count = 0;
 };

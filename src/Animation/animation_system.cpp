@@ -100,7 +100,34 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 			break;
 		}
 		break;
-	
+	case ENEMY_TYPE::CHARGER:
+		switch (animation.type)
+		{
+		case IDLE:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_CHARGER, TEXTURE_ASSET_ID::ENEMY_CHARGER, ENEMY_CHARGER_IDLE_FRAME,
+						 frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_CHARGER_IDLE_FRAME, 75, true);
+			break;
+
+		case ATTACK:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_CHARGER_ATTACK, TEXTURE_ASSET_ID::ENEMY_CHARGER_ATTACK, ENEMY_CHARGER_ATTACK_FRAME,
+						 frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_CHARGER_ATTACK_FRAME, 75, true);
+			break;
+
+		case DEATH:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_CHARGER_DEATH, TEXTURE_ASSET_ID::ENEMY_CHARGER_DEATH,
+						 ENEMY_CHARGER_DEATH_FRAME, frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_CHARGER_DEATH_FRAME, 100, false);
+			break;
+		default:
+			assert(false, "animation not supported");
+			break;
+		}
+		break;
 	case ENEMY_TYPE::BOSS:
 		switch (animation.type)
 		{

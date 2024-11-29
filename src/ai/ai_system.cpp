@@ -72,11 +72,20 @@ Entity spawnSlimeBullet(vec2 pos, vec2 velocity, int damage)
 ////////////////////////////////////////// decorator nodes //////////////////////////////////////////////
 
 // AABB collision detection
-// TODO: maybe clean up to merge with physics_system
 // check player is in patrolBox
 bool condition_playerDetected(float elapsed_s, Entity &enemy, Entity &player)
 {
 	(void)elapsed_s;
+	if (registry.deathTimers.has(enemy))
+	{
+		// player is not detected if dying
+		return false;
+	}
+	else if (registry.chargerEnemies.has(enemy))
+	{
+		// charger defaults to idle animation
+		registry.animations.get(enemy).type = IDLE;
+	}
 
 	Motion &player_motion = registry.motions.get(player);
 	PatrolBox &enemy_patrolBox = registry.patrolBoxes.get(enemy);
@@ -298,16 +307,17 @@ BT_STATUS action_collide(float elapsed_s, Entity &enemy, Entity &player)
 	// lerp to accelerate towards player to collide
 	enemy_motion.velocity.x = glm::mix(current_x_velocity, target_x_velocity, ENEMY_ACCELERATION * elapsed_s);
 	
+	// if charger enemy, use attack animation
+	if (registry.chargerEnemies.has(enemy))
+	{
+		registry.animations.get(enemy).type = ATTACK;
+	}
+
 	return BT_STATUS::SUCCESS;
 }
 
 BT_STATUS action_shoot(float elapsed_s, Entity &enemy, Entity &player)
 {
-	if (registry.deathTimers.has(enemy))
-	{
-		return BT_STATUS::FAILURE;
-	
-	}
 	float &timer = registry.enemies.get(enemy).shoot_timer_s;
 
 	timer += elapsed_s;
@@ -327,7 +337,7 @@ BT_STATUS action_shoot(float elapsed_s, Entity &enemy, Entity &player)
 }
 
 // these pointers are used for full program lifetime; OS will clean them up at program end
-void AISystem::createBT() 
+void AISystem::createFlyerBT() 
 {
 	////// create patrol subtree
 	
@@ -376,13 +386,47 @@ void AISystem::createBT()
 	// player detected condition
 	std::shared_ptr<BTNode> player_detected_condition = std::make_shared<ConditionNode>(player_seen_condition, condition_playerDetected);
 	// root selector
-	root_node = std::make_shared<SelectorNode>(player_detected_condition, patrol_sequence);
+	flyer_root_node = std::make_shared<SelectorNode>(player_detected_condition, patrol_sequence);
 }
 
-// run for every enemy entity
-void AISystem::traverseBT(float elapsed_s, Entity &enemy, Entity &player)
+// these pointers are used for full program lifetime; OS will clean them up at program end
+void AISystem::createChargerBT()
 {
-	root_node->tick(elapsed_s, enemy, player);
+	////// create patrol subtree
+	// patrol subtree - move leaf
+	std::shared_ptr<BTNode> move_action = std::make_shared<ActionNode>(action_move);
+	// patrol subtree - random turn timer leaf
+	std::shared_ptr<BTNode> random_turn_action = std::make_shared<ActionNode>(action_randomTurnTimer);
+	// patrol subtree - turn at bounds leaf
+	std::shared_ptr<BTNode> turn_action = std::make_shared<ActionNode>(action_turnAtPatrolBounds);
+	// patrol subtree root
+	std::shared_ptr<BTNode> patrol_sequence =
+		std::make_shared<SequenceNode>(move_action, random_turn_action, turn_action);
+
+	////// create player detected subtree
+	// attack-collide: collide with player leaf
+	std::shared_ptr<BTNode> collide_action = std::make_shared<ActionNode>(action_collide);
+	// player seen condition
+	std::shared_ptr<BTNode> player_seen_condition =
+		std::make_shared<ConditionNode>(collide_action, condition_playerSeen);
+	// player detected condition
+	std::shared_ptr<BTNode> player_detected_condition =
+		std::make_shared<ConditionNode>(player_seen_condition, condition_playerDetected);
+
+	// root selector
+	charger_root_node = std::make_shared<SelectorNode>(player_detected_condition, patrol_sequence);
+}
+
+// run for every normal flyer enemy entity
+void AISystem::traverseFlyerBT(float elapsed_s, Entity &enemy, Entity &player)
+{
+	flyer_root_node->tick(elapsed_s, enemy, player);
+}
+
+// run for every charger enemy entity
+void AISystem::traverseChargerBT(float elapsed_s, Entity &enemy, Entity &player)
+{
+	charger_root_node->tick(elapsed_s, enemy, player);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -683,7 +727,21 @@ void AISystem::step(float elapsed_ms)
 			flyer_motion.velocity = {0.f, 0.f};
 			continue;
 		}
-		traverseBT(elapsed_s, flyer, player);
+		traverseFlyerBT(elapsed_s, flyer, player);
+	}
+
+	//////////////////// CHARGER /////////////////////
+	// charger enemies use BT
+	for (Entity charger : registry.chargerEnemies.entities)
+	{
+		Motion &charger_motion = registry.motions.get(charger);
+		if (distance(player_position, charger_motion.position) > PLAYER_RADIUS)
+		{
+			// set velocity to zero if skipping BT tick to prevent flyer from going out of patrol box
+			charger_motion.velocity = {0.f, 0.f};
+			continue;
+		}
+		traverseChargerBT(elapsed_s, charger, player);
 	}
 
 	//////////////////// BOSS /////////////////////

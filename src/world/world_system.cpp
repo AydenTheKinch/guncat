@@ -93,6 +93,7 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 
 	bool flyers_populated = false;
 	bool boids_populated = false;
+	bool chargers_populated = false;
 	bool boss_populated = false;
 
 	auto populate_data = [&](auto &enemies, ENEMY_TYPE enemy_type)
@@ -105,9 +106,14 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 			vec2 pos = {point.x - 32.f, point.y - 32.f}; // align with background
 			if (enemy_type == ENEMY_TYPE::BOSS)
 			{
-				// only boss uses left top corner point as pivot, apply offset
+				// boss uses top left corner point as pivot, apply offset
 				pos.x += ENEMY_BOSS_BB_WIDTH / 2;
 				pos.y += ENEMY_BOSS_BB_HEIGHT / 2 + 5.f;
+			}
+			else if (enemy_type == ENEMY_TYPE::CHARGER)
+			{
+				// chargers use bottom center as pivot, apply offset
+				pos.y -= ENEMY_CHARGER_BB_HEIGHT / 2;
 			}
 
 			int id = entity.getField<int>("Enemy_Patrol_Box_id").value();
@@ -170,6 +176,12 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 			const auto &enemy_boids = layer.getEntitiesByName("Enemy_Boid");
 			populate_data(enemy_boids, ENEMY_TYPE::BOID);
 			boids_populated = true;
+		}
+		if (layer.hasEntity("Enemy_Charger") && !boids_populated)
+		{
+			const auto &enemy_boids = layer.getEntitiesByName("Enemy_Charger");
+			populate_data(enemy_boids, ENEMY_TYPE::CHARGER);
+			chargers_populated = true;
 		}
 		if (layer.hasEntity("Enemy_Boss") && !boss_populated)
 		{
@@ -566,6 +578,9 @@ void WorldSystem::restart_game() {
 				break;
 			case ENEMY_TYPE::BOID:
 				createEnemyBoid(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
+				break;
+			case ENEMY_TYPE::CHARGER:
+				createEnemyCharger(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
 				break;
 			case ENEMY_TYPE::BOSS:
 				createEnemyBoss(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));

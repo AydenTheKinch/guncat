@@ -12,6 +12,9 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initEnemyBossIdle(renderSystem);
 	initEnemyBossJump(renderSystem);
 	initEnemyFlyer(renderSystem);
+	initEnemyCharger(renderSystem);
+	initEnemyChargerAttack(renderSystem);
+	initEnemyChargerDeath(renderSystem);
 	initWeaponIdle(renderSystem);
 	initWeaponAttack(renderSystem);
 	initEnemyFlyerDeath(renderSystem);
@@ -134,6 +137,48 @@ void initEnemyBossJump(RenderSystem &renderSystem)
 	enemy_boss_jump[2].texcoord = {1.f, 0.f};
 	enemy_boss_jump[3].texcoord = {0.f, 0.f};
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_BOSS_JUMP, enemy_boss_jump, textured_indices);
+}
+
+void initEnemyCharger(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_charger(4);
+	enemy_charger[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_charger[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_charger[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_charger[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_charger[0].texcoord = {0.f, 1.f};
+	enemy_charger[1].texcoord = {1.f / 6, 1.f};
+	enemy_charger[2].texcoord = {1.f / 6, 0.f};
+	enemy_charger[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_CHARGER, enemy_charger, textured_indices);
+}
+
+void initEnemyChargerAttack(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_charger_attack(4);
+	enemy_charger_attack[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_charger_attack[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_charger_attack[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_charger_attack[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_charger_attack[0].texcoord = {0.f, 1.f};
+	enemy_charger_attack[1].texcoord = {1.f / 6, 1.f};
+	enemy_charger_attack[2].texcoord = {1.f / 6, 0.f};
+	enemy_charger_attack[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_CHARGER_ATTACK, enemy_charger_attack, textured_indices);
+}
+
+void initEnemyChargerDeath(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_charger_death(4);
+	enemy_charger_death[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	enemy_charger_death[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	enemy_charger_death[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	enemy_charger_death[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	enemy_charger_death[0].texcoord = {0.f, 1.f};
+	enemy_charger_death[1].texcoord = {1.f / 9, 1.f};
+	enemy_charger_death[2].texcoord = {1.f / 9, 0.f};
+	enemy_charger_death[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_CHARGER_DEATH, enemy_charger_death, textured_indices);
 }
 
 void initWeaponIdle(RenderSystem &renderSystem)

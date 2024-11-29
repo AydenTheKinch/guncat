@@ -206,6 +206,32 @@ Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
 	return entity;
 }
 
+Entity createEnemyCharger(vec2 pos, vec2 left_point, vec2 right_point)
+{
+	auto entity = Entity();
+
+	// Setting initial motion values
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.velocity = {random_int(0.f, 0.f), random_int(0.f, 0.f)};
+	motion.scale = vec2({ENEMY_CHARGER_BB_WIDTH, ENEMY_CHARGER_BB_HEIGHT});
+
+	// adding animation
+	Animation &anim = registry.animations.emplace(entity);
+
+	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
+
+	registry.deadlys.emplace(entity, Deadly{1});
+	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::CHARGER, 0.f, 0.f});
+	registry.healths.emplace(entity);
+	registry.chargerEnemies.emplace(entity);
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::ENEMY_CHARGER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_CHARGER});
+
+	return entity;
+}
+
 Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point)
 {
 	auto entity = Entity();

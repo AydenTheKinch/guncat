@@ -56,11 +56,10 @@ Entity createObstacle(RenderSystem *renderer, vec2 position, ObstacleType type, 
 Entity createCrosshair();
 
 Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_of_fire, float recoil, int magazine_capacity, float reload_time, WEAPON_TYPE weapon_type);
-
-// the flyer enemy 
-// TODO: probably overload it to support multiple enemy types
+ 
 Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point);
 Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point);
+Entity createEnemyCharger(vec2 pos, vec2 left_point, vec2 right_point);
 Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point);
 
 Entity createBackground(RenderSystem *renderer, vec2 pos, vec2 scale, TEXTURE_ASSET_ID level_bg);
