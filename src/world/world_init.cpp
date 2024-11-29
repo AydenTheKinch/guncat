@@ -1,7 +1,7 @@
 #include "world_init.hpp"
 #include "engine/tiny_ecs_registry.hpp"
 
-Entity createPlayer(RenderSystem* renderer, vec2 pos)
+Entity createPlayer(RenderSystem* renderer, vec2 pos, Skin selected_skin)
 {
 	auto entity = Entity();
 
@@ -30,15 +30,31 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	//adding animation
 	Animation& anim = registry.animations.emplace(entity);
 
-	// create an empty Player component for our character
 	registry.players.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{
 
-			TEXTURE_ASSET_ID::CAT_IDLE, 
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::CAT_IDLE });
+	// create an empty Player component for our character
+	switch (selected_skin)
+	{
+	case Skin::DEFAULT:
+		registry.renderRequests.insert(entity,{TEXTURE_ASSET_ID::CAT_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+		break;
+	case Skin::CAT_SKIN_XMAS:
+		registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::CAT_IDLE_XMAS, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+		break;
+	case Skin::CAT_SKIN_SLIME:
+		registry.renderRequests.insert(
+			entity, {TEXTURE_ASSET_ID::CAT_IDLE_SLIME, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+		break;
+	case Skin::CAT_SKIN_SCH:
+		registry.renderRequests.insert(
+			entity, {TEXTURE_ASSET_ID::CAT_IDLE_SCH_ALIVE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+		break;
+	case Skin::CAT_SKIN_RAINBOW:
+		registry.renderRequests.insert(
+			entity, {TEXTURE_ASSET_ID::CAT_IDLE_RAINBOW, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::CAT_IDLE});
+		break;
+	}
+	
 
 	registry.opacities.emplace(entity, 1.0f);
 

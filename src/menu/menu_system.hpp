@@ -1,9 +1,19 @@
 #pragma once
 #include "common.hpp"
 
+// Forward declaration to avoid circular dependency
+class WorldSystem;
+class RenderSystem;
+
 enum class GAME_STATE
 {
 	MAIN_MENU,
+	OPTIONS,
+	OUTFIT,
+	LORE,
+	NOTE_1,
+	NOTE_2,
+	NOTE_3,
 	LEVEL_SELECTION,
 	GAMEPLAY,
 	PAUSED
@@ -12,15 +22,22 @@ enum class GAME_STATE
 class MenuSystem
 {
 private:
-	GAME_STATE current_state;
+	
+
 	bool esc_key_pressed;
 
 public:
 	MenuSystem();
 
-	void step(GLFWwindow *window);
+	//void step(GLFWwindow *window);
 	GAME_STATE getCurrentState() const;
-	void handleMouseInput(double xpos, double ypos, bool left_click, const mat3 &inverse_projection);
+	void step(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer);
+	void handleMouseInput(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer, double xpos, double ypos,
+						  bool left_click, const mat3 &inverse_projection);
+	void updateHoverState(RenderSystem &renderer, double xpos, double ypos, const mat3 &inverse_projection);
+
+	GAME_STATE current_state;
+	GAME_STATE previous_state;
 };
 
 extern MenuSystem menuSystem;

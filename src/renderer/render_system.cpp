@@ -9,6 +9,7 @@
 #include "animation/animation_system.hpp"
 #include "weapons/weapon_system.hpp"
 #include <glm/gtc/type_ptr.hpp>
+
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
 {
@@ -84,6 +85,87 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 		GLuint texture_id =
 			texture_gl_handles[(GLuint)registry.renderRequests.get(entity).used_texture];
 
+		// Check hover state
+		if (registry.buttons.has(entity))
+		{
+			Button &button = registry.buttons.get(entity);
+			if (button.hovered)
+			{
+				switch (registry.renderRequests.get(entity).used_texture)
+				{
+				case TEXTURE_ASSET_ID::START_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::START_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::MENU_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::MENU_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::OPTIONS_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::OPTIONS_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::RESUME_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::RESUME_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::BACK_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::BACK_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::QUIT_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::QUIT_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::LVL_1_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_1_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::LVL_2_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_2_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::LVL_3_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_3_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::OUTFIT_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::OUTFIT_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::LORE_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LORE_BUTTON_CLICKED];
+					break;
+				case TEXTURE_ASSET_ID::NOTE_1_ICON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::NOTE_1_ICON_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::NOTE_2_ICON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::NOTE_2_ICON_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::NOTE_3_ICON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::NOTE_3_ICON_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::CLOSE:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CLOSE_SELECTED];
+					break;
+				default:
+					break;
+				}
+			}
+			if (button.selected)
+			{
+				switch (registry.renderRequests.get(entity).used_texture)
+				{
+				case TEXTURE_ASSET_ID::CAT_SKIN:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CAT_SKIN_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::CAT_SKIN_XMAS:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CAT_SKIN_XMAS_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::CAT_SKIN_SLIME:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CAT_SKIN_SLIME_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::CAT_SKIN_SCH:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CAT_SKIN_SCH_SELECTED];
+					break;
+				case TEXTURE_ASSET_ID::CAT_SKIN_RAINBOW:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::CAT_SKIN_RAINBOW_SELECTED];
+					break;
+				default:
+					break;
+				}
+			}
+		}
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
 
@@ -264,7 +346,7 @@ void RenderSystem::renderText(const mat3 &projection)
 }
 
 //takes game state to check current state
-void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
+void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms, WorldSystem &world)
 {
 	static GAME_STATE previous_state = GAME_STATE::MAIN_MENU;
 	static bool main_menu_initialized = false;
@@ -277,7 +359,7 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 	// Handle initial setup for MAIN_MENU
 	if (!main_menu_initialized && previous_state == GAME_STATE::MAIN_MENU)
 	{
-		initializeMenuEntities(GAME_STATE::MAIN_MENU);
+		initializeMenuEntities(GAME_STATE::MAIN_MENU, world);
 		main_menu_initialized = true; // flag
 	}
 
@@ -288,7 +370,7 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 				  // << static_cast<int>(current_state) << std::endl;
 
 		clearMenuEntities(previous_state);
-		initializeMenuEntities(current_state);
+		initializeMenuEntities(current_state, world);
 
 		// Update the previous state
 		previous_state = current_state;
@@ -338,7 +420,7 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms)
 		GLfloat frame_width = 0;
 
 		// Handle animation if it exists
-		AnimationSystem::applyAnimation(entity, elapsed_ms, frame_current, frame_width);
+		AnimationSystem::applyAnimation(entity, elapsed_ms, frame_current, frame_width, world);
 
 		// Use ortho projection for UI elements, otherwise use perspective view matrix
 		if (registry.huds.has(entity))
@@ -417,6 +499,9 @@ void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0); // for debug
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	mat3 ortho_projection = createOrthographicProjection(w, h);
 
 	if (cached_entities.find(current_state) != cached_entities.end())
@@ -430,6 +515,8 @@ void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 	{
 		std::cout << "No cached entities for state: " << static_cast<int>(current_state) << std::endl;
 	}
+
+	glDisable(GL_BLEND);
 
 	glfwSwapBuffers(window);
 	gl_has_errors();
@@ -448,46 +535,169 @@ Entity RenderSystem::createMenu(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scal
 	return entity;
 }
 
-Entity RenderSystem::createButton(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale)
+Entity RenderSystem::createButton(TEXTURE_ASSET_ID default_id, vec2 pos, vec2 scale)
 {
 	Entity entity = Entity();
 
+	// Motion component
 	Motion &motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.scale = scale;
 
+	// Button component
 	Button &button = registry.buttons.emplace(entity);
-	// std::cout << "Button created: " << entity << std::endl;
 
-	registry.renderRequests.insert(entity, {texture_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	// Default render request
+	registry.renderRequests.insert(entity, {default_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-void RenderSystem::initializeMenuEntities(GAME_STATE state)
+void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 {
 	if (state == GAME_STATE::MAIN_MENU)
 	{
-
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::MAIN_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity start_button = createButton(TEXTURE_ASSET_ID::START_BUTTON, {0, 150}, {300, 100});
+		Entity options_button =
+			createButton(TEXTURE_ASSET_ID::OPTIONS_BUTTON, {0,280}, {300, 100});
+		Entity quit_button = createButton(TEXTURE_ASSET_ID::QUIT_BUTTON, {window_width_px/2 - 150, 280}, {300, 100});
+
 		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(start_button);
+		cached_entities[state].push_back(options_button);
+		cached_entities[state].push_back(quit_button);
 		// std::cout << "Main menu created: " << menu_entity << std::endl;
 	}
 	else if (state == GAME_STATE::PAUSED)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::PAUSE_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity resume_button = createButton(TEXTURE_ASSET_ID::RESUME_BUTTON, {0, 0}, {300, 100});
+		Entity lore_button = createButton(TEXTURE_ASSET_ID::LORE_BUTTON, {0, 120}, {300, 100});
+		Entity menu_button = createButton(TEXTURE_ASSET_ID::MENU_BUTTON, {0, 240}, {300, 100});
+
 		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(resume_button);
+		cached_entities[state].push_back(lore_button);
+		cached_entities[state].push_back(menu_button);
 		// std::cout << "Pause menu created: " << menu_entity << std::endl;
 		
 	}
 	else if (state == GAME_STATE::LEVEL_SELECTION)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::LEVEL_MENU, {0, 0}, {window_width_px, window_height_px});
-		Entity level1_button = createButton(TEXTURE_ASSET_ID::LEVEL_BUTTON, {0, 0}, {200, 100});
+		Entity level1_button = createButton(TEXTURE_ASSET_ID::LVL_1_BUTTON, {-350, -185}, {300, 200});
+		Entity level2_button = createButton(TEXTURE_ASSET_ID::LVL_2_BUTTON, {0, -185}, {300, 200});
+		Entity level3_button = createButton(TEXTURE_ASSET_ID::LVL_3_BUTTON, {-350, 25}, {300, 200});
+		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {475, 285}, {300, 100});
 		
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(level1_button);
+		cached_entities[state].push_back(level2_button);
+		cached_entities[state].push_back(level3_button);
+		cached_entities[state].push_back(back_button);
 		// std::cout << "Level selection menu created: " << menu_entity << std::endl;
+	}
+	else if (state == GAME_STATE::OPTIONS)
+	{
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity outfit_button = createButton(TEXTURE_ASSET_ID::OUTFIT_BUTTON, {0, -120}, {300, 100});
+		Entity lore_button = createButton(TEXTURE_ASSET_ID::LORE_BUTTON, {0, 0}, {300, 100});
+		Entity menu_button = createButton(TEXTURE_ASSET_ID::MENU_BUTTON, {0, 120}, {300, 100});
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(outfit_button);
+		cached_entities[state].push_back(lore_button);
+		cached_entities[state].push_back(menu_button);
+	}
+	else if (state == GAME_STATE::OUTFIT)
+	{
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		//row one
+		Entity skin1_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN, {-350, -150}, {130, 120});
+		Entity skin1_text = createMenu(TEXTURE_ASSET_ID::CAT_DEFAULT_TEXT, {-350, -60}, {130, 60});
+
+		Entity skin2_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_XMAS, {0, -150}, {130, 120});
+		Entity skin2_text = createMenu(TEXTURE_ASSET_ID::CAT_XMAS_TEXT, {0, -60}, {130, 60});
+
+		Entity skin3_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_SLIME, {350, -150}, {130, 120});
+		Entity skin3_text = createMenu(TEXTURE_ASSET_ID::CAT_SLIME_TEXT, {350, -60}, {130, 60});
+
+		// Row two: Buttons and their corresponding text
+		Entity skin4_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_SCH, {-175, 50}, {130, 120});
+		Entity skin4_text = createMenu(TEXTURE_ASSET_ID::CAT_SCH_TEXT, {-175, 130}, {160, 60});
+
+		Entity skin5_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_RAINBOW, {175, 50}, {130, 120});
+		Entity skin5_text = createMenu(TEXTURE_ASSET_ID::CAT_RAINBOW_TEXT, {175, 130}, {130, 60});
+
+		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {0, 250}, {300, 100});
+
+		if (world.selected_skin == Skin::DEFAULT)
+		{
+			Button &button = registry.buttons.get(skin1_button);
+			button.selected = true;
+		}
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(skin1_button);
+		cached_entities[state].push_back(skin1_text);
+		cached_entities[state].push_back(skin2_button);
+		cached_entities[state].push_back(skin2_text);
+		cached_entities[state].push_back(skin3_button);
+		cached_entities[state].push_back(skin3_text);
+		cached_entities[state].push_back(skin4_button);
+		cached_entities[state].push_back(skin4_text);
+		cached_entities[state].push_back(skin5_button);
+		cached_entities[state].push_back(skin5_text);
+		cached_entities[state].push_back(back_button);
+	}
+	else if (state == GAME_STATE::LORE)
+	{
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity lore_1 = createButton(TEXTURE_ASSET_ID::NOTE_1_ICON, {-350, 0}, {120, 120});
+		Entity lore_2 = createButton(TEXTURE_ASSET_ID::NOTE_2_ICON, {0, 0}, {120, 120});
+		Entity lore_3 = createButton(TEXTURE_ASSET_ID::NOTE_3_ICON, {350, 0}, {120, 120});
+
+		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {0, 250}, {300, 100});
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(lore_1);
+		cached_entities[state].push_back(lore_2);
+		cached_entities[state].push_back(lore_3);
+		cached_entities[state].push_back(back_button);
+	}
+	else if (state == GAME_STATE::NOTE_1)
+	{
+		// Create the NOTE_1 menu background
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity note1_menu = createMenu(TEXTURE_ASSET_ID::NOTE_1, {0, 0}, {1080 / 1.25, 864 / 1.25});
+		Entity close_button = createButton(TEXTURE_ASSET_ID::CLOSE, {280, -275}, {32, 32}); 
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(note1_menu);
+		cached_entities[state].push_back(close_button);
+	}
+	else if (state == GAME_STATE::NOTE_2)
+	{
+		// Create the NOTE_1 menu background
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity note2_menu = createMenu(TEXTURE_ASSET_ID::NOTE_2, {0, 0}, {1080 / 1.25, 864 / 1.25});
+		Entity close_button = createButton(TEXTURE_ASSET_ID::CLOSE, {280, -275}, {32, 32});
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(note2_menu);
+		cached_entities[state].push_back(close_button);
+	}
+	else if (state == GAME_STATE::NOTE_3)
+	{
+		// Create the NOTE_1 menu background
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity note3_menu = createMenu(TEXTURE_ASSET_ID::NOTE_3, {0, 0}, {1080 / 1.25, 864 / 1.25});
+		Entity close_button = createButton(TEXTURE_ASSET_ID::CLOSE, {280, -275}, {32, 32});
+
+		cached_entities[state].push_back(menu_entity);
+		cached_entities[state].push_back(note3_menu);
+		cached_entities[state].push_back(close_button);
 	}
 }
 
@@ -498,8 +708,14 @@ void RenderSystem::clearMenuEntities(GAME_STATE state)
 		for (Entity entity : cached_entities[state])
 		{
 			registry.remove_all_components_of(entity);
+
+			if (registry.buttons.has(entity))
+			{
+				registry.buttons.remove(entity);
+			}
 		}
 		cached_entities[state].clear();
 	}
 }
+
 

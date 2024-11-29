@@ -2,6 +2,7 @@
 #include "common.hpp"
 #include "engine/components.hpp"
 #include "engine/tiny_ecs_registry.hpp"
+#include "world/world_system.hpp"
 
 // Animation system
 class AnimationSystem
@@ -23,8 +24,10 @@ public:
 	static const int CAT_SPIN_FRAME = 9;
 	
 
-	static void applyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);
-	static void handlePlayerAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);
+	static void applyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width,
+							    WorldSystem &world);
+	static void handlePlayerAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width,
+									  WorldSystem &world);
 	static void handleEnemyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);
 	static void handleWeaponAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);
 	static void handleGrenadeAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width);

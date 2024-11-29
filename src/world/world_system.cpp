@@ -227,7 +227,7 @@ std::vector<std::tuple<int, std::tuple<vec2,vec2>>> getLevelExits(const ldtk::Le
 
 
 // create the world
-WorldSystem::WorldSystem()
+WorldSystem::WorldSystem() : selected_skin(Skin::DEFAULT)
 {
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -312,7 +312,8 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to initialize SDL Audio");
 		return nullptr;
 	}
-	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
+	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1)
+	{
 		fprintf(stderr, "Failed to open audio device");
 		return nullptr;
 	}
@@ -320,14 +321,17 @@ GLFWwindow* WorldSystem::create_window() {
 	Mix_AllocateChannels(16);
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
+	rainbowcat_music = Mix_LoadMUS(audio_path("nyan_cat.wav").c_str());
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
 	grenade_bounce_sound = Mix_LoadWAV(audio_path("grenade_bounce_sound.wav").c_str());
+	
 
 
 	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s \n make sure the data directory is present",
-		audio_path("music.wav").c_str(),
+		audio_path("music.wav").c_str(), 
+		audio_path("nyan_cat").c_str(),
 		audio_path("death_sound.wav").c_str(),
 		audio_path("eat_sound.wav").c_str(),
 		audio_path("gunshot_sound.wav").c_str(),
@@ -344,6 +348,10 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// disabled for debug purposes
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
+
+	//if (selected_skin == Skin::CAT_SKIN_RAINBOW)
+	//	Mix_PlayChannel(-1, rainbowcat_music, -1);
+	//else
 
 	curr_level = 0;
 	// Set all states to default
@@ -538,7 +546,7 @@ void WorldSystem::restart_game() {
 		{level_width, level_height}, level_bg);
 
 	// create a new Player
-	player = createPlayer(renderer, playerPosition);
+	player = createPlayer(renderer, playerPosition, selected_skin);
 
 	fps_text = createText(renderer, "FPS: ", {0, 0}, 0.5, {1, 1, 0});
 
@@ -977,4 +985,42 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	weapon_system.updateWeaponAngle(weapon_system.equipped_weapon, ch.angle);
 
 }
+
+void WorldSystem::updateMusic()
+{
+	static Skin previous_skin = selected_skin;
+	static Mix_Music *currently_playing = background_music; // Track the currently playing music
+
+	if (previous_skin != selected_skin)
+	{
+		Mix_Music *new_music = nullptr;
+
+		if (selected_skin == Skin::CAT_SKIN_RAINBOW)
+		{
+			new_music = rainbowcat_music;
+		}
+		else
+		{
+			new_music = background_music;
+		}
+
+		if (new_music != currently_playing)
+		{
+			Mix_HaltMusic(); 
+			if (Mix_PlayMusic(new_music, -1) == -1)
+			{
+				//fprintf(stderr, "Failed to play music: %s\n", Mix_GetError());
+			}
+			else
+			{
+				//fprintf(stderr, "Now playing nyan cat\n");
+				currently_playing = new_music; // Update the currently playing music
+			}
+		}
+
+		// Update the previous_skin tracker
+		previous_skin = selected_skin;
+	}
+}
+
 

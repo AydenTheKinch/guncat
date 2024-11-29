@@ -43,7 +43,7 @@ extern std::vector<ObstacleProps> obstacleProps;
 
 Entity createLine(vec2 position, vec2 size);
 // the player
-Entity createPlayer(RenderSystem* renderer, vec2 pos);
+Entity createPlayer(RenderSystem *renderer, vec2 pos, Skin selected_skin);
 
 // the prey
 Entity createFish(RenderSystem* renderer, vec2 position);

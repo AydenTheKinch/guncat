@@ -81,7 +81,6 @@ void initCatSpin(RenderSystem &renderSystem)
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_SPIN, cat_spin, textured_indices);
 }
 
-
 void initEnemyFlyer(RenderSystem &renderSystem)
 {
 	std::vector<TexturedVertex> enemy_flyer(4);
@@ -95,7 +94,6 @@ void initEnemyFlyer(RenderSystem &renderSystem)
 	enemy_flyer[3].texcoord = {0.f, 0.f}; 
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_FLYER, enemy_flyer, textured_indices);
 }
-
 
 void initEnemyFlyerDeath(RenderSystem &renderSystem)
 {
@@ -209,7 +207,6 @@ void initGrenadeLauncherWeaponIdle(RenderSystem &renderSystem)
 	gweapon_idle[3].texcoord = {0.f, 0.f};
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::GRENADE_LAUNCHER_IDLE, gweapon_idle, textured_indices);
 }
-
 
 void initWeaponAttack(RenderSystem &renderSystem)
 {

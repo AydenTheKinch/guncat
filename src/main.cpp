@@ -77,6 +77,8 @@ int main()
 		// Process system messages to keep the window responsive
 		glfwPollEvents();
 
+		world.updateMusic();
+
 		// Calculate elapsed times in milliseconds
 		auto now = Clock::now();
 		float elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
@@ -96,7 +98,7 @@ int main()
 		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
 		// Render the menu first before starting the game steps
-		menuSystem.step(window);
+		menuSystem.step(window, world, renderer);
 
 		if(elapsed_ms_capper < MAX_TICK_MS)
 		{
@@ -109,7 +111,7 @@ int main()
 
 		if (menuSystem.getCurrentState() == GAME_STATE::MAIN_MENU || menuSystem.getCurrentState() == GAME_STATE::PAUSED)
 		{
-			renderer.draw(menuSystem.getCurrentState(), 0);
+			renderer.draw(menuSystem.getCurrentState(), 0, world);
 			continue;
 		}
 		// Only update game systems when in GAMEPLAY state
@@ -137,7 +139,7 @@ int main()
 		}
 
 		// Note, render now takes the elapsed time for animation purposes
-		renderer.draw(menuSystem.getCurrentState(), elapsed_ms);
+		renderer.draw(menuSystem.getCurrentState(), elapsed_ms, world);
 
 		buffered_elapsed_ms = 0;
 	}

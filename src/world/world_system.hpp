@@ -43,19 +43,27 @@ public:
 	// Steps the game ahead by ms milliseconds
 	bool step(float elapsed_ms);
 
-
 	// Check for collisions
 	void handle_collisions();
 
 	// Should the game be over ?
 	bool is_over() const;
 
+	// swap to new level
+	void swap_level(int level_index);
+
+	//default skin
+	Skin selected_skin;
+
+	void updateMusic();
+
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_input(int button, int action, int mod);
 	void on_mouse_move(vec2 pos);
-	void processDeathTimers(float elapsed_ms);
+	
+	// void processDeathTimers(float elapsed_ms);
 
 	// place entites in world at game start
 	// void create_world();
@@ -65,7 +73,7 @@ private:
 	void restart_game();
 
 	// swap to new level
-	void swap_level(int level_index);
+	// void swap_level(int level_index);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -90,6 +98,7 @@ private:
 	Mix_Chunk *salmon_dead_sound;
 	Mix_Chunk* salmon_eat_sound;
 	Mix_Chunk *grenade_bounce_sound; 
+	Mix_Music *rainbowcat_music;
 
 	Entity fps_text;
 
