@@ -734,6 +734,7 @@ void WorldSystem::handle_collisions()
 
 			if (registry.deadlys.has(entity_other))
 			{
+				if(debugging.in_invincibility_mode) continue;
 				if(registry.invincibilityTimers.has(entity)) continue;
 				if(registry.deathTimers.has(entity_other)) continue;
 
@@ -920,8 +921,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	{
 		debugging.in_debug_mode = !debugging.in_debug_mode;
 	}
-
-
+	if (key == GLFW_KEY_I && action == GLFW_PRESS)
+	{
+		debugging.in_invincibility_mode = !debugging.in_invincibility_mode;
+	}
 }
 
 

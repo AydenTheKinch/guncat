@@ -241,6 +241,7 @@ struct Background
 struct Debug {
 	bool in_debug_mode = 0;
 	bool in_freeze_mode = 0;
+	bool in_invincibility_mode = 0;
 };
 extern Debug debugging;
 
