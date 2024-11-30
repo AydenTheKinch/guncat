@@ -738,15 +738,12 @@ void WorldSystem::handle_collisions()
 			continue;
 		}
 
-		// for now, we are only interested in collisions that involve the salmon
+		// player collision
 		if (registry.players.has(entity)) {
 
-			// TODO: should move bounce behavior out of world_system.cpp
 			Motion &motion = registry.motions.get(entity);
-
 			if (registry.obstacles.has(entity_other))
 			{
-				// TODO: should move bounce behavior out of world_system.cppd
 				Motion &motion = registry.motions.get(entity);
 				Motion other_motion = registry.motions.get(entity_other);
 
