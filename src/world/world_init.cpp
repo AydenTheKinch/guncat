@@ -293,7 +293,18 @@ Entity createLevelExit(int index, vec2 left_point, vec2 right_point)
 {
 	auto entity = Entity();
 
-	registry.level_out.emplace(entity, LevelOut{index, left_point, right_point});
+	registry.level_out.emplace(entity, LevelOut{index});
+	registry.tbox.emplace(entity, TriggerBox{left_point, right_point});
+
+	return entity;
+}
+
+Entity createAlphaBox(float opacity, vec2 left_point, vec2 right_point)
+{
+	auto entity = Entity();
+
+	registry.alpha_box.emplace(entity,AlphaBox{opacity});
+	registry.tbox.emplace(entity, TriggerBox{left_point, right_point});
 
 	return entity;
 }

@@ -283,14 +283,16 @@ struct TriggerBox
 {
 	vec2 top_left_point = {0, 0};
 	vec2 bottom_right_point = {0, 0};
-	void *func;
+};
+
+struct AlphaBox
+{
+	float opacity;
 };
 
 struct LevelOut
 {
 	int level_index;
-	vec2 top_left_point = {0, 0};
-	vec2 bottom_right_point = {0, 0};
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)

@@ -52,6 +52,7 @@ public:
 	ComponentContainer<Grenade> grenades; 
 	ComponentContainer<Bounce> bounces;
 	ComponentContainer<Explosive> explosives;
+	ComponentContainer<AlphaBox> alpha_box;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -97,7 +98,8 @@ public:
 		registry_list.push_back(&grenades);
 		registry_list.push_back(&bounces);
 		registry_list.push_back(&explosives);
-
+		registry_list.push_back(&alpha_box);
+		registry_list.push_back(&tbox);
 	}
 
 	void clear_all_components() {

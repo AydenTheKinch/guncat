@@ -223,6 +223,35 @@ std::vector<std::tuple<int, std::tuple<vec2,vec2>>> getLevelExits(const ldtk::Le
 	return exits;
 }
 
+// load alpha box
+std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getAlphaBox(const ldtk::Level *level)
+{
+	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> alpha_boxes;
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Alpha_Box"))
+		{
+			for (const auto &entity_ref : layer.getEntitiesByName("Alpha_Box"))
+			{
+				std::cout << "loading exit box" << std::endl;
+				const auto &entity = entity_ref.get();
+				// Extract the position using __worldX and __worldY attributes
+				auto pos = entity.getPosition();
+				auto width = entity.getSize().x; // get size
+				auto height = entity.getSize().y;
+
+				// -32px to align with background
+				vec2 topLeft{pos.x - 32.f, pos.y - 32.f};
+				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};
+
+				float alpha = entity.getField<float>("alpha").value();
+				alpha_boxes.push_back(std::make_tuple(alpha, std::make_tuple(topLeft, bottomRight)));
+			}
+		}
+	}
+	return alpha_boxes;
+}
+
 ////////////////////// Load LDtk level data///////////////////////////
 
 
@@ -400,7 +429,8 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update)
-{
+{	
+	Entity player = registry.players.entities[0];
 	// Updating window title with points
 	std::stringstream title_ss;
 	Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
@@ -418,27 +448,34 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	//reset level if player falls out of bounds
-	Motion &player_motion = registry.motions.get(registry.players.entities[0]);
+	Motion &player_motion = registry.motions.get(player);
 	if (player_motion.position.y > level_height || player_motion.position.y < 0)
 	{
 		restart_game();
 	}
 
+	registry.opacities.clear();
+
 	//generate new level if player touches level exit
-	for (Entity entity : registry.level_out.entities) {
-		const auto level_out = registry.level_out.get(entity);
+	for (Entity entity : registry.tbox.entities) {
+		const auto tbox = registry.tbox.get(entity);
 		float player_y = player_motion.position.y;
 		float player_x = player_motion.position.x;
 
-		float lbox_top = level_out.top_left_point.y;
-		float lbox_bottom = level_out.bottom_right_point.y;
-		float lbox_left = level_out.top_left_point.x;
-		float lbox_right = level_out.bottom_right_point.x;
-
+		float lbox_top = tbox.top_left_point.y;
+		float lbox_bottom = tbox.bottom_right_point.y;
+		float lbox_left = tbox.top_left_point.x;
+		float lbox_right = tbox.bottom_right_point.x;
 
 		if (player_y > lbox_top && player_y < lbox_bottom && player_x > lbox_left && player_x < lbox_right) {
-			std::cout << "Player has reached the level exit" << std::endl;
-			swap_level(level_out.level_index);
+			if (registry.alpha_box.has(entity))
+			{
+				registry.opacities.emplace(player, 0.5);
+			}
+			if (registry.level_out.has(entity))
+			{
+				swap_level(registry.level_out.get(entity).level_index);
+			}			
 		}
 	}
 
@@ -527,7 +564,9 @@ void WorldSystem::restart_game() {
 	while (registry.motions.entities.size() > 0)
 	    registry.remove_all_components_of(registry.motions.entities.back());
 
+	registry.tbox.clear();
 	registry.level_out.clear();
+	registry.alpha_box.clear();
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
@@ -606,6 +645,16 @@ void WorldSystem::restart_game() {
 	for (const auto &levelExit : levelExits) 
 	{
 		createLevelExit(std::get<0>(levelExit), std::get<0>(std::get<1>(levelExit)), std::get<1>(std::get<1>(levelExit)));
+	}
+
+	//create alpha boxes
+
+	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> alphaBoxes = getAlphaBox(level);
+
+	for (const auto &alphaBoxes : alphaBoxes)
+	{
+		createAlphaBox(std::get<0>(alphaBoxes), std::get<0>(std::get<1>(alphaBoxes)),
+						std::get<1>(std::get<1>(alphaBoxes)));
 	}
 
 	// Initialize UI with health and bullet counts

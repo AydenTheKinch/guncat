@@ -68,4 +68,6 @@ Entity createLine(vec2 position, vec2 scale);
 
 Entity createLevelExit(int index, vec2 left_point, vec2 right_point);
 
+Entity createAlphaBox(float alpha, vec2 left_point, vec2 right_point);
+
 Entity createText(RenderSystem *render, std::string info, vec2 pos, float scale, vec3 color);
