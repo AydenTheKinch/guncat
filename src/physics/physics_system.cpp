@@ -90,6 +90,71 @@ void reflectBullet(Entity& bullet) {
 	bullet_motion.velocity = -bullet_motion.velocity * 3.0f;
 }
 
+// returns true if circle collision was applied
+bool enemyCircleCollision(Entity enemy_entity, Entity other_entity, const Motion& enemy_motion, const Motion& other_motion)
+{
+	float enemy_radius = 0.f;
+	vec2 enemy_offset = {0.f, 0.f};
+	float other_radius = 0.f;
+
+	// check what the other entity is
+	// only care about enemy-player and enemy-bullet collisions for circle collision
+	if (registry.players.has(other_entity))
+	{
+		other_radius = 100.f / 2; // player radius
+	}
+	else if (registry.bullets.has(other_entity))
+	{
+		other_radius = max(other_motion.scale.x, other_motion.scale.y) / 2; // approx radius
+	}
+	else
+	{
+		return false; // handle other collisions differntly
+	}
+
+	// check what enemy type
+	/*if (registry.enemyBullets.has(enemy_entity))
+	{
+		enemy_radius = 53.f / 2;
+		enemy_offset = {0.f, 0.f};
+	}
+	else*/ if (registry.bossEnemies.has(enemy_entity))
+	{
+		BossEnemy &bossEnemy = registry.bossEnemies.get(enemy_entity);
+		Animation &animation = registry.animations.get(enemy_entity);
+
+		if (animation.type == IDLE)
+		{
+			vec3 &collision_data = bossEnemy.collision_circle_offset_idle[animation.frame_current];
+			enemy_radius = collision_data[0];
+			enemy_offset = {collision_data[1], collision_data[2]};
+		}
+		else // JUMP
+		{
+			vec3 &collision_data = bossEnemy.collision_circle_offset_jump;
+			enemy_radius = collision_data[0];
+			enemy_offset = {collision_data[1], collision_data[2]};
+		}
+	}
+	else // all other enemy types
+	{
+		Enemy &enemy = registry.enemies.get(enemy_entity);
+		enemy_radius = enemy.collision_circle_radius;
+		enemy_offset = enemy.collision_circle_offset;
+	}
+
+	vec2 diff = (enemy_motion.position + enemy_offset) - other_motion.position;
+	float dist_sq = dot(diff, diff);
+	float r_sq = (enemy_radius + other_radius) * (enemy_radius + other_radius);
+
+	if (dist_sq <= r_sq)
+	{
+		registry.collisions.emplace_with_duplicates(enemy_entity, other_entity);
+		registry.collisions.emplace_with_duplicates(other_entity, enemy_entity);
+	}
+	return true;
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 	// Move fish based on how much time has passed, this is to (partially) avoid
@@ -180,41 +245,16 @@ void PhysicsSystem::step(float elapsed_ms)
 
 				float collision_points[4] = {std::numeric_limits<float>::max(), -std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()};
 
-				// special boss circle collision
-				if (registry.bossEnemies.entities.size() > 0 &&
-					(registry.bossEnemies.has(entity_i) || registry.bossEnemies.has(entity_j)))
+				// enemy circle collision
+				if (registry.enemies.has(entity_i) /*|| registry.enemyBullets.has(entity_i)*/)
 				{
-					float boss_radius = 500.f / 2;
-					float other_radius = 0.f;
-					
-					if (!registry.players.has(entity_i) && !registry.players.has(entity_j))
-					{
-						// boss - bullet collision
-						if (!registry.bossEnemies.has(entity_i))
-						{
-							other_radius = max(motion_i.scale.x, motion_i.scale.y) / 2;
-						}
-						else
-						{
-							other_radius = max(motion_j.scale.x, motion_j.scale.y) / 2;
-						}
-					}
-					else
-					{
-						// boss - player collision
-						other_radius = 100.f / 2;
-					}
-
-					vec2 diff = motion_i.position - motion_j.position;
-					float dist_sq = dot(diff, diff);
-					float r_sq = (boss_radius + other_radius) * (boss_radius + other_radius);
-
-					if (dist_sq <= r_sq)
-					{
-						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-					}
-					continue;
+					if (enemyCircleCollision(entity_i, entity_j, motion_i, motion_j))
+						continue;
+				}
+				else if (registry.enemies.has(entity_j) /*|| registry.enemyBullets.has(entity_j)*/)
+				{
+					if (enemyCircleCollision(entity_j, entity_i, motion_j, motion_i))
+						continue;
 				}
 
 				// normal collision

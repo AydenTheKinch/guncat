@@ -68,6 +68,8 @@ struct Enemy
 	float turn_timer_s = 0;
 	float shoot_timer_s = 0;
 	bool track_player = false; // track player even if behind enemy after first seen
+	float collision_circle_radius = 0.f; // not used by boss
+	vec2 collision_circle_offset = { 0.f , 0.f };
 };
 
 struct FlyerEnemy
@@ -87,6 +89,10 @@ struct BossEnemy
 	vec2 spawn_origin = { 0.f , 0.f };
 	float jump_timer_s = 0.f;
 	float boid_spawn_timer_s = 0.f;
+
+	// radius, x-offset, y-offset
+	vec3 collision_circle_offset_jump = { 0.f, 0.f , 0.f };
+	std::vector<vec3> collision_circle_offset_idle;
 };
 
 // shot by enemy

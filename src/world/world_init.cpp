@@ -182,13 +182,15 @@ Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 	Animation &anim = registry.animations.emplace(entity);
 
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
-	/*PatrolBox &patrolBox = registry.patrolBoxes.emplace(entity);
-	patrolBox.top_left_point = left_point;
-	patrolBox.bottom_right_point = right_point;*/
 	
 	registry.deadlys.emplace(entity, Deadly{1});
-	registry.enemies.emplace(
-		entity, Enemy{ENEMY_TYPE::FLYER, random_float(0.f, PATROL_TURN_WAIT), random_float(0.f, SLIME_SHOOT_COOLDOWN)});
+	registry.enemies.emplace(entity,
+							 Enemy{ENEMY_TYPE::FLYER,
+								   random_float(0.f, PATROL_TURN_WAIT),
+								   random_float(0.f, SLIME_SHOOT_COOLDOWN),
+								   false,
+								   33.f,
+								   {0.f, 0.f}});
 	registry.healths.emplace(entity);
 	registry.flyerEnemies.emplace(entity);
 	registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
@@ -213,7 +215,13 @@ Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
 
 	registry.deadlys.emplace(entity, Deadly{1});
-	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::BOID, 0.f, random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN)});
+	registry.enemies.emplace(entity, 
+							 Enemy{ENEMY_TYPE::BOID, 
+								  0.f, 
+								  random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN), 
+								  false, 
+								  35.f, 
+								  {0.f, 0.f}});
 	registry.healths.emplace(entity);
 	registry.boidEnemies.emplace(entity);
 	registry.renderRequests.insert(
@@ -239,7 +247,7 @@ Entity createEnemyCharger(vec2 pos, vec2 left_point, vec2 right_point)
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
 
 	registry.deadlys.emplace(entity, Deadly{1});
-	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::CHARGER, 0.f, 0.f});
+	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::CHARGER, 0.f, 0.f, false, 38.f, {0.f, 10.f}});
 	registry.healths.emplace(entity);
 	registry.chargerEnemies.emplace(entity);
 	registry.renderRequests.insert(
@@ -263,11 +271,17 @@ Entity createEnemyBoss(vec2 pos, vec2 left_point, vec2 right_point)
 	Animation &anim = registry.animations.emplace(entity);
 
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
-
 	registry.deadlys.emplace(entity, Deadly{2});
 	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::BOSS});
 	registry.healths.emplace(entity, Health{5}); // boss starts with health of 5
-	registry.bossEnemies.emplace(entity, BossEnemy{pos});
+	registry.bossEnemies.emplace(
+		entity,
+		BossEnemy{pos, 0.f, 0.f, vec3{250.f, 0.f, 0.f},
+				  std::vector<vec3>{vec3{322.f, 0.f, 79.f}, vec3{322.f, 0.f, 51.f},
+									vec3{322.f, 0.f, 30.f}, vec3{322.f, 0.f, 20.f},
+									vec3{322.f, 0.f, 28.f}, vec3{322.f, 0.f, 51.f}, 
+									vec3{322.f, 0.f, 61.f}, vec3{322.f, 0.f, 85.f}, 
+									vec3{355.f, 0.f, 110.f}, vec3{325.f, 0.f, 81.f}}});
 	registry.renderRequests.insert(
 		entity, {TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE});
 
