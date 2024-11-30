@@ -562,7 +562,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			continue;
 
 		auto &motion = registry.motions.get(entity);
-		if (distance(motion.position, registry.motions.get(player).position) > PLAYER_RADIUS)
+		if (length(motion.velocity) < 1.f)
 			continue;
 
 		auto &inner_bar_motion = registry.motions.get(enemy.health_bar_inner);
