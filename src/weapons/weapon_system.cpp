@@ -258,6 +258,7 @@ void WeaponSystem::step(float elapsed_ms)
 			{
 				Motion &enemy_motion = registry.motions.get(enemy);
 				Health &enemy_health = registry.healths.get(enemy);
+				auto &enemy_info = registry.enemies.get(enemy);
 				float distance = glm::length(enemy_motion.position - motion.position);
 				// vec2 difference = player_motion.position - motion.position;
 				std::cout << "Enemy health: " << enemy_health.health << ", Distance: " << distance << std::endl;
@@ -273,6 +274,10 @@ void WeaponSystem::step(float elapsed_ms)
 						damage = 2;
 					}
 					enemy_health.health -= damage;
+					if (enemy_info.enemy_type == ENEMY_TYPE::BOSS)
+					{
+						HUD_system.updateBossHealthBar(enemy_health.health, 5);
+					}
 					if (enemy_health.health <= 0)
 					{
 						registry.remove_all_components_of(enemy);

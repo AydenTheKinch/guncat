@@ -213,6 +213,13 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 	Animation &animation = registry.animations.get(entity);
 	SpinCoolDown &coolDown = registry.spinCoolDown.get(registry.players.entities[0]);
 
+	// makes sure no movements are happening when player is dead
+	if (player.is_dead)
+	{
+		inputs[A] = 0;
+		inputs[D] = 0;
+	}
+
 	// cooldown timer
 	if (coolDown.cooldown_timer > 0.f)
 	{

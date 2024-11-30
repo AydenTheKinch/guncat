@@ -543,6 +543,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
+	//if player is dead true, press enter to restart
+	if (registry.players.get(player).is_dead && (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS))
+	{
+		restart_game();
+	}
+
 	return true;
 }
 
@@ -556,7 +562,7 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
-
+	disable_input = false;
 	isRestarting = true;
 
 	// Remove all entities that we created
@@ -586,7 +592,8 @@ void WorldSystem::restart_game() {
 
 	// create a new Player
 	player = createPlayer(renderer, playerPosition, selected_skin);
-
+	registry.players.get(player).is_dead = false;
+  
 	fps_text = createText(renderer, "FPS: ", {0, 0}, 0.5, {1, 1, 0});
 
 	// crate a new Crosshair
@@ -631,6 +638,7 @@ void WorldSystem::restart_game() {
 				break;
 			case ENEMY_TYPE::BOSS:
 				createEnemyBoss(pos, std::get<0>(patrolBox), std::get<1>(patrolBox));
+				HUD_system.initializeBossHealthBar();
 				break;
 			default:
 				break;
@@ -786,10 +794,21 @@ void WorldSystem::handle_collisions()
 
 				Health &health = registry.healths.get(entity);
 				health.health -= registry.deadlys.get(entity_other).damage;
+
 				if(health.health <= 0)
 				{
-					restart_game();
-					continue;
+					disable_input = true;
+					player_info.is_dead = true;
+					//restart_game();
+					//  Set Game Over State
+					HUD_system.deadHUD();
+
+					// Change cat animation to DEATH
+					if (registry.animations.has(entity))
+					{
+						Animation &animation = registry.animations.get(entity);
+						animation.type = DEATH;
+					}
 				}
 
 				// Update health UI WITH new health value
@@ -812,22 +831,21 @@ void WorldSystem::handle_collisions()
 												   (registry.motions.get(entity).velocity * 0.05f),
 											   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
 											   vec3(0.455, 0.851, 0.365), 4);
-
-				if (health.health <= 0)
+				if (registry.enemies.has(entity_other))
 				{
-					std::cout << "Enemy is dead" << std::endl;
-
-					// death animation
-					if (!registry.animations.has(entity_other))
-						registry.animations.emplace(entity_other);
-
-					Animation &animation = registry.animations.get(entity_other);
-					animation.type = DEATH;
-					// deathTimer
-					if (!registry.deathTimers.has(entity_other))
+					auto &enemy = registry.enemies.get(entity_other);
+					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
 					{
-						registry.deathTimers.emplace(entity_other, DeathTimer{.75f}); // countdown
-						std::cout << "Death Timer Added" << std::endl;
+						HUD_system.updateBossHealthBar(health.health, 5);
+					}
+
+					if (health.health <= 0)
+					{
+						addDeathTimer(entity_other);
+						if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+						{
+							HUD_system.removeBossHealthBar();
+						}
 					}
 				}
 			}
@@ -945,7 +963,8 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// if current state is not GAMEPLAY, ignore key input
-	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY || isRestarting)
+
+	if ((menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY) || disable_input || isRestarting)
 	{
 		return;
 	}
@@ -975,7 +994,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 
 void WorldSystem::on_mouse_input(int button, int action, int mod) {
-	if (menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY || isRestarting)
+
+	if ((menuSystem.getCurrentState() != GAME_STATE::GAMEPLAY) || disable_input || isRestarting)
 	{
 		return; // Ignore world's mouse input in non-GAMEPLAY states
 	}
@@ -988,6 +1008,10 @@ void WorldSystem::on_mouse_input(int button, int action, int mod) {
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
 {
+	if (disable_input)
+	{
+		return; // Ignore world's mouse input in non-GAMEPLAY states
+	}
 	Entity camera_entity = registry.cameras.entities[0];
 	vec2 camera_pos = registry.cameras.get(camera_entity).position;
 
@@ -1035,6 +1059,47 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 
 }
 
+
+void WorldSystem::addDeathTimer(Entity entity)
+{
+	if (!registry.animations.has(entity))
+	{
+		registry.animations.emplace(entity);
+	}
+
+	// Set death animation
+	Animation &animation = registry.animations.get(entity);
+	animation.type = DEATH;
+
+	// death timer duration based on enemy type
+	float death_timer_duration = 0.75f; // Default timer duration
+	if (registry.enemies.has(entity))
+	{
+		Enemy &enemy = registry.enemies.get(entity);
+		switch (enemy.enemy_type)
+		{
+		case ENEMY_TYPE::BOSS:
+			if (registry.motions.has(entity))
+			{
+				Motion &motion = registry.motions.get(entity);
+				motion.position.y -= 65.f;
+			}
+			death_timer_duration = 1.85f; // Boss timer duration
+			break;
+		default:
+			death_timer_duration = 0.75f;
+			break;
+		}
+	}
+
+	// Add a death timer if it doesn't already exist
+	if (!registry.deathTimers.has(entity))
+	{
+		registry.deathTimers.emplace(entity, DeathTimer{death_timer_duration});
+		std::cout << "Death Timer Added: " << death_timer_duration << " seconds" << std::endl;
+	}
+}
+
 void WorldSystem::updateMusic()
 {
 	static Skin previous_skin = selected_skin;
@@ -1069,7 +1134,6 @@ void WorldSystem::updateMusic()
 
 		// Update the previous_skin tracker
 		previous_skin = selected_skin;
-	}
+  }
 }
-
 

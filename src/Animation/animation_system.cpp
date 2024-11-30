@@ -30,38 +30,52 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 	auto &renderRequest = registry.renderRequests.get(entity);
 
 	animation.frame_counter -= elapsed_ms;
+
+
+	/*if (animation.type == DEATH && player.is_dead)
+	{
+		setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+					 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH, 1, frame_width);
+		return;
+	}*/
+
 	switch (world.selected_skin)
 	{
 	case Skin::DEFAULT:
 		switch (animation.type)
+
 		{
 		case IDLE:
 			if (player.is_on_ground)
 				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
-							 GEOMETRY_BUFFER_ID::CAT_IDLE, TEXTURE_ASSET_ID::CAT_IDLE, CAT_IDLE_WALK_FRAME, frame_width);
-			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100, true);
-			break;
+							 GEOMETRY_BUFFER_ID::CAT_IDLE, TEXTURE_ASSET_ID::CAT_IDLE, CAT_IDLE_WALK_FRAME,frame_width);
+        updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100, true);
+        break;
 
 		case WALK:
 			if (player.is_on_ground)
 				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 							 GEOMETRY_BUFFER_ID::CAT_WALK, TEXTURE_ASSET_ID::CAT_WALK, CAT_IDLE_WALK_FRAME, frame_width);
-			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100, true);
-			break;
+        updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_IDLE_WALK_FRAME, 100, true);
+        break;
 
 		case JUMP:
 			if (!player.is_on_ground)
 				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 							 GEOMETRY_BUFFER_ID::CAT_JUMP, TEXTURE_ASSET_ID::CAT_JUMP, CAT_JUMP_FRAME, frame_width);
-			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_JUMP_FRAME, 1, false);
-			break;
+        updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_JUMP_FRAME, 1, false);
+        break;
 		case SPIN: 
 			if (player.reflect_active)
 				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 							 GEOMETRY_BUFFER_ID::CAT_SPIN, TEXTURE_ASSET_ID::CAT_SPIN, CAT_SPIN_FRAME, frame_width);
 			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
 			break;
-
+		case DEATH:
+			if (player.is_dead)
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH, 1, frame_width);
+			return;
 		default:
 			break;
 		}
@@ -98,7 +112,11 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 							 frame_width);
 			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
 			break;
-
+		case DEATH:
+			if (player.is_dead)
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH_XMAS, 1, frame_width);
+			return;
 		default:
 			break;
 		}
@@ -135,7 +153,11 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 							 frame_width);
 			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
 			break;
-
+		case DEATH:
+			if (player.is_dead)
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH_SLIME, 1, frame_width);
+			return;
 		default:
 			break;
 		}
@@ -202,7 +224,11 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 								 CAT_SPIN_FRAME, frame_width);
 				updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
 				break;
-
+			case DEATH:
+				if (player.is_dead)
+					setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+								 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH_SCH, 1, frame_width);
+				return;
 			default:
 				break;
 			}
@@ -241,13 +267,16 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 							 frame_width);
 			updateAnimationFrame(animation.frame_counter, animation.frame_current, CAT_SPIN_FRAME, 50, false);
 			break;
-
+		case DEATH:
+			if (player.is_dead)
+				setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+							 GEOMETRY_BUFFER_ID::CAT_DEATH, TEXTURE_ASSET_ID::CAT_DEATH_RAINBOW, 1, frame_width);
+			return;
 		default:
 			break;
 		}
 		break;
 	}
-
 	frame_current = animation.frame_current;
 }
 
@@ -317,12 +346,18 @@ void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int 
 		switch (animation.type)
 		{
 		case IDLE:
-		case DEATH: // TODO: this is a place holder for M4 Boss death animation
+		
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
 						 GEOMETRY_BUFFER_ID::ENEMY_BOSS_IDLE, TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE, ENEMY_BOSS_IDLE_FRAME,
 						 frame_width);
 
 			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_BOSS_IDLE_FRAME, 100, true);
+			break;
+		case DEATH:
+			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,
+						 GEOMETRY_BUFFER_ID::ENEMY_BOSS_DEATH, TEXTURE_ASSET_ID::ENEMY_BOSS_DEATH,
+						 ENEMY_BOSS_DEATH_FRAME, frame_width);
+			updateAnimationFrame(animation.frame_counter, animation.frame_current, ENEMY_BOSS_DEATH_FRAME, 100, false);
 			break;
 		case JUMP:
 			setAnimation(renderRequest.used_geometry, renderRequest.used_texture, animation.frame_current,

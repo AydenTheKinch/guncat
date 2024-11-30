@@ -100,10 +100,12 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK] = textures_path("gun_cat_walk.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP] = textures_path("gun_cat_jump.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SPIN] = textures_path("gun_cat_spin.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEATH] = textures_path("gun_cat_death.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::FLOOR] = textures_path("temp_block.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::WALL] = textures_path("wall.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BOSS_IDLE] = textures_path("enemy_boss_idle_anim.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BOSS_JUMP] = textures_path("enemy_boss_jump.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BOSS_DEATH] = textures_path("enemy_boss_death.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER] = textures_path("enemy_flyer_anim.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_FLYER_DEATH] = textures_path("enemy_flyer_death.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER] = textures_path("enemy_charger_walk.png");
@@ -120,14 +122,20 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE_LAUNCHER_ATTACK] = textures_path("grenade_launcher_fire.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE] = textures_path("grenade.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::GRENADE_EXPLODE] = textures_path("grenade_explode.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::DEAD] = textures_path("dead_text.png");
+
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE_XMAS] = textures_path("gun_cat_idle_xmas.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK_XMAS] = textures_path("gun_cat_walk_xmas.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP_XMAS] = textures_path("gun_cat_jump_xmas.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SPIN_XMAS] = textures_path("gun_cat_spin_xmas.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEATH_XMAS] = textures_path("gun_cat_xmas_death.png");
+
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE_SLIME] = textures_path("gun_cat_idle_slime.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK_SLIME] = textures_path("gun_cat_walk_slime.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP_SLIME] = textures_path("gun_cat_jump_slime.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SPIN_SLIME] = textures_path("gun_cat_spin_slime.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEATH_SLIME] = textures_path("gun_cat_slime_death.png");
+
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE_SCH_ALIVE] = textures_path("gun_cat_idle_sch_alive.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK_SCH_ALIVE] = textures_path("gun_cat_walk_sch_alive.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP_SCH_ALIVE] = textures_path("gun_cat_jump_sch_alive.png");
@@ -136,10 +144,15 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK_SCH_DEAD] = textures_path("gun_cat_walk_sch_dead.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP_SCH_DEAD] = textures_path("gun_cat_jump_sch_dead.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SPIN_SCH_DEAD] = textures_path("gun_cat_spin_sch_dead.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEATH_SCH] = textures_path("gun_cat_sch_dead_for_real.png");
+
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_IDLE_RAINBOW] = textures_path("gun_cat_idle_rainbow.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_WALK_RAINBOW] = textures_path("gun_cat_walk_rainbow.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_JUMP_RAINBOW] = textures_path("gun_cat_jump_rainbow.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SPIN_RAINBOW] = textures_path("gun_cat_spin_rainbow.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEATH_RAINBOW] = textures_path("gun_cat_rainbow_death.png");
+
+
 	////////////////////////////////UI///////////////////////////////////////
 	texture_paths[(int)TEXTURE_ASSET_ID::MAIN_MENU] = textures_path("main_menu_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::PAUSE_MENU] = textures_path("paused_screen.png");
@@ -189,7 +202,6 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::CLOSE] = textures_path("close_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CLOSE_SELECTED] = textures_path("close_button_selected.png");
 
-
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_DEFAULT_TEXT] = textures_path("cat_default_text.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_XMAS_TEXT] = textures_path("cat_xmas_text.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_SLIME_TEXT] = textures_path("cat_slime_text.png");
@@ -199,6 +211,8 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::PLAYER_HEALTH] = textures_path("player_health_ui.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_CONTAINER] = textures_path("bullet_container.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::RELOADED_TEXT] = textures_path("reloaded_text.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BAR] = textures_path("boss_health_bar_inner.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BACKGROUND] = textures_path("boss_health_bar.png");
 
 
 

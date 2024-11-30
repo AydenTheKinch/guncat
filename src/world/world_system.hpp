@@ -49,6 +49,11 @@ public:
 	// Should the game be over ?
 	bool is_over() const;
 
+	// restart level
+	void restart_game();
+
+	bool disable_input = false;
+
 	// swap to new level
 	void swap_level(int level_index);
 
@@ -62,15 +67,14 @@ private:
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_input(int button, int action, int mod);
 	void on_mouse_move(vec2 pos);
-	
-	// void processDeathTimers(float elapsed_ms);
+
+	void addDeathTimer(Entity entity);
 
 	// place entites in world at game start
 	// void create_world();
 	void create_world(const ldtk::Layer *layer);
 
-	// restart level
-	void restart_game();
+
 
 	// swap to new level
 	// void swap_level(int level_index);

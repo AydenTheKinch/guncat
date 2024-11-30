@@ -3,14 +3,16 @@
 
 
 // Function to initialize all animations
-void initializeAnimations(RenderSystem &renderSystem)
+void initializeAnimations(RenderSystem& renderSystem)
 {
 	initCatIdle(renderSystem);
 	initCatWalk(renderSystem);
 	initCatJump(renderSystem);
 	initCatSpin(renderSystem);
+	initCatDeath(renderSystem);
 	initEnemyBossIdle(renderSystem);
 	initEnemyBossJump(renderSystem);
+	initEnemyBossDeath(renderSystem);
 	initEnemyFlyer(renderSystem);
 	initEnemyCharger(renderSystem);
 	initEnemyChargerAttack(renderSystem);
@@ -22,63 +24,77 @@ void initializeAnimations(RenderSystem &renderSystem)
 	initGrenadeLauncherWeaponAttack(renderSystem);
 	initExplode(renderSystem);
 }
-const std::vector<uint16_t> textured_indices = {0, 3, 1, 1, 3, 2};
+const std::vector<uint16_t> textured_indices = { 0, 3, 1, 1, 3, 2 };
 
 // CAT IDLE
-void initCatIdle(RenderSystem &renderSystem)
+void initCatIdle(RenderSystem& renderSystem)
 {
 	std::vector<TexturedVertex> cat_idle(4);
-	cat_idle[0].position = {-1.f / 2, +1.f / 2, 0.f};
-	cat_idle[1].position = {+1.f / 2, +1.f / 2, 0.f};
-	cat_idle[2].position = {+1.f / 2, -1.f / 2, 0.f};
-	cat_idle[3].position = {-1.f / 2, -1.f / 2, 0.f};
-	cat_idle[0].texcoord = {0.f, 1.f}; // Bottom left
-	cat_idle[1].texcoord = {1.f / 6, 1.f}; // Bottom right
-	cat_idle[2].texcoord = {1.f / 6, 0.f}; // Top right
-	cat_idle[3].texcoord = {0.f, 0.f}; // Top left
+	cat_idle[0].position = { -1.f / 2, +1.f / 2, 0.f };
+	cat_idle[1].position = { +1.f / 2, +1.f / 2, 0.f };
+	cat_idle[2].position = { +1.f / 2, -1.f / 2, 0.f };
+	cat_idle[3].position = { -1.f / 2, -1.f / 2, 0.f };
+	cat_idle[0].texcoord = { 0.f, 1.f }; // Bottom left
+	cat_idle[1].texcoord = { 1.f / 6, 1.f }; // Bottom right
+	cat_idle[2].texcoord = { 1.f / 6, 0.f }; // Top right
+	cat_idle[3].texcoord = { 0.f, 0.f }; // Top left
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_IDLE, cat_idle, textured_indices);
 }
 
-void initCatWalk(RenderSystem &renderSystem)
+void initCatWalk(RenderSystem& renderSystem)
 {
 	std::vector<TexturedVertex> cat_walk(4);
-	cat_walk[0].position = {-1.f / 2, +1.f / 2, 0.f};
-	cat_walk[1].position = {+1.f / 2, +1.f / 2, 0.f};
-	cat_walk[2].position = {+1.f / 2, -1.f / 2, 0.f};
-	cat_walk[3].position = {-1.f / 2, -1.f / 2, 0.f};
-	cat_walk[0].texcoord = {0.f, 1.f}; // Bottom left
-	cat_walk[1].texcoord = {1.f / 6, 1.f}; // Bottom right
-	cat_walk[2].texcoord = {1.f / 6, 0.f}; // Top right
-	cat_walk[3].texcoord = {0.f, 0.f}; // Top left
+	cat_walk[0].position = { -1.f / 2, +1.f / 2, 0.f };
+	cat_walk[1].position = { +1.f / 2, +1.f / 2, 0.f };
+	cat_walk[2].position = { +1.f / 2, -1.f / 2, 0.f };
+	cat_walk[3].position = { -1.f / 2, -1.f / 2, 0.f };
+	cat_walk[0].texcoord = { 0.f, 1.f }; // Bottom left
+	cat_walk[1].texcoord = { 1.f / 6, 1.f }; // Bottom right
+	cat_walk[2].texcoord = { 1.f / 6, 0.f }; // Top right
+	cat_walk[3].texcoord = { 0.f, 0.f }; // Top left
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_WALK, cat_walk, textured_indices);
 }
 
-void initCatJump(RenderSystem &renderSystem)
+void initCatJump(RenderSystem& renderSystem)
 {
 	std::vector<TexturedVertex> cat_jump(4);
-	cat_jump[0].position = {-1.f / 2, +1.f / 2, 0.f};
-	cat_jump[1].position = {+1.f / 2, +1.f / 2, 0.f};
-	cat_jump[2].position = {+1.f / 2, -1.f / 2, 0.f};
-	cat_jump[3].position = {-1.f / 2, -1.f / 2, 0.f};
-	cat_jump[0].texcoord = {0.f, 1.f}; // Bottom left
-	cat_jump[1].texcoord = {1.f, 1.f}; // Bottom right
-	cat_jump[2].texcoord = {1.f, 0.f}; // Top right
-	cat_jump[3].texcoord = {0.f, 0.f}; // Top left
+	cat_jump[0].position = { -1.f / 2, +1.f / 2, 0.f };
+	cat_jump[1].position = { +1.f / 2, +1.f / 2, 0.f };
+	cat_jump[2].position = { +1.f / 2, -1.f / 2, 0.f };
+	cat_jump[3].position = { -1.f / 2, -1.f / 2, 0.f };
+	cat_jump[0].texcoord = { 0.f, 1.f }; // Bottom left
+	cat_jump[1].texcoord = { 1.f, 1.f }; // Bottom right
+	cat_jump[2].texcoord = { 1.f, 0.f }; // Top right
+	cat_jump[3].texcoord = { 0.f, 0.f }; // Top left
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_JUMP, cat_jump, textured_indices);
 }
 
-void initCatSpin(RenderSystem &renderSystem)
+void initCatSpin(RenderSystem& renderSystem)
 {
 	std::vector<TexturedVertex> cat_spin(4);
-	cat_spin[0].position = {-1.f / 2, +1.f / 2, 0.f};
-	cat_spin[1].position = {+1.f / 2, +1.f / 2, 0.f};
-	cat_spin[2].position = {+1.f / 2, -1.f / 2, 0.f};
-	cat_spin[3].position = {-1.f / 2, -1.f / 2, 0.f};
-	cat_spin[0].texcoord = {0.f, 1.f}; // Bottom left
-	cat_spin[1].texcoord = {0.111f, 1.f}; // Bottom right
-	cat_spin[2].texcoord = {0.111f, 0.f}; // Top right
-	cat_spin[3].texcoord = {0.f, 0.f}; // Top left
+	cat_spin[0].position = { -1.f / 2, +1.f / 2, 0.f };
+	cat_spin[1].position = { +1.f / 2, +1.f / 2, 0.f };
+	cat_spin[2].position = { +1.f / 2, -1.f / 2, 0.f };
+	cat_spin[3].position = { -1.f / 2, -1.f / 2, 0.f };
+	cat_spin[0].texcoord = { 0.f, 1.f }; // Bottom left
+	cat_spin[1].texcoord = { 0.111f, 1.f }; // Bottom right
+	cat_spin[2].texcoord = { 0.111f, 0.f }; // Top right
+	cat_spin[3].texcoord = { 0.f, 0.f }; // Top left
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_SPIN, cat_spin, textured_indices);
+}
+
+void initCatDeath(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> cat_death(4);
+	cat_death[0].position = {-1.f / 2, +1.f / 2, 0.f};
+	cat_death[1].position = {+1.f / 2, +1.f / 2, 0.f};
+	cat_death[2].position = {+1.f / 2, -1.f / 2, 0.f};
+	cat_death[3].position = {-1.f / 2, -1.f / 2, 0.f};
+	cat_death[0].texcoord = {0.f, 1.f}; // Bottom left
+	cat_death[1].texcoord = {1.f, 1.f}; // Bottom right
+	cat_death[2].texcoord = {1.f, 0.f}; // Top right
+	cat_death[3].texcoord = {0.f, 0.f}; // Top left
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::CAT_DEATH, cat_death, textured_indices);
 }
 
 void initEnemyFlyer(RenderSystem &renderSystem)
@@ -135,6 +151,21 @@ void initEnemyBossJump(RenderSystem &renderSystem)
 	enemy_boss_jump[2].texcoord = {1.f, 0.f};
 	enemy_boss_jump[3].texcoord = {0.f, 0.f};
 	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_BOSS_JUMP, enemy_boss_jump, textured_indices);
+}
+
+
+void initEnemyBossDeath(RenderSystem &renderSystem)
+{
+	std::vector<TexturedVertex> enemy_boss_death(4);
+	enemy_boss_death[0].position = {(-1.f / 2) * 1.25, (+1.f / 2) * 1.25, 0.f};
+	enemy_boss_death[1].position = {(+1.f / 2) * 1.25, (+1.f / 2) * 1.25, 0.f};
+	enemy_boss_death[2].position = {(+1.f / 2) * 1.25, (-1.f / 2) * 1.25, 0.f};
+	enemy_boss_death[3].position = {(-1.f / 2) * 1.25, (-1.f / 2) * 1.25, 0.f};
+	enemy_boss_death[0].texcoord = {0.f, 1.f};
+	enemy_boss_death[1].texcoord = {1.f / 18, 1.f};
+	enemy_boss_death[2].texcoord = {1.f / 18, 0.f};
+	enemy_boss_death[3].texcoord = {0.f, 0.f};
+	renderSystem.bindVBOandIBO(GEOMETRY_BUFFER_ID::ENEMY_BOSS_DEATH, enemy_boss_death, textured_indices);
 }
 
 void initEnemyCharger(RenderSystem &renderSystem)

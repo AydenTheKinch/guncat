@@ -4,6 +4,7 @@
 #include "world/world_system.hpp"
 
 
+
 MenuSystem menuSystem;
 
 MenuSystem::MenuSystem() : current_state(GAME_STATE::MAIN_MENU), esc_key_pressed(false) {}
@@ -40,7 +41,33 @@ void MenuSystem::step(GLFWwindow *window, WorldSystem &world, RenderSystem &rend
 	mat3 ortho_projection = RenderSystem::createOrthographicProjection(window_width_px, window_height_px);
 	mat3 inverse_projection = glm::inverse(ortho_projection);
 
+
+	if (current_state == GAME_STATE::GAME_OVER)
+	{
+		// restart game when ENTER is pressed
+		if (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS)
+		{
+			current_state = GAME_STATE::GAMEPLAY;
+		}
+	}
+
+	//// Level select -> gameplay
+	//if (current_state == GAME_STATE::LEVEL_SELECTION)
+	//{
+	//	// Handle mouse input
+	//	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
+	//	{
+	//		// TODO: Figure out how to handle mouse input to a specific button item
+	//		double xpos, ypos;
+	//		glfwGetCursorPos(window, &xpos, &ypos);
+	//		mat3 ortho_projection = RenderSystem::createOrthographicProjection(window_width_px, window_height_px);
+	//		mat3 inverse_projection = glm::inverse(ortho_projection);
+	//		handleMouseInput(window, world, renderer, xpos, ypos, true, inverse_projection);
+	//	}
+	//}
+
 	updateHoverState(renderer, xpos, ypos, inverse_projection);
+
 
 	static bool was_mouse_pressed = false;
 

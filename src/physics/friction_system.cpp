@@ -7,6 +7,7 @@ FrictionSystem friction_system;
 
 void ground_friction(const float elapsed_ms, Motion &motion, Friction &friction)
 {
+
 	float friction_force = friction.ground_friction * elapsed_ms/1000;
 
 	motion.velocity.x -= motion.velocity.x * friction_force;
@@ -32,7 +33,7 @@ void FrictionSystem::step(const float elapsed_ms)
 	Friction &player_friction = registry.frictions.get(registry.players.entities[0]);
 	Animation &animation = registry.animations.get(registry.players.entities[0]);
 
-	if(player_info.is_on_ground)
+	if(player_info.is_on_ground && !player_info.is_dead)
 		ground_friction(elapsed_ms, player_motion, player_friction);
 	else
 		air_friction(elapsed_ms, player_motion, player_friction);
@@ -40,13 +41,18 @@ void FrictionSystem::step(const float elapsed_ms)
 	if (player_motion.velocity.y >= 0)
 	{
 
-		if (player_info.reflect_active)
+		if (player_info.reflect_active && !player_info.is_dead)
 		{
 			animation.type = SPIN;
 		}
-		else if (fabs(player_motion.velocity.x) >= 0.5)
+		else if ((fabs(player_motion.velocity.x) >= 0.5)
+			&& !player_info.is_dead)
 		{
 			animation.type = WALK;
+		}
+		else if (player_info.is_dead)
+		{
+			animation.type = DEATH;
 		}
 		else
 			animation.type = IDLE;

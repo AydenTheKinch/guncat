@@ -16,26 +16,23 @@ enum class GAME_STATE
 	NOTE_3,
 	LEVEL_SELECTION,
 	GAMEPLAY,
+	GAME_OVER,
 	PAUSED
 };
 
 class MenuSystem
 {
 private:
-	
-
 	bool esc_key_pressed;
 
 public:
 	MenuSystem();
-
 	//void step(GLFWwindow *window);
 	GAME_STATE getCurrentState() const;
 	void step(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer);
 	void handleMouseInput(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer, double xpos, double ypos,
 						  bool left_click, const mat3 &inverse_projection);
 	void updateHoverState(RenderSystem &renderer, double xpos, double ypos, const mat3 &inverse_projection);
-
 	GAME_STATE current_state;
 	GAME_STATE previous_state;
 };

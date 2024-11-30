@@ -7,6 +7,11 @@ InvincibilitySystem invincibility_system;
 
 void InvincibilitySystem::step(const float elapsed_ms)
 {
+	if (registry.players.get(registry.players.entities[0]).is_dead)
+	{
+		return;
+	}
+
 	for(Entity e : registry.invincibilityTimers.entities)
 	{
 		InvincibilityTimer &invincibility = registry.invincibilityTimers.get(e);
