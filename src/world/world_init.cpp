@@ -167,6 +167,23 @@ Entity createWeapon(RenderSystem *renderer, vec2 pos, float damage, float rate_o
 	return entity;
 }
 
+std::vector<Entity> createEnemyHealthBar(vec2 pos) 
+{
+	auto inner_entity = Entity();
+	auto outer_entity = Entity();
+
+	registry.motions.emplace(inner_entity, Motion{pos, 0.f, {0.f, 0.f}, {77.f, 6.f}, 0.f});
+	registry.renderRequests.insert(
+		inner_entity, {TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_INNER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	registry.motions.emplace(outer_entity, Motion{pos, 0.f, {0.f, 0.f}, {83.f, 13.f}, 0.f});
+	registry.renderRequests.insert(
+		outer_entity,
+		{TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_OUTER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return {inner_entity, outer_entity};
+}
+
 Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 { 
 	auto entity = Entity();
@@ -182,13 +199,13 @@ Entity createEnemyFlyer(vec2 pos, vec2 left_point, vec2 right_point)
 	Animation &anim = registry.animations.emplace(entity);
 
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
-	
 	registry.deadlys.emplace(entity, Deadly{1});
+
+	auto health_bar_entities = createEnemyHealthBar(pos - vec2{0.f, abs(motion.scale.y) / 2});
 	registry.enemies.emplace(entity,
-							 Enemy{ENEMY_TYPE::FLYER,
-								   random_float(0.f, PATROL_TURN_WAIT),
-								   random_float(0.f, SLIME_SHOOT_COOLDOWN),
-								   false,
+							 Enemy{ENEMY_TYPE::FLYER, random_float(0.f, PATROL_TURN_WAIT),
+								   random_float(0.f, SLIME_SHOOT_COOLDOWN), false, 
+								   health_bar_entities[0], health_bar_entities[1],
 								   33.f,
 								   {0.f, 0.f}});
 	registry.healths.emplace(entity);
@@ -213,17 +230,20 @@ Entity createEnemyBoid(vec2 pos, vec2 left_point, vec2 right_point)
 	Animation &anim = registry.animations.emplace(entity);
 
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
-
 	registry.deadlys.emplace(entity, Deadly{1});
-	registry.enemies.emplace(entity, 
-							 Enemy{ENEMY_TYPE::BOID, 
-								  0.f, 
-								  random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN), 
-								  false, 
-								  35.f, 
-								  {0.f, 0.f}});
 	registry.healths.emplace(entity);
 	registry.boidEnemies.emplace(entity);
+
+	auto health_bar_entities = createEnemyHealthBar(pos - vec2{0.f, abs(motion.scale.y) / 2});
+	registry.enemies.emplace(entity, 
+							 Enemy{ENEMY_TYPE::BOID, 
+							 0.f, 
+							 random_float(0.f, BOID_SLIME_SHOOT_COOLDOWN),
+							 false, 
+							 health_bar_entities[0], 
+							 health_bar_entities[1], 
+							 35.f, 
+							 {0.f, 0.f}});
 	registry.renderRequests.insert(
 		entity, {TEXTURE_ASSET_ID::ENEMY_FLYER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::ENEMY_FLYER});
 
@@ -247,7 +267,10 @@ Entity createEnemyCharger(vec2 pos, vec2 left_point, vec2 right_point)
 	registry.patrolBoxes.emplace(entity, PatrolBox{left_point, right_point});
 
 	registry.deadlys.emplace(entity, Deadly{1});
-	registry.enemies.emplace(entity, Enemy{ENEMY_TYPE::CHARGER, 0.f, 0.f, false, 38.f, {0.f, 10.f}});
+
+	auto health_bar_entities = createEnemyHealthBar(pos - vec2{0.f, abs(motion.scale.y) / 2});
+	registry.enemies.emplace(
+		entity, Enemy{ENEMY_TYPE::CHARGER, 0.f, 0.f, false, health_bar_entities[0], health_bar_entities[1], 38.f, {0.f, 10.f}});
 	registry.healths.emplace(entity);
 	registry.chargerEnemies.emplace(entity);
 	registry.renderRequests.insert(

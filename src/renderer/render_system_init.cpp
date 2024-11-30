@@ -112,6 +112,8 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER_ATTACK] = textures_path("enemy_charger_attack.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_CHARGER_DEATH] = textures_path("enemy_charger_death.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_BULLET] = textures_path("enemy_bullet.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_INNER] = textures_path("enemy_health_inner.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_OUTER] = textures_path("enemy_health_outer.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::RIFLE_IDLE] = textures_path("weapon.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::RIFLE_ATTACK] = textures_path("weapon_fire.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_LONG] = textures_path("player_ammo_bullet.png");

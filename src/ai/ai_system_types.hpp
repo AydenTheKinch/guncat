@@ -4,6 +4,7 @@ enum class ENEMY_TYPE
 	BOID,
 	CHARGER,
 	BOSS,
+	BULLET,
 	ENEMY_TYPE_COUNT
 };
 

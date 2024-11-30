@@ -68,6 +68,10 @@ struct Enemy
 	float turn_timer_s = 0;
 	float shoot_timer_s = 0;
 	bool track_player = false; // track player even if behind enemy after first seen
+
+	// not used by boss
+	Entity health_bar_inner;
+	Entity health_bar_outer;
 	float collision_circle_radius = 0.f; // not used by boss
 	vec2 collision_circle_offset = { 0.f , 0.f };
 };
@@ -481,6 +485,8 @@ enum class TEXTURE_ASSET_ID {
 
 	BOSS_HEALTH_BAR,
 	BOSS_HEALTH_BACKGROUND,
+	ENEMY_HEALTH_BAR_OUTER,
+	ENEMY_HEALTH_BAR_INNER,
   
 	TEXTURE_COUNT
 };

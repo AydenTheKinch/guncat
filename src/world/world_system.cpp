@@ -551,6 +551,33 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		restart_game();
 	}
 
+	// update enemy health bar positions
+	for (auto& entity : registry.enemies.entities)
+	{
+		if (registry.deathTimers.has(entity))
+			continue;
+		
+		auto &enemy = registry.enemies.get(entity);
+		if (enemy.enemy_type == ENEMY_TYPE::BULLET || enemy.enemy_type == ENEMY_TYPE::BOSS)
+			continue;
+
+		auto &motion = registry.motions.get(entity);
+		if (distance(motion.position, registry.motions.get(player).position) > PLAYER_RADIUS)
+			continue;
+
+		auto &inner_bar_motion = registry.motions.get(enemy.health_bar_inner);
+		auto &outer_bar_motion = registry.motions.get(enemy.health_bar_outer);
+		auto &enemy_health = registry.healths.get(entity);
+
+		vec2 pos = motion.position - vec2{0.f, abs(motion.scale.y) / 2};
+
+		outer_bar_motion.position = pos;
+
+		float bar_length = 77.f * (enemy_health.health / 3.f);
+		inner_bar_motion.scale.x = bar_length;
+		inner_bar_motion.position = pos + vec2{-(77.f - bar_length) / 2, 0.f};
+	}
+
 	return true;
 }
 
@@ -833,21 +860,23 @@ void WorldSystem::handle_collisions()
 												   (registry.motions.get(entity).velocity * 0.05f),
 											   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
 											   vec3(0.455, 0.851, 0.365), 4);
-				if (registry.enemies.has(entity_other))
+				auto &enemy = registry.enemies.get(entity_other);
+				if (enemy.enemy_type == ENEMY_TYPE::BOSS)
 				{
-					auto &enemy = registry.enemies.get(entity_other);
+					HUD_system.updateBossHealthBar(health.health, 5);
+				}
+
+				if (health.health <= 0)
+				{
+					addDeathTimer(entity_other);
 					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
 					{
-						HUD_system.updateBossHealthBar(health.health, 5);
+						HUD_system.removeBossHealthBar();
 					}
-
-					if (health.health <= 0)
+					else if (enemy.enemy_type != ENEMY_TYPE::BOSS)
 					{
-						addDeathTimer(entity_other);
-						if (enemy.enemy_type == ENEMY_TYPE::BOSS)
-						{
-							HUD_system.removeBossHealthBar();
-						}
+						registry.remove_all_components_of(enemy.health_bar_inner);
+						registry.remove_all_components_of(enemy.health_bar_outer);
 					}
 				}
 			}
