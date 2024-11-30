@@ -544,7 +544,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	}
 
 	//if player is dead true, press enter to restart
-	if (registry.players.get(player).is_dead && (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS))
+	if (registry.players.has(player) && registry.players.get(player).is_dead && (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS))
 	{
 		restart_game();
 	}

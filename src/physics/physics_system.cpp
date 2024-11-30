@@ -155,6 +155,10 @@ void PhysicsSystem::step(float elapsed_ms)
 	collision_entities.insert(collision_entities.end(), registry.enemyBullets.entities.begin(),
 							  registry.enemyBullets.entities.end());
 
+	// Add grenade entities
+	collision_entities.insert(collision_entities.end(), registry.grenades.entities.begin(),
+							  registry.grenades.entities.end());
+
 
 	for(uint i = 0; i<collision_entities.size(); i++)
 	{
