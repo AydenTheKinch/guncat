@@ -844,6 +844,11 @@ void WorldSystem::handle_collisions()
 				HUD_system.updateHealthHUD(health.health);
 
 				registry.invincibilityTimers.emplace(entity); // default is 500
+
+				if(registry.enemyBullets.has(entity_other))
+				{
+					registry.remove_all_components_of(entity_other);
+				}
 			}
 		}
 		else if(registry.bullets.has(entity))
@@ -918,7 +923,11 @@ void WorldSystem::handle_collisions()
 				{
 					registry.remove_all_components_of(entity_other);
 				}
-				registry.remove_all_components_of(entity);
+
+				if (!registry.players.has(entity_other))
+				{
+					registry.remove_all_components_of(entity);
+				}
 			}
 		}
 		else if (registry.bounces.has(entity))
