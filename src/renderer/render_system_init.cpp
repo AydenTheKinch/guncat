@@ -169,6 +169,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::RESUME_BUTTON] = textures_path("resume_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BACK_BUTTON] = textures_path("back_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::QUIT_BUTTON] = textures_path("quit_button.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::RESTART_BUTTON] = textures_path("restart_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::START_BUTTON_CLICKED] = textures_path("start_button_clicked.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::MENU_BUTTON_CLICKED] = textures_path("menu_button_clicked.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::OPTIONS_BUTTON_CLICKED] = textures_path("options_button_clicked.png");
@@ -177,6 +178,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::QUIT_BUTTON_CLICKED] = textures_path("quit_button_clicked.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::OUTFIT_BUTTON] = textures_path("outfit_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::OUTFIT_BUTTON_CLICKED] = textures_path("outfit_button_clicked.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::RESTART_BUTTON_CLICKED] = textures_path("restart_button_clicked.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LORE_BUTTON] = textures_path("lore_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LORE_BUTTON_CLICKED] = textures_path("lore_button_clicked.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LVL_1_BUTTON_CLICKED] = textures_path("lvl_1_button_clicked.png");

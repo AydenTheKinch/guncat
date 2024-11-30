@@ -111,6 +111,9 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 				case TEXTURE_ASSET_ID::QUIT_BUTTON:
 					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::QUIT_BUTTON_CLICKED];
 					break;
+				case TEXTURE_ASSET_ID::RESTART_BUTTON:
+					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::RESTART_BUTTON_CLICKED];
+					break;
 				case TEXTURE_ASSET_ID::LVL_1_BUTTON:
 					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_1_BUTTON_CLICKED];
 					break;
@@ -572,13 +575,15 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 	else if (state == GAME_STATE::PAUSED)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::PAUSE_MENU, {0, 0}, {window_width_px, window_height_px});
-		Entity resume_button = createButton(TEXTURE_ASSET_ID::RESUME_BUTTON, {0, 0}, {300, 100});
-		Entity lore_button = createButton(TEXTURE_ASSET_ID::LORE_BUTTON, {0, 120}, {300, 100});
-		Entity menu_button = createButton(TEXTURE_ASSET_ID::MENU_BUTTON, {0, 240}, {300, 100});
+		Entity resume_button = createButton(TEXTURE_ASSET_ID::RESUME_BUTTON, {0, -60}, {300, 100});
+		Entity lore_button = createButton(TEXTURE_ASSET_ID::LORE_BUTTON, {0, 180}, {300, 100});
+		Entity restart_button = createButton(TEXTURE_ASSET_ID::RESTART_BUTTON, {0, 60}, {300, 100});
+		Entity menu_button = createButton(TEXTURE_ASSET_ID::MENU_BUTTON, {0, 300}, {300, 100});
 
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(resume_button);
 		cached_entities[state].push_back(lore_button);
+		cached_entities[state].push_back(restart_button);
 		cached_entities[state].push_back(menu_button);
 		// std::cout << "Pause menu created: " << menu_entity << std::endl;
 		

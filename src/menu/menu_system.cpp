@@ -165,6 +165,10 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 						case TEXTURE_ASSET_ID::QUIT_BUTTON:
 							glfwSetWindowShouldClose(window, GLFW_TRUE);
 							break;
+						case TEXTURE_ASSET_ID::RESTART_BUTTON:
+							world.restart_game();
+							current_state = GAME_STATE::GAMEPLAY;
+							break;
 						case TEXTURE_ASSET_ID::LVL_1_BUTTON:
 							//std::cout << "Level 1 selected!" << std::endl;
 							world.swap_level(0);

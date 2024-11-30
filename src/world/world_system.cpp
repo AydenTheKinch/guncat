@@ -1013,13 +1013,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	playerInputSystem.processKeyInput(player, motion, key, action, window);
   
 	// Resetting game
-	if (action == GLFW_RELEASE && key == GLFW_KEY_R) 
-	{
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
+	//if (action == GLFW_RELEASE && key == GLFW_KEY_R) 
+	//{
+	//	int w, h;
+	//	glfwGetWindowSize(window, &w, &h);
 
-        restart_game();
-	}
+ //       restart_game();
+	//}
 
 	// Debugging
 	if (key == GLFW_KEY_L && action == GLFW_PRESS)
