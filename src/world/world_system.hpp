@@ -61,6 +61,7 @@ public:
 	Skin selected_skin;
 
 	void updateMusic();
+	void addDeathTimer(Entity entity);
 
 private:
 	// Input callback functions
@@ -68,7 +69,7 @@ private:
 	void on_mouse_input(int button, int action, int mod);
 	void on_mouse_move(vec2 pos);
 
-	void addDeathTimer(Entity entity);
+	
 
 	// place entites in world at game start
 	// void create_world();

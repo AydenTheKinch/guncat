@@ -112,7 +112,7 @@ void HUD_System::updateBossHealthBar(int current_health, int max_health)
 
 		// Calculate new width based on current health
 		float max_width = 1080.0f; // Initial width
-		float health_percentage = (float)current_health / max_health; // Normalize health
+		float health_percentage = fmax((float)current_health / max_health, 0); // Normalize health
 		motion.scale.x = max_width * health_percentage; // Scale width
 	}
 }

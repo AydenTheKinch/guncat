@@ -2,6 +2,8 @@
 #include "engine/tiny_ecs_registry.hpp"
 #include <SDL.h>
 #include <SDL_mixer.h>
+#include "world/world_system.hpp"
+
 class WeaponSystem
 {
 public:
@@ -24,7 +26,7 @@ public:
 
 	void reload_weapon();
 
-	void step(float elapsed_ms);
+	void step(float elapsed_ms, WorldSystem &world);
 
 	std::vector<Entity> available_weapons;
 

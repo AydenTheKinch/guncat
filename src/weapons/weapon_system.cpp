@@ -151,7 +151,7 @@ void WeaponSystem::reload_weapon()
 
 }
 
-void WeaponSystem::step(float elapsed_ms)
+void WeaponSystem::step(float elapsed_ms, WorldSystem &world)
 {
 
 	Weapon &weapon = registry.weapons.get(equipped_weapon);
@@ -278,9 +278,26 @@ void WeaponSystem::step(float elapsed_ms)
 					{
 						HUD_system.updateBossHealthBar(enemy_health.health, 5);
 					}
+					else if (enemy_info.enemy_type == ENEMY_TYPE::BULLET)
+					{
+						continue;
+					}
 					if (enemy_health.health <= 0)
 					{
-						registry.remove_all_components_of(enemy);
+						auto &anim = registry.animations.get(enemy);
+						anim.type = DEATH;
+
+						world.addDeathTimer(enemy);
+						if (enemy_info.enemy_type == ENEMY_TYPE::BOSS)
+						{
+							HUD_system.removeBossHealthBar();
+						}
+						else if (enemy_info.enemy_type != ENEMY_TYPE::BOSS)
+						{
+							registry.remove_all_components_of(enemy_info.health_bar_inner);
+							registry.remove_all_components_of(enemy_info.health_bar_outer);
+						}
+						//registry.remove_all_components_of(enemy); // TODO: need this to clean up dead entities
 					}
 				}
 			}

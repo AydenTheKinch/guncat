@@ -873,7 +873,7 @@ void WorldSystem::handle_collisions()
 					{
 						HUD_system.removeBossHealthBar();
 					}
-					else if (enemy.enemy_type != ENEMY_TYPE::BOSS)
+					else if (enemy.enemy_type != ENEMY_TYPE::BOSS && enemy.enemy_type != ENEMY_TYPE::BULLET)
 					{
 						registry.remove_all_components_of(enemy.health_bar_inner);
 						registry.remove_all_components_of(enemy.health_bar_outer);

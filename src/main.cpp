@@ -124,7 +124,7 @@ int main()
 			cameras.step(elapsed_ms);
 			physics.step(elapsed_ms);
 			friction_system.step(elapsed_ms);
-			weapon_system.step(elapsed_ms);
+			weapon_system.step(elapsed_ms, world);
 			weapon_system.updateWeaponPosition(weapon_system.get_equipped_weapon(), registry.players.entities[0]);
 			world.handle_collisions();
 			invincibility_system.step(elapsed_ms);
