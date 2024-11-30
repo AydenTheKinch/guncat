@@ -452,6 +452,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	if (player_motion.position.y > level_height || player_motion.position.y < 0)
 	{
 		restart_game();
+		return false;
 	}
 
 	registry.opacities.clear();
@@ -475,6 +476,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (registry.level_out.has(entity))
 			{
 				swap_level(registry.level_out.get(entity).level_index);
+				return false;
 			}			
 		}
 	}
