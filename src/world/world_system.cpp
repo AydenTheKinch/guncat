@@ -779,6 +779,14 @@ void WorldSystem::handle_collisions()
 		if (registry.players.has(entity)) {
 
 			Motion &motion = registry.motions.get(entity);
+
+			if (registry.endGameTriggers.has(entity_other))
+			{
+				// Player interacts with the end game trigger
+				menuSystem.current_state = GAME_STATE::THE_END;
+				std::cout << "The player has reached the end!" << std::endl;
+			}
+
 			if (registry.obstacles.has(entity_other))
 			{
 				Motion &motion = registry.motions.get(entity);
@@ -823,9 +831,12 @@ void WorldSystem::handle_collisions()
 
 				Health &health = registry.healths.get(entity);
 				health.health -= registry.deadlys.get(entity_other).damage;
+				// Update health UI WITH new health value
+				HUD_system.updateHealthHUD(health.health);
 
 				if(health.health <= 0)
 				{
+					HUD_system.updateHealthHUD(0);
 					disable_input = true;
 					player_info.is_dead = true;
 					//restart_game();
@@ -840,8 +851,7 @@ void WorldSystem::handle_collisions()
 					}
 				}
 
-				// Update health UI WITH new health value
-				HUD_system.updateHealthHUD(health.health);
+				
 
 				registry.invincibilityTimers.emplace(entity); // default is 500
 
@@ -877,6 +887,12 @@ void WorldSystem::handle_collisions()
 					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
 					{
 						HUD_system.removeBossHealthBar();
+						if (registry.endGameTriggers.entities.empty())
+						{
+							// Create an EndGameTrigger entity at the boss's position
+							vec2 boss_position = registry.motions.get(entity_other).position;
+							createEndGameTrigger(boss_position);
+						}
 					}
 					else if (enemy.enemy_type != ENEMY_TYPE::BOSS && enemy.enemy_type != ENEMY_TYPE::BULLET)
 					{
@@ -1175,5 +1191,17 @@ void WorldSystem::updateMusic()
 		// Update the previous_skin tracker
 		previous_skin = selected_skin;
   }
+}
+
+Entity WorldSystem::createEndGameTrigger(vec2 position)
+{
+	Entity end_trigger = Entity();
+	Motion &motion = registry.motions.emplace(end_trigger);
+	motion.position = position;
+	motion.scale = {192.f, 192.f};
+	registry.renderRequests.insert(
+		end_trigger, {TEXTURE_ASSET_ID::END_GAME_TRIGGER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	registry.endGameTriggers.emplace(end_trigger);
+	return end_trigger;
 }
 

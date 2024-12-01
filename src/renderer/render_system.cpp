@@ -511,7 +511,19 @@ void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 	{
 		for (Entity entity : cached_entities[current_state])
 		{
-			drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float, 0);
+			//drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float, 0);
+			//  Update position dynamically based on Motion component
+			if (registry.motions.has(entity))
+			{
+				Motion &motion = registry.motions.get(entity);
+				drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float,
+								 motion.position.y); // Use Motion for y-position
+			}
+			else
+			{
+				// Draw without motion if not applicable
+				drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float, 0);
+			}
 		}
 	}
 	else
@@ -703,6 +715,13 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(note3_menu);
 		cached_entities[state].push_back(close_button);
+	}
+	else if (state == GAME_STATE::THE_END)
+	{
+		Entity credit_entity = createMenu(TEXTURE_ASSET_ID::CREDIT_LIST, {0, 1400}, {1280, 2000});
+		cached_entities[state].push_back(credit_entity);
+		menuSystem.credits_entity = credit_entity;
+		std::cout << "Credits entity created: " << credit_entity << std::endl;
 	}
 }
 

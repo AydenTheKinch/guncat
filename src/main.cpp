@@ -98,7 +98,7 @@ int main()
 		elapsed_ms = static_cast<float>(tick_too_long) * MAX_TICK_MS + static_cast<float>(!tick_too_long) * elapsed_ms;
 
 		// Render the menu first before starting the game steps
-		menuSystem.step(window, world, renderer);
+		menuSystem.step(elapsed_ms,window, world, renderer);
 
 		if(elapsed_ms_capper < MAX_TICK_MS)
 		{
@@ -136,6 +136,11 @@ int main()
 				cleanup.cleanup();
 				buffered_elapsed_ms = 0;
 			}
+		}
+		if (menuSystem.getCurrentState() == GAME_STATE::THE_END)
+		{
+			menuSystem.step(elapsed_ms, window, world, renderer);
+			renderer.draw(menuSystem.getCurrentState(), elapsed_ms, world);
 		}
 
 		// Note, render now takes the elapsed time for animation purposes

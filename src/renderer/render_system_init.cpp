@@ -217,6 +217,8 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::RELOADED_TEXT] = textures_path("reloaded_text.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BAR] = textures_path("boss_health_bar_inner.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BACKGROUND] = textures_path("boss_health_bar.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::END_GAME_TRIGGER] = textures_path("end_door.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::CREDIT_LIST] = textures_path("credit_list.png");
 
 
 

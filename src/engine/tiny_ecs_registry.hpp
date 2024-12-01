@@ -53,6 +53,7 @@ public:
 	ComponentContainer<Bounce> bounces;
 	ComponentContainer<Explosive> explosives;
 	ComponentContainer<AlphaBox> alpha_box;
+	ComponentContainer<EndGameTrigger> endGameTriggers;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -100,6 +101,7 @@ public:
 		registry_list.push_back(&explosives);
 		registry_list.push_back(&alpha_box);
 		registry_list.push_back(&tbox);
+		registry_list.push_back(&endGameTriggers);
 	}
 
 	void clear_all_components() {

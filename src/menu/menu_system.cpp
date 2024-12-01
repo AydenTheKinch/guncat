@@ -11,8 +11,10 @@ MenuSystem::MenuSystem() : current_state(GAME_STATE::MAIN_MENU), esc_key_pressed
 
 GAME_STATE MenuSystem::getCurrentState() const { return current_state; }
 
-void MenuSystem::step(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer)
+void MenuSystem::step(float elapsed_ms, GLFWwindow *window, WorldSystem &world, RenderSystem &renderer)
 {
+	static float scroll_speed = 0.085f;
+
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 	{
 		if (!esc_key_pressed)
@@ -29,11 +31,22 @@ void MenuSystem::step(GLFWwindow *window, WorldSystem &world, RenderSystem &rend
 				current_state = GAME_STATE::GAMEPLAY;
 				std::cout << "Game Resumed" << std::endl;
 			}
+			else if (current_state == GAME_STATE::THE_END)
+			{
+				scroll_speed = 1.0f; // set faster speed
+				std::cout << "Speed increased to 1!" << std::endl;
+			}
 		}
 	}
 	else
 	{
 		esc_key_pressed = false;
+
+		// reset if esc is released
+		if (current_state == GAME_STATE::THE_END)
+		{
+			scroll_speed = 0.085f;
+		}
 	}
 
 	double xpos, ypos;
@@ -51,23 +64,7 @@ void MenuSystem::step(GLFWwindow *window, WorldSystem &world, RenderSystem &rend
 		}
 	}
 
-	//// Level select -> gameplay
-	//if (current_state == GAME_STATE::LEVEL_SELECTION)
-	//{
-	//	// Handle mouse input
-	//	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
-	//	{
-	//		// TODO: Figure out how to handle mouse input to a specific button item
-	//		double xpos, ypos;
-	//		glfwGetCursorPos(window, &xpos, &ypos);
-	//		mat3 ortho_projection = RenderSystem::createOrthographicProjection(window_width_px, window_height_px);
-	//		mat3 inverse_projection = glm::inverse(ortho_projection);
-	//		handleMouseInput(window, world, renderer, xpos, ypos, true, inverse_projection);
-	//	}
-	//}
-
 	updateHoverState(renderer, xpos, ypos, inverse_projection);
-
 
 	static bool was_mouse_pressed = false;
 
@@ -82,8 +79,25 @@ void MenuSystem::step(GLFWwindow *window, WorldSystem &world, RenderSystem &rend
 		handleMouseInput(window, world, renderer, xpos, ypos, true, inverse_projection);
 		}
 		was_mouse_pressed = is_mouse_pressed;
-	}
 
+		if (current_state == GAME_STATE::THE_END)
+		{
+			if (credits_entity != Entity() && registry.motions.has(credits_entity))
+			{
+				Motion &motion = registry.motions.get(credits_entity);
+
+				// Scroll the credits upwards
+				motion.position.y -= scroll_speed * elapsed_ms; // Moving upward
+
+				if (motion.position.y + motion.scale.y / 2 <= -window_height_px / 2)
+				{
+					current_state = GAME_STATE::MAIN_MENU;
+					std::cout << "Credits finished. Returning to Main Menu." << std::endl;
+				}
+			}
+		}
+
+	}
 }
 
 void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer, double xpos,
@@ -134,7 +148,6 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							registry.buttons.get(other_entity).selected = false;
 						}
 					}
-
 						// Handle button actions
 						TEXTURE_ASSET_ID texture_id = registry.renderRequests.get(entity).used_texture;
 						switch (texture_id)
@@ -144,6 +157,8 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							break;
 						case TEXTURE_ASSET_ID::START_BUTTON:
 							current_state = GAME_STATE::LEVEL_SELECTION;
+							//for debug purposes
+							//current_state = GAME_STATE::THE_END;
 							break;
 						case TEXTURE_ASSET_ID::OPTIONS_BUTTON:
 							current_state = GAME_STATE::OPTIONS;

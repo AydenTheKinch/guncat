@@ -63,6 +63,8 @@ public:
 	void updateMusic();
 	void addDeathTimer(Entity entity);
 
+	Entity createEndGameTrigger(vec2 position);
+
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);

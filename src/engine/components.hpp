@@ -340,6 +340,11 @@ struct SpinCoolDown
 	float cooldown_duration = 500.0f;
 };
 
+// for end credit scene
+struct EndGameTrigger
+{
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -489,6 +494,9 @@ enum class TEXTURE_ASSET_ID {
 	BOSS_HEALTH_BACKGROUND,
 	ENEMY_HEALTH_BAR_OUTER,
 	ENEMY_HEALTH_BAR_INNER,
+
+	END_GAME_TRIGGER,
+	CREDIT_LIST,
   
 	TEXTURE_COUNT
 };
