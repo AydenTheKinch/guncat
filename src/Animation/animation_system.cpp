@@ -284,8 +284,8 @@ void AnimationSystem::handlePlayerAnimation(Entity entity, float elapsed_ms, int
 void AnimationSystem::handleEnemyAnimation(Entity entity, float elapsed_ms, int &frame_current, GLfloat &frame_width)
 {
 	// enemy bullets do not have animation
-	if (registry.enemyBullets.has(entity))
-		return;
+	//if (registry.enemyBullets.has(entity))
+	//	return;
 	
 	auto &enemy = registry.enemies.get(entity);
 	auto &animation = registry.animations.get(entity);	

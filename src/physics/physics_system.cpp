@@ -113,12 +113,12 @@ bool enemyCircleCollision(Entity enemy_entity, Entity other_entity, const Motion
 	}
 
 	// check what enemy type
-	if (registry.enemyBullets.has(enemy_entity))
+	/* if (registry.enemyBullets.has(enemy_entity))
 	{
 		enemy_radius = 53.f / 2;
 		enemy_offset = {0.f, 0.f};
 	}
-	else if (registry.bossEnemies.has(enemy_entity))
+	else*/ if (registry.bossEnemies.has(enemy_entity))
 	{
 		BossEnemy &bossEnemy = registry.bossEnemies.get(enemy_entity);
 		Animation &animation = registry.animations.get(enemy_entity);

@@ -13,7 +13,6 @@
 #include <cstdlib>    // For rand and srand
 #include <ctime>      // For seeding random numbers
 
-
 #include "weapons/bullet_system.hpp"
 #include "physics/physics_system.hpp"
 #include "weapons/weapon_system.hpp"
@@ -455,7 +454,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		return false;
 	}
 
-	registry.opacities.clear();
+
+	// since world goes first this should be overwritten by invincibilty system
+	auto &opacity = registry.opacities.get(player);
+	opacity = 1.0;
 
 	//generate new level if player touches level exit
 	for (Entity entity : registry.tbox.entities) {
@@ -471,7 +473,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		if (player_y > lbox_top && player_y < lbox_bottom && player_x > lbox_left && player_x < lbox_right) {
 			if (registry.alpha_box.has(entity))
 			{
-				registry.opacities.emplace(player, 0.5);
+				opacity = 0.5;
 			}
 			if (registry.level_out.has(entity))
 			{
@@ -865,21 +867,25 @@ void WorldSystem::handle_collisions()
 		{
 			if (registry.deadlys.has(entity_other) || registry.obstacles.has(entity_other))
 			{
-
-			if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
-			{
-				Health &health = registry.healths.get(entity_other);
-				health.health -= registry.bullets.get(entity).damage;
-
-				ParticleSystem::spawnParticles(registry.motions.get(entity).position +
-												   (registry.motions.get(entity).velocity * 0.05f),
-											   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
-											   vec3(0.455, 0.851, 0.365), 4);
-				auto &enemy = registry.enemies.get(entity_other);
-				if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+				if (registry.deadlys.has(entity_other) && registry.healths.has(entity_other))
 				{
-					HUD_system.updateBossHealthBar(health.health, 5);
-				}
+					Health &health = registry.healths.get(entity_other);
+					health.health -= registry.bullets.get(entity).damage;
+
+					ParticleSystem::spawnParticles(registry.motions.get(entity).position +
+													   (registry.motions.get(entity).velocity * 0.05f),
+												   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
+												   vec3(0.455, 0.851, 0.365), 4);
+					if (!registry.enemies.has(entity_other))
+					{
+						registry.remove_all_components_of(entity);
+						continue;
+					}
+					auto &enemy = registry.enemies.get(entity_other);
+					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+					{
+						HUD_system.updateBossHealthBar(health.health, 5);
+					}
 
 				if (health.health <= 0)
 				{
@@ -912,11 +918,16 @@ void WorldSystem::handle_collisions()
 			{
 				if (registry.enemies.has(entity_other) && registry.healths.has(entity_other))
 				{
+					auto &enemy = registry.enemies.get(entity_other);
 					Health &enemy_health = registry.healths.get(entity_other);
 					enemy_health.health -= 1;
 
 					if (enemy_health.health <= 0)
-						registry.remove_all_components_of(entity_other);
+					{
+						addDeathTimer(entity_other);
+						registry.remove_all_components_of(enemy.health_bar_inner);
+						registry.remove_all_components_of(enemy.health_bar_outer);
+					}
 
 					registry.remove_all_components_of(entity);
 				}
