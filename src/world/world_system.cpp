@@ -232,7 +232,7 @@ std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getAlphaBox(const ldtk::L
 		{
 			for (const auto &entity_ref : layer.getEntitiesByName("Alpha_Box"))
 			{
-				std::cout << "loading exit box" << std::endl;
+				std::cout << "loading alpha box" << std::endl;
 				const auto &entity = entity_ref.get();
 				// Extract the position using __worldX and __worldY attributes
 				auto pos = entity.getPosition();
@@ -249,6 +249,36 @@ std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getAlphaBox(const ldtk::L
 		}
 	}
 	return alpha_boxes;
+}
+
+
+// load kill box
+std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getKillBox(const ldtk::Level *level)
+{
+	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> kill_boxes;
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Kill_Box"))
+		{
+			for (const auto &entity_ref : layer.getEntitiesByName("Kill_Box"))
+			{
+				std::cout << "loading kill box" << std::endl;
+				const auto &entity = entity_ref.get();
+				// Extract the position using __worldX and __worldY attributes
+				auto pos = entity.getPosition();
+				auto width = entity.getSize().x; // get size
+				auto height = entity.getSize().y;
+
+				// -32px to align with background
+				vec2 topLeft{pos.x - 32.f, pos.y - 32.f};
+				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};
+
+				int damage = entity.getField<int>("damage").value();
+				kill_boxes.push_back(std::make_tuple(damage, std::make_tuple(topLeft, bottomRight)));
+			}
+		}
+	}
+	return kill_boxes;
 }
 
 ////////////////////// Load LDtk level data///////////////////////////
@@ -459,7 +489,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	auto &opacity = registry.opacities.get(player);
 	opacity = 1.0;
 
-	//generate new level if player touches level exit
+	//do something if player touches trigger box
 	for (Entity entity : registry.tbox.entities) {
 		const auto tbox = registry.tbox.get(entity);
 		float player_y = player_motion.position.y;
@@ -474,6 +504,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (registry.alpha_box.has(entity))
 			{
 				opacity = 0.5;
+			}
+			if (registry.deadlys.has(entity))
+			{
+				registry.collisions.emplace_with_duplicates(entity, player);
+				registry.collisions.emplace_with_duplicates(player, entity);
 			}
 			if (registry.level_out.has(entity))
 			{
@@ -678,7 +713,6 @@ void WorldSystem::restart_game() {
 	}
 
 	//create level out
-
 	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> levelExits = getLevelExits(level);
 
 	for (const auto &levelExit : levelExits) 
@@ -687,13 +721,21 @@ void WorldSystem::restart_game() {
 	}
 
 	//create alpha boxes
-
 	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> alphaBoxes = getAlphaBox(level);
 
-	for (const auto &alphaBoxes : alphaBoxes)
+	for (const auto &alphaBox : alphaBoxes)
 	{
-		createAlphaBox(std::get<0>(alphaBoxes), std::get<0>(std::get<1>(alphaBoxes)),
-						std::get<1>(std::get<1>(alphaBoxes)));
+		createAlphaBox(std::get<0>(alphaBox), std::get<0>(std::get<1>(alphaBox)),
+						std::get<1>(std::get<1>(alphaBox)));
+	}
+
+	// create kill boxes
+	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> killBoxes = getKillBox(level);
+
+	for (const auto &killBox : killBoxes)
+	{
+		createKillBox(std::get<0>(killBox), std::get<0>(std::get<1>(killBox)),
+					   std::get<1>(std::get<1>(killBox)));
 	}
 
 	// Initialize UI with health and bullet counts

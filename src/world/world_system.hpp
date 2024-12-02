@@ -77,8 +77,6 @@ private:
 	// void create_world();
 	void create_world(const ldtk::Layer *layer);
 
-
-
 	// swap to new level
 	// void swap_level(int level_index);
 
@@ -121,5 +119,5 @@ private:
 
 	std::string project_path = ldtk_path("GunCat.ldtk");
 
-	std::vector<std::string> level_names = {"Level_0", "Level_1", "Level_2"};
+	std::vector<std::string> level_names = {"Level_0", "Level_1", "Level_2", "Level_3"};
 };

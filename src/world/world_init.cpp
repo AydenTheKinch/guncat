@@ -346,6 +346,16 @@ Entity createAlphaBox(float opacity, vec2 left_point, vec2 right_point)
 	return entity;
 }
 
+Entity createKillBox(int damage, vec2 left_point, vec2 right_point)
+{
+	auto entity = Entity();
+
+	registry.deadlys.emplace(entity, Deadly{damage});
+	registry.tbox.emplace(entity, TriggerBox{left_point, right_point});
+
+	return entity;
+}
+
 Entity createText(RenderSystem *render, std::string info, vec2 pos, float scale, vec3 color)
 {
 	auto entity = Entity();
