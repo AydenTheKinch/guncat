@@ -161,6 +161,12 @@ void WeaponSystem::step(float elapsed_ms, WorldSystem &world)
 {
 	for(auto it = reloaded_text_entities.begin(); it != reloaded_text_entities.end();)
 	{
+		if(!registry.motions.has(static_cast<Entity>(*it)))
+		{
+			it = reloaded_text_entities.erase(it);
+			continue;
+		}
+
 		Entity reloaded_text_entity = static_cast<Entity>(*it);
 		Motion &reloaded_text_motion = registry.motions.get(reloaded_text_entity);
 		reloaded_text_motion.position = registry.motions.get(equipped_weapon).position + reloaded_text_offset;
