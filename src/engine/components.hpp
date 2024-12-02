@@ -105,6 +105,10 @@ struct EnemyBullet
 	bool reflected = false;
 };
 
+struct EnemyHealthBar
+{
+};
+
 // anything that counts as a wall
 struct Obstacle
 {

@@ -11,6 +11,7 @@ class ECSRegistry
 
 public:
 	// Manually created list of all components this game has
+	ComponentContainer<EnemyHealthBar> enemyHealthBars;
 	ComponentContainer<BossEnemy> bossEnemies;
 	ComponentContainer<BOIDEnemy> boidEnemies;
 	ComponentContainer<FlyerEnemy> flyerEnemies;
@@ -58,6 +59,7 @@ public:
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
+		registry_list.push_back(&enemyHealthBars);
 		registry_list.push_back(&bossEnemies);
 		registry_list.push_back(&boidEnemies);
 		registry_list.push_back(&flyerEnemies);

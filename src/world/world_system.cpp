@@ -527,7 +527,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	float line_width = 4.0f;
 	if (debugging.in_debug_mode)
 	{
-		for (Entity &entity : registry.deadlys.entities)
+		for (Entity &entity : registry.enemies.entities)
 		{
 			Motion &motion = registry.motions.get(entity);
 			float height = abs(motion.scale.y);
@@ -1013,7 +1013,7 @@ void WorldSystem::handle_collisions()
 			{
 				// non reflected bullet -- normal
 				if (registry.enemies.has(entity_other) || registry.enemyBullets.has(entity_other) ||
-					registry.weapons.has(entity_other))
+					registry.weapons.has(entity_other) || registry.enemyHealthBars.has(entity_other))
 				{
 					continue;
 				}

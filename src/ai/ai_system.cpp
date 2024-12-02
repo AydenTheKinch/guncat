@@ -603,16 +603,19 @@ void boidUpdate(float elapsed_s, Entity boid, Entity player, vec2 target_positio
 	limit_velocity(new_velocity);
 	boid_velocity = new_velocity;
 	
-	
 	vec2 &player_position = registry.motions.get(player).position;
-	// shoot at player
-	float &shoot_timer = registry.enemies.get(boid).shoot_timer_s;
-	shoot_timer += elapsed_s;
-	if (registry.enemyBullets.entities.size() < MAX_BOID_COUNT && shoot_timer > BOID_SLIME_SHOOT_COOLDOWN)
+
+	if (player_detected)
 	{
-		vec2 direction = normalize(player_position - boid_position);
-		spawnSlimeBullet(boid_position, direction * SLIME_BULLET_SPEED, 1);
-		shoot_timer = 0.f;
+		// shoot at player
+		float &shoot_timer = registry.enemies.get(boid).shoot_timer_s;
+		shoot_timer += elapsed_s;
+		if (registry.enemyBullets.entities.size() < MAX_BOID_COUNT && shoot_timer > BOID_SLIME_SHOOT_COOLDOWN)
+		{
+			vec2 direction = normalize(player_position - boid_position);
+			spawnSlimeBullet(boid_position, direction * SLIME_BULLET_SPEED, 1);
+			shoot_timer = 0.f;
+		}
 	}
 
 	// set facing direction of boid
@@ -791,6 +794,13 @@ void AISystem::step(float elapsed_ms)
 
 	for (Entity boid : registry.boidEnemies.entities)
 	{
+		Motion &boid_motion = registry.motions.get(boid);
+		if (distance(player_position, boid_motion.position) > PLAYER_RADIUS)
+		{
+			boid_motion.velocity = {0.f, 0.f};
+			continue;
+		}
+		
 		vec2 swarm_target = player_position;
 		if (defense_boid_num > 0)
 		{

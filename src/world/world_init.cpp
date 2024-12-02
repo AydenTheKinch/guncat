@@ -175,11 +175,13 @@ std::vector<Entity> createEnemyHealthBar(vec2 pos)
 	registry.motions.emplace(inner_entity, Motion{pos, 0.f, {0.f, 0.f}, {77.f, 6.f}, 0.f});
 	registry.renderRequests.insert(
 		inner_entity, {TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_INNER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	registry.enemyHealthBars.emplace(inner_entity);
 
 	registry.motions.emplace(outer_entity, Motion{pos, 0.f, {0.f, 0.f}, {83.f, 13.f}, 0.f});
 	registry.renderRequests.insert(
 		outer_entity,
 		{TEXTURE_ASSET_ID::ENEMY_HEALTH_BAR_OUTER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+	registry.enemyHealthBars.emplace(outer_entity);
 
 	return {inner_entity, outer_entity};
 }

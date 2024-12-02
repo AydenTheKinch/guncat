@@ -26252,8 +26252,8 @@
 							"__tile": null,
 							"__smartColor": "#EAD4AA",
 							"iid": "bbdb3030-9b00-11ef-ae9d-ebec266e2b91",
-							"width": 2048,
-							"height": 320,
+							"width": 2112,
+							"height": 256,
 							"defUid": 14,
 							"px": [1088,1024],
 							"fieldInstances": [{ "__identifier": "Enemy_Patrol_Box_id", "__type": "Int", "__value": 2, "__tile": null, "defUid": 15, "realEditorValues": [{ "id": "V_Int", "params": [2] }] }]
