@@ -210,6 +210,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::NOTE_1_ICON_SELECTED] = textures_path("note_1_icon_selected.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::NOTE_2_ICON_SELECTED] = textures_path("note_2_icon_selected.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::NOTE_3_ICON_SELECTED] = textures_path("note_3_icon_selected.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::NOTE_PICKUP] = textures_path("note_icon_no_outline.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CLOSE] = textures_path("close_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::CLOSE_SELECTED] = textures_path("close_button_selected.png");
 

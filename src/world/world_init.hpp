@@ -24,6 +24,8 @@ const float WALL_BB_WIDTH = (1024.f / 4) * 1.25;
 const float WALL_BB_HEIGHT = 1024.f * 1.25;
 const float GRENADE_BB_WIDTH = 50.f;
 const float GRENADE_BB_HEIGHT = 50.f;
+const float LORE_BB_WIDTH = 80.f;
+const float LORE_BB_HEIGHT = 80.f;
 
 enum class ObstacleType
 {
@@ -73,3 +75,7 @@ Entity createAlphaBox(float alpha, vec2 left_point, vec2 right_point);
 Entity createKillBox(int damage, vec2 left_point, vec2 right_point);
 
 Entity createText(std::string info, vec2 pos, float scale, vec3 color);
+
+Entity createLore(RenderSystem *renderer, vec2 pos, COLLECTABLE_TYPE type);
+
+Entity createCollectableLauncher(RenderSystem *renderer, vec2 pos, COLLECTABLE_TYPE type);

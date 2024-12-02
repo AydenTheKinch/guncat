@@ -372,3 +372,46 @@ Entity createText(std::string info, vec2 pos, float scale, vec3 color)
 
 	return entity;
 }
+
+Entity createCollectableLauncher(RenderSystem *renderer, vec2 pos, COLLECTABLE_TYPE type)
+{
+	auto entity = Entity();
+
+	//// Store a reference to the potentially re-used mesh object
+	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	//registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = vec2{WEAPON_BB_WIDTH, WEAPON_BB_HEIGHT};
+
+	registry.collectables.insert(entity, Collectable{type});
+
+	registry.renderRequests.insert(entity,
+								   {TEXTURE_ASSET_ID::GRENADE_LAUNCHER_IDLE, EFFECT_ASSET_ID::TEXTURED,
+									GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity createLore(RenderSystem* renderer, vec2 pos, COLLECTABLE_TYPE type) 
+{
+	auto entity = Entity();
+
+	//// Store a reference to the potentially re-used mesh object
+	//Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	//registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = vec2{LORE_BB_WIDTH, LORE_BB_HEIGHT};
+
+	registry.collectables.insert(entity, Collectable{type});
+
+	registry.renderRequests.insert(
+		entity, {TEXTURE_ASSET_ID::NOTE_PICKUP, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}

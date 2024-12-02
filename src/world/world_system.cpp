@@ -81,6 +81,30 @@ vec2 getPlayerPosition(const ldtk::Level *level)
 	return {100, window_height_px - 400}; // Default if Player is not found
 }
 
+// Load collectable spawns
+std::vector<std::tuple<COLLECTABLE_TYPE, vec2>> getCollectablePos(const ldtk::Level *level)
+{
+	std::vector<std::tuple<COLLECTABLE_TYPE, vec2>> collectables; // This is the output vector
+
+	for (const auto &layer : level->allLayers())
+	{
+		if (layer.getName() == "Entities" && layer.hasEntity("Collectable"))
+		{
+			const auto &entities = layer.getEntitiesByName("Collectable");
+			for (const auto &collectable_ref : entities) 
+			{
+				const auto &entity = collectable_ref.get();
+				auto pos_ref = entity.getPosition();
+				vec2 pos = {pos_ref.x, pos_ref.y};
+				int type = entity.getField<int>("type").value_or(-1); 
+				collectables.push_back(std::make_tuple((COLLECTABLE_TYPE)type, pos));
+			}
+		}
+	}
+
+	return collectables; // Ensure you return the populated vector
+}
+
 // load enemy position and corresponding patrol boxes
 // tuple (patrol_box, list of tuple(enemy type, enemy position))
 std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tuple<ENEMY_TYPE, vec2>>>> getEnemySpawnData(const ldtk::Level *level)
@@ -256,9 +280,9 @@ std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getAlphaBox(const ldtk::L
 
 
 // load kill box
-std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getKillBox(const ldtk::Level *level)
+std::vector<std::tuple<int, std::tuple<vec2, vec2>>> getKillBox(const ldtk::Level *level)
 {
-	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> kill_boxes;
+	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> kill_boxes;
 	for (const auto &layer : level->allLayers())
 	{
 		if (layer.getName() == "Entities" && layer.hasEntity("Kill_Box"))
@@ -283,6 +307,36 @@ std::vector<std::tuple<float, std::tuple<vec2, vec2>>> getKillBox(const ldtk::Le
 	}
 	return kill_boxes;
 }
+
+//// load pickup box
+//std::vector<std::tuple<int, std::tuple<vec2, vec2>>> getPickupBox(const ldtk::Level *level)
+//{
+//	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> pickup_boxes;
+//	for (const auto &layer : level->allLayers())
+//	{
+//		if (layer.getName() == "Entities" && layer.hasEntity("PickUp_Box"))
+//		{
+//			for (const auto &entity_ref : layer.getEntitiesByName("Pickup_Box"))
+//			{
+//				std::cout << "loading kill box" << std::endl;
+//				const auto &entity = entity_ref.get();
+//				// Extract the position using __worldX and __worldY attributes
+//				auto pos = entity.getPosition();
+//				auto width = entity.getSize().x; // get size
+//				auto height = entity.getSize().y;
+//
+//				// -32px to align with background
+//				vec2 topLeft{pos.x - 32.f, pos.y - 32.f};
+//				vec2 bottomRight{pos.x + width - 32.f, pos.y + height - 32.f};
+//
+//				int type = entity.getField<int>("type").value();
+//				pickup_boxes.push_back(std::make_tuple(type, std::make_tuple(topLeft, bottomRight)));
+//			}
+//		}
+//	}
+//	return pickup_boxes;
+//}
+
 
 ////////////////////// Load LDtk level data///////////////////////////
 
@@ -620,11 +674,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 }
 
 void WorldSystem::swap_level(int level_index) {
-	if(level_index == 1)
-	{
-		loader.set_grenade_found();
-	}
-
 	curr_level = level_index;
 	loader.set_level_save_data(curr_level);
 	restart_game();
@@ -684,7 +733,8 @@ void WorldSystem::restart_game() {
 	//weapon_system.available_weapons.push_back(createWeapon(renderer, {-1, -1}, 0.0, 0.0, 0.0, 0, 0.0, NO_WEAPON));
 	weapon_system.available_weapons.push_back(
 		createWeapon(renderer, {-1000, -1000}, 200.0, 250.0, 400.0, 9, 2500.0, RIFLE));
-	weapon_system.available_weapons.push_back(createWeapon(renderer, {-1050, -1000}, 300.0, 200.0, 0.0, 1, 4500.0, GRENADE_LAUNCHER));
+	weapon_system.available_weapons.push_back(
+		createWeapon(renderer, {-1050, -1000}, 300.0, 200.0, 0.0, 1, 4500.0, GRENADE_LAUNCHER));
 	
 	weapon_system.set_equipped_weapon(weapon_system.available_weapons[0]);
 
@@ -726,6 +776,30 @@ void WorldSystem::restart_game() {
 		}
 	}
 
+	// Spawn collectables at respective position
+	for (const auto &collectableData : getCollectablePos(level))
+	{
+		vec2 pos = std::get<1>(collectableData);
+		COLLECTABLE_TYPE collectable_type = std::get<0>(collectableData);
+		switch (collectable_type)
+		{
+		case COLLECTABLE_TYPE::LORE1:
+			createLore(renderer, pos, collectable_type);
+			break;
+		case COLLECTABLE_TYPE::LORE2:
+			createLore(renderer, pos, collectable_type);
+			break;
+		case COLLECTABLE_TYPE::LORE3:
+			createLore(renderer, pos, collectable_type);
+			break;
+		case COLLECTABLE_TYPE::GRENADE_LAUNCHER:
+			createCollectableLauncher(renderer, pos, collectable_type);
+			break;
+		default:
+			break;
+		}
+	}
+
 	//create level out
 	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> levelExits = getLevelExits(level);
 
@@ -744,7 +818,7 @@ void WorldSystem::restart_game() {
 	}
 
 	// create kill boxes
-	std::vector<std::tuple<float, std::tuple<vec2, vec2>>> killBoxes = getKillBox(level);
+	std::vector<std::tuple<int, std::tuple<vec2, vec2>>> killBoxes = getKillBox(level);
 
 	for (const auto &killBox : killBoxes)
 	{
@@ -913,6 +987,34 @@ void WorldSystem::handle_collisions()
 					registry.remove_all_components_of(entity_other);
 				}
 			}
+			if (registry.collectables.has(entity_other))
+			{
+				Collectable& collect = registry.collectables.get(entity_other);
+				COLLECTABLE_TYPE type = collect.type;
+
+				switch (type)
+				{
+				case COLLECTABLE_TYPE::LORE1:
+					loader.set_lore_found(0);
+					registry.remove_all_components_of(entity_other);
+					break;
+				case COLLECTABLE_TYPE::LORE2:
+					loader.set_lore_found(1);
+					registry.remove_all_components_of(entity_other);
+					break;
+				case COLLECTABLE_TYPE::LORE3:
+					loader.set_lore_found(2);
+					registry.remove_all_components_of(entity_other);
+					break;
+				case COLLECTABLE_TYPE::GRENADE_LAUNCHER:
+					loader.set_grenade_found();
+					registry.remove_all_components_of(entity_other);
+					break;
+				default:
+					break;
+				}
+			}
+
 		}
 		else if (registry.bullets.has(entity))
 		{

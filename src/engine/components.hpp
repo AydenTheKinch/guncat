@@ -128,6 +128,21 @@ struct Eatable
 
 };
 
+enum class COLLECTABLE_TYPE
+{
+	LORE1,
+	LORE2,
+	LORE3,
+	GRENADE_LAUNCHER,
+};
+
+
+// anything the player can pick up
+struct Collectable
+{
+	COLLECTABLE_TYPE type;
+};
+
 struct Character
 {
 	unsigned int TextureID; // ID handle of the glyph texture
@@ -498,6 +513,7 @@ enum class TEXTURE_ASSET_ID {
 	NOTE_1_ICON_SELECTED,
 	NOTE_2_ICON_SELECTED,
 	NOTE_3_ICON_SELECTED,
+	NOTE_PICKUP,
 	CLOSE,
 	CLOSE_SELECTED,
 
