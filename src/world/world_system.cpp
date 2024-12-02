@@ -689,7 +689,10 @@ void WorldSystem::restart_game() {
 	weapon_system.set_equipped_weapon(weapon_system.available_weapons[0]);
 
 	/*equipped_weapon = weapon_system.get_equipped_weapon();*/
-
+	// Initialize UI with health and bullet counts
+	int player_health = registry.healths.get(player).health;
+	// int bullet_count = registry.weapons.get(equipped_weapon).round_count;
+	HUD_system.initializeHUD(player_health);
 
 	// create enemies - location from LDtk
 	auto enemyPositions = getEnemySpawnData(level);
@@ -748,11 +751,6 @@ void WorldSystem::restart_game() {
 		createKillBox(std::get<0>(killBox), std::get<0>(std::get<1>(killBox)),
 					   std::get<1>(std::get<1>(killBox)));
 	}
-
-	// Initialize UI with health and bullet counts
-	int player_health = registry.healths.get(player).health;
-	//int bullet_count = registry.weapons.get(equipped_weapon).round_count;
-	HUD_system.initializeHUD(player_health);
 
 	glfwPollEvents();
 

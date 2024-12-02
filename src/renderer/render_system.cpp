@@ -444,12 +444,19 @@ void RenderSystem::draw(GAME_STATE current_state, float elapsed_ms, WorldSystem 
 		// Use ortho projection for UI elements, otherwise use perspective view matrix
 		if (registry.huds.has(entity))
 		{
-			drawTexturedMesh(entity, ortho_projection, frame_current, frame_width, elapsed_ms); //UI elements
+			continue;
 		}
 		else
 		{
 			drawTexturedMesh(entity, pv_matrix, frame_current, frame_width, elapsed_ms); //world-space elements
 		}
+	}
+
+	for (Entity hud : registry.huds.entities)
+	{
+		int frame_current = 0;
+		GLfloat frame_width = 0;
+		drawTexturedMesh(hud, ortho_projection, frame_current, frame_width, elapsed_ms); // UI elements
 	}
 
 	//	glUseProgram(reload_program);
