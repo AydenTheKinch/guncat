@@ -16,6 +16,8 @@ public:
 
 	bool fps_toggle = false;
 
+	static void clear_inputs();
+
 private:
 	GLFWwindow *window;
 	Mix_Chunk *jump_sound;

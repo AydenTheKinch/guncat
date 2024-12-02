@@ -216,8 +216,7 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 	// makes sure no movements are happening when player is dead
 	if (player.is_dead)
 	{
-		inputs[A] = 0;
-		inputs[D] = 0;
+		clear_inputs();
 	}
 
 	// cooldown timer
@@ -321,4 +320,11 @@ void PlayerInputSystem::step(float elapsed_ms_since_last_update)
 	//		//animation.type = IDLE;
 	//	}
 	//}
+}
+
+void PlayerInputSystem::clear_inputs()
+{
+	inputs[A] = 0;
+	inputs[D] = 0;
+	inputs[SHIFT] = 0;
 }

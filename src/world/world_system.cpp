@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include "HUD/hud_system.hpp"
 #include "level_system.hpp";
+#include "player/player_input_system.hpp"
 
 // stlib
 #include <cassert>
@@ -628,6 +629,7 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
+	PlayerInputSystem::clear_inputs();
 	disable_input = false;
 	isRestarting = true;
 
