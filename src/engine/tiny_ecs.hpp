@@ -19,6 +19,12 @@ public:
 		id = id_count++;
 		// Note, indices of already deleted entities arent re-used in this simple implementation.
 	}
+
+	explicit Entity(unsigned int _id)
+	{
+		id = _id;
+	}
+
 	operator unsigned int() { return id; } // this enables automatic casting to int
 };
 

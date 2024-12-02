@@ -669,6 +669,8 @@ void WorldSystem::restart_game() {
 
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
+	std::cout << "crosshair" << crosshair <<std::endl;
+	weapon_system.set_crosshair(crosshair);
 
 	
 	create_world(&level->getLayer("Wall"));
@@ -1073,7 +1075,7 @@ void WorldSystem::handle_collisions()
 
 					motion.velocity.y *= -0.8;
 				}
-				else if (leftCollideNonMesh(motion, other_motion))
+				if (leftCollideNonMesh(motion, other_motion))
 				{
 					Mix_PlayChannel(-1, grenade_bounce_sound, 0);
 					motion.position.x += 25.0f;

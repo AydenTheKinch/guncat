@@ -48,6 +48,11 @@ void WeaponSystem::set_equipped_weapon(Entity weapon)
 	equipped_weapon = weapon;
 }
 
+void WeaponSystem::set_crosshair(Entity crosshair_entity) {
+
+	crosshair = crosshair_entity;
+}
+
 // getter for equipped_weapon
 Entity WeaponSystem::get_equipped_weapon() const
 {
@@ -129,9 +134,9 @@ void WeaponSystem::fire_weapon(Motion &motion, Crosshair & ch) {
 	}
 }
 
-void WeaponSystem::reload_weapon()
+void WeaponSystem::reload_weapon(Weapon &weapon)
 {
-	Weapon &weapon = registry.weapons.get(equipped_weapon);
+	//Weapon &weapon = registry.weapons.get(equipped_weapon);
 	if (weapon.reload_active == false && (weapon.round_count != weapon.magazine_capactity))
 	{
 		Entity &bullet_reload_entity = weapon.bullet_reload_entity;
@@ -154,11 +159,9 @@ void WeaponSystem::reload_weapon()
 
 void WeaponSystem::step(float elapsed_ms, WorldSystem &world)
 {
-
-	Weapon &weapon = registry.weapons.get(equipped_weapon);
-
-	if(registry.texts.has(reloaded_text_entity))
+	for(auto it = reloaded_text_entities.begin(); it != reloaded_text_entities.end();)
 	{
+		Entity reloaded_text_entity = static_cast<Entity>(*it);
 		Motion &reloaded_text_motion = registry.motions.get(reloaded_text_entity);
 		reloaded_text_motion.position = registry.motions.get(equipped_weapon).position + reloaded_text_offset;
 
@@ -167,55 +170,83 @@ void WeaponSystem::step(float elapsed_ms, WorldSystem &world)
 		if (timer.counter_ms <= 0)
 		{
 			registry.remove_all_components_of(reloaded_text_entity);
+			it = reloaded_text_entities.erase(it);
 		}
-	}
-
-	//Reload functionality
-	if (weapon.reload_active == true)
-	{
-
-		weapon.reload_timer -= elapsed_ms;
-		//std::cout << weapon.reload_timer << std::endl;
-		Entity bullet_reload_entity = weapon.bullet_reload_entity;
-
-		Motion &weapon_motion = registry.motions.get(equipped_weapon);
-		Motion &bullet_motion = registry.motions.get(bullet_reload_entity);
-
-		bullet_motion.position = weapon_motion.position;
-
-		float progress = 3.f/2.f*M_PI + (weapon.reload_time_ms - weapon.reload_timer)/weapon.reload_time_ms * 2.f * M_PI;
-
-		bullet_motion.angle = progress;
-
-		if (weapon.reload_timer <= 0)
+		else
 		{
-			reloaded_text_entity = Entity();
-			Motion &reloaded_text_motion = registry.motions.emplace(reloaded_text_entity);
-			reloaded_text_motion.position = weapon_motion.position + reloaded_text_offset;
-			reloaded_text_motion.angle = 0;
-			reloaded_text_motion.velocity = { 0, 0 };
-			reloaded_text_motion.scale = { 190, 35 };
-			registry.renderRequests.emplace(reloaded_text_entity, RenderRequest{ TEXTURE_ASSET_ID::RELOADED_TEXT, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
-			registry.timers.emplace(reloaded_text_entity, Timer{ 1000 });
-			registry.texts.emplace(reloaded_text_entity);
-
-			weapon.round_count = weapon.magazine_capactity;
-			//HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
-			weapon.reload_active = false;
-			weapon.reload_timer = weapon.reload_time_ms;
-			registry.motions.remove(bullet_reload_entity);
+			++it;
 		}
 	}
-	if (weapon.round_count == 0)
+
+	for (Entity &entity : registry.weapons.entities)
 	{
-		reload_weapon();
+		Weapon &weapon = registry.weapons.get(entity);
+		// Reload functionality
+		if (weapon.reload_active == true)
+		{
+
+			weapon.reload_timer -= elapsed_ms;
+			// std::cout << weapon.reload_timer << std::endl;
+			Entity bullet_reload_entity = weapon.bullet_reload_entity;
+
+			Motion &weapon_motion = registry.motions.get(equipped_weapon);
+			//Entity &crosshair = registry.crosshairs.entities[0];
+			//std::cout << "weapon cross hair:" << crosshair << std::endl;
+			Crosshair &crosshair_component = registry.crosshairs.get(crosshair);
+			Motion &bullet_motion = registry.motions.get(bullet_reload_entity);
+
+			bullet_motion.position = weapon_motion.position;
+
+			float progress =
+				3.f / 2.f * M_PI + (weapon.reload_time_ms - weapon.reload_timer) / weapon.reload_time_ms * 2.f * M_PI;
+
+			bullet_motion.angle = progress;
+
+			if (weapon.reload_timer <= 0)
+			{
+				Entity reloaded_text_entity = Entity();
+				reloaded_text_entities.insert(reloaded_text_entity);
+				Motion &reloaded_text_motion = registry.motions.emplace(reloaded_text_entity);
+				reloaded_text_motion.position = weapon_motion.position + reloaded_text_offset;
+				reloaded_text_motion.angle = 0;
+				reloaded_text_motion.velocity = {0, 0};
+				reloaded_text_motion.scale = {190, 35};
+				registry.renderRequests.emplace(reloaded_text_entity,
+												RenderRequest{TEXTURE_ASSET_ID::RELOADED_TEXT,
+															  EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+				registry.timers.emplace(reloaded_text_entity, Timer{1000});
+				registry.texts.emplace(reloaded_text_entity);
+
+				weapon.round_count = weapon.magazine_capactity;
+				// HUD_system.updateBulletHUD(weapon.round_count, weapon.reload_active);
+				weapon.reload_active = false;
+				weapon.reload_timer = weapon.reload_time_ms;
+				registry.motions.remove(bullet_reload_entity);
+			}
+		}
+		if (weapon.weapon_type == RIFLE && weapon.round_count == 0)
+		{
+			reload_weapon(weapon);
+		}
+		if (weapon.weapon_type == GRENADE_LAUNCHER && weapon.round_count == 0)
+		{
+			if (registry.grenades.entities.size() == 0)
+			{
+				reload_weapon(weapon);
+			}
+			
+		}
 	}
+	
+	
+	
 
 	Entity player = registry.players.entities[0];
 	Motion &player_motion = registry.motions.get(player);
 
 	for (Entity entity : registry.grenades.entities)
 	{
+		//std::cout << "2" << std::endl;
 		Timer &timer = registry.timers.get(entity);
 		Grenade &grenade = registry.grenades.get(entity);
 		Animation &anim = registry.animations.get(entity);

@@ -1,7 +1,8 @@
 #pragma once
-#include "engine/tiny_ecs_registry.hpp"
 #include <SDL.h>
 #include <SDL_mixer.h>
+#include <unordered_set>
+#include "engine/tiny_ecs_registry.hpp"
 #include "world/world_system.hpp"
 
 class WeaponSystem
@@ -18,13 +19,15 @@ public:
 	// setter for equipped_weapon
 	void set_equipped_weapon(Entity weapon);
 
+	void set_crosshair(Entity crosshair);
+
 
 	// getter for equipped_weapon
 	Entity get_equipped_weapon() const;
 
 	void fire_weapon(Motion &motion, Crosshair &crosshair);
 
-	void reload_weapon();
+	void reload_weapon(Weapon &e);
 
 	void step(float elapsed_ms, WorldSystem &world);
 
@@ -32,6 +35,8 @@ public:
 
 	
 	Entity equipped_weapon;
+
+	Entity crosshair;
 
 	WEAPON_TYPE equipped_weapon_type = WEAPON_TYPE::RIFLE;
 
@@ -48,7 +53,7 @@ private:
 	Mix_Chunk *grenade_explosion;
 	Mix_Chunk *grenade_launcher_fire_sound;
 
-	Entity reloaded_text_entity;
+	std::unordered_set<unsigned int> reloaded_text_entities;
 };
 
 extern WeaponSystem weapon_system;

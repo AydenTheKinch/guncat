@@ -83,7 +83,7 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	if (key == GLFW_KEY_1)
 	{
 		//Mix_PlayChannel(-1, weapon_swap_sound, 0);
-		/*weapon_system.equipped_weapon_type = RIFLE;*/
+		//weapon_system.equipped_weapon_type = RIFLE;
 		weapon_system.set_equipped_weapon(weapon_system.available_weapons[0]);
 		/*world_system.equipped_weapon = weapon_system.get_equipped_weapon();*/
 		std::cout << weapon_system.equipped_weapon << std::endl;
@@ -126,6 +126,15 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	//	weapon_system.set_equipped_weapon(weapon_system.available_weapons[weapon_system.equipped_weapon_index]);
 	//	std::cout << "Equipped weapon: " << weapon_system.equipped_weapon_index << std::endl;
 	//}
+
+	if (key == GLFW_KEY_R && action == GLFW_PRESS)
+	{
+		Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
+		if (weapon.round_count < weapon.magazine_capactity)
+		{
+			weapon_system.reload_weapon(weapon);
+		}
+	}
 
 	// Update the space key for jumping
 	int space_key = glfwGetKey(window, GLFW_KEY_SPACE);
@@ -171,6 +180,18 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
 		{
+			/*std::cout << "click explode grenade" << std::endl;*/
+			if (weapon.weapon_type == GRENADE_LAUNCHER && weapon.round_count == 0 && weapon.reload_active == false)
+			{
+				std::cout << "weapon type" << std::endl;
+				for (Entity entity : registry.grenades.entities)
+				{
+					std::cout << "1" << std::endl;
+					std::cout << entity << std::endl;
+					Timer &grenade_timer = registry.timers.get(entity);
+					grenade_timer.time_left_ms = 0.0;
+				}
+			}
 			if (weapon.round_count == 0 || weapon.reload_active == true)
 			{
 				return;
@@ -184,14 +205,19 @@ void PlayerInputSystem::processMouseInput(Entity entity, Motion &motion, Weapon 
 		{
 			animation.type = IDLE;
 		}
-		if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
+		
+		if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE)
 		{
+			Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
 			if (weapon.round_count < weapon.magazine_capactity)
 			{
-				weapon_system.reload_weapon();
+				weapon_system.reload_weapon(weapon);
 			}
+			
 		}
+
 	}
+
 }
 
 void PlayerInputSystem::step(float elapsed_ms_since_last_update)

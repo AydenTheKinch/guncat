@@ -15,7 +15,7 @@ Entity BulletSystem::spawn_bullet(BulletType type, float speed, unsigned int dam
 	{
 		registry.bounces.emplace(bullet);
 		Timer &timer = registry.timers.emplace(bullet);
-		timer.time_left_ms = 1000.f;
+		timer.time_left_ms = 5000.f;
 		registry.explosives.emplace(bullet);
 		registry.grenades.emplace(bullet);
 		registry.frictions.emplace(bullet);
@@ -51,8 +51,8 @@ Entity BulletSystem::spawn_bullet(BulletType type, float speed, unsigned int dam
 	{
 		Motion &motion = registry.motions.emplace(
 			bullet,
-			Motion{vec2{weapon_motion.position.x,
-						weapon_motion.position.y },
+									 Motion{vec2{weapon_motion.position.x + unit_vector.x + weapon_x_offset,
+												 weapon_motion.position.y + unit_vector.y + weapon_y_offset},
 				   atan2(unit_vector.y, unit_vector.x),
 				   unit_vector * (speed + bullet_component),
 				   {20, 20}});
