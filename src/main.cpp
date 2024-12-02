@@ -119,6 +119,7 @@ int main()
 		{
 			world.step(elapsed_ms);
 			gravity.step(elapsed_ms);
+			particles.step(elapsed_ms);
 			playerinput.step(elapsed_ms);
 			ai.step(elapsed_ms);
 			cameras.step(elapsed_ms);

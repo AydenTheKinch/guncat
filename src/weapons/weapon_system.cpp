@@ -4,6 +4,7 @@
 #include "engine/tiny_ecs_registry.hpp"
 #include "bullet_system.hpp"
 #include "HUD/hud_system.hpp"
+#include "renderer/particle_system.hpp"
 
 #include <SDL.h>
 #include <SDL_mixer.h>
@@ -284,13 +285,22 @@ void WeaponSystem::step(float elapsed_ms, WorldSystem &world)
 					}
 					if (enemy_health.health <= 0)
 					{
-						auto &anim = registry.animations.get(enemy);
-						anim.type = DEATH;
+						//auto &anim = registry.animations.get(enemy);
+						//anim.type = DEATH;
 
 						world.addDeathTimer(enemy);
 						if (enemy_info.enemy_type == ENEMY_TYPE::BOSS)
 						{
+							ParticleSystem::spawnParticles(registry.motions.get(enemy).position,
+														   vec2(0.f, -1600.f), vec2(15.f, 15.f), 3000,
+														   vec3(0.455, 0.851, 0.365), 120, 90.f);
 							HUD_system.removeBossHealthBar();
+							if (registry.endGameTriggers.entities.empty())
+							{
+								// Create an EndGameTrigger entity at the boss's position
+								vec2 boss_position = registry.motions.get(enemy).position;
+								world.createEndGameTrigger(boss_position);
+							}
 						}
 						else if (enemy_info.enemy_type != ENEMY_TYPE::BOSS)
 						{

@@ -863,7 +863,7 @@ void WorldSystem::handle_collisions()
 				}
 			}
 		}
-		else if(registry.bullets.has(entity))
+		else if (registry.bullets.has(entity))
 		{
 			if (registry.deadlys.has(entity_other) || registry.obstacles.has(entity_other))
 			{
@@ -874,45 +874,48 @@ void WorldSystem::handle_collisions()
 
 					ParticleSystem::spawnParticles(registry.motions.get(entity).position +
 													   (registry.motions.get(entity).velocity * 0.05f),
-												   registry.motions.get(entity).velocity * -0.3f, vec2(15.f, 15.f), 3000,
-												   vec3(0.455, 0.851, 0.365), 4);
-					if (!registry.enemies.has(entity_other))
-					{
-						registry.remove_all_components_of(entity);
-						continue;
-					}
-					auto &enemy = registry.enemies.get(entity_other);
-					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
-					{
-						HUD_system.updateBossHealthBar(health.health, 5);
-					}
+												   registry.motions.get(entity).velocity * -1.f, vec2(15.f, 15.f), 3000,
+												   vec3(0.455, 0.851, 0.365), 7, 30.f);
 
-				if (health.health <= 0)
-				{
-					addDeathTimer(entity_other);
-					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+					if (registry.enemies.has(entity_other))
 					{
-						HUD_system.removeBossHealthBar();
-						if (registry.endGameTriggers.entities.empty())
+						auto &enemy = registry.enemies.get(entity_other);
+						if (enemy.enemy_type == ENEMY_TYPE::BOSS)
 						{
-							// Create an EndGameTrigger entity at the boss's position
-							vec2 boss_position = registry.motions.get(entity_other).position;
-							createEndGameTrigger(boss_position);
+							HUD_system.updateBossHealthBar(health.health, 5);
+						}
+
+						if (health.health <= 0)
+						{
+							addDeathTimer(entity_other);
+							if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+							{
+								ParticleSystem::spawnParticles(registry.motions.get(entity_other).position,
+															   vec2(0.f, -1600.f), vec2(15.f, 15.f), 3000,
+															   vec3(0.455, 0.851, 0.365), 120, 90.f);
+								HUD_system.removeBossHealthBar();
+								if (registry.endGameTriggers.entities.empty())
+								{
+									// Create an EndGameTrigger entity at the boss's position
+									vec2 boss_position = registry.motions.get(entity_other).position;
+									createEndGameTrigger(boss_position);
+								}
+							}
+							else if (enemy.enemy_type != ENEMY_TYPE::BOSS && enemy.enemy_type != ENEMY_TYPE::BULLET)
+							{
+								registry.remove_all_components_of(enemy.health_bar_inner);
+								registry.remove_all_components_of(enemy.health_bar_outer);
+							}
 						}
 					}
-					else if (enemy.enemy_type != ENEMY_TYPE::BOSS && enemy.enemy_type != ENEMY_TYPE::BULLET)
-					{
-						registry.remove_all_components_of(enemy.health_bar_inner);
-						registry.remove_all_components_of(enemy.health_bar_outer);
-					}
 				}
-			}
-			registry.remove_all_components_of(entity);
+				registry.remove_all_components_of(entity);
 			}
 			continue;
 		}
 		else if (registry.enemyBullets.has(entity) && !registry.texts.has(entity_other))
 		{
+			//This is not DRY but works, it's the same code as hitting something with a bullet above.
 			EnemyBullet &enemy_bullet = registry.enemyBullets.get(entity);
 			if (enemy_bullet.reflected)
 			{
@@ -922,13 +925,38 @@ void WorldSystem::handle_collisions()
 					Health &enemy_health = registry.healths.get(entity_other);
 					enemy_health.health -= 1;
 
+					ParticleSystem::spawnParticles(registry.motions.get(entity).position +
+													   (registry.motions.get(entity).velocity * 0.05f),
+												   registry.motions.get(entity).velocity * -1.f, vec2(15.f, 15.f), 3000,
+												   vec3(0.455, 0.851, 0.365), 7, 30.f);
+
+					if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+					{
+						HUD_system.updateBossHealthBar(enemy_health.health, 5);
+					}
+
 					if (enemy_health.health <= 0)
 					{
 						addDeathTimer(entity_other);
-						registry.remove_all_components_of(enemy.health_bar_inner);
-						registry.remove_all_components_of(enemy.health_bar_outer);
+						if (enemy.enemy_type == ENEMY_TYPE::BOSS)
+						{
+							ParticleSystem::spawnParticles(registry.motions.get(entity_other).position,
+														   vec2(0.f, -1600.f), vec2(15.f, 15.f), 3000,
+														   vec3(0.455, 0.851, 0.365), 120, 90.f);
+							HUD_system.removeBossHealthBar();
+							if (registry.endGameTriggers.entities.empty())
+							{
+								// Create an EndGameTrigger entity at the boss's position
+								vec2 boss_position = registry.motions.get(entity_other).position;
+								createEndGameTrigger(boss_position);
+							}
+						}
+						else if (enemy.enemy_type != ENEMY_TYPE::BOSS && enemy.enemy_type != ENEMY_TYPE::BULLET)
+						{
+							registry.remove_all_components_of(enemy.health_bar_inner);
+							registry.remove_all_components_of(enemy.health_bar_outer);
+						}
 					}
-
 					registry.remove_all_components_of(entity);
 				}
 			}
