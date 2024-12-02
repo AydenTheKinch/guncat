@@ -14,10 +14,12 @@
 #include <cstdlib>    // For rand and srand
 #include <ctime>      // For seeding random numbers
 
+
+#include "loader/LoaderSystem.hpp"
 #include "weapons/bullet_system.hpp"
 #include "physics/physics_system.hpp"
 #include "weapons/weapon_system.hpp"
-#include "menu/menu_system.hpp"	
+#include "menu/menu_system.hpp"
 #include "renderer/particle_system.hpp"
 #include "main.h"
 #include "player/player_input_system.hpp"
@@ -384,12 +386,12 @@ GLFWwindow* WorldSystem::create_window() {
 	salmon_dead_sound = Mix_LoadWAV(audio_path("death_sound.wav").c_str());
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
 	grenade_bounce_sound = Mix_LoadWAV(audio_path("grenade_bounce_sound.wav").c_str());
-	
+
 
 
 	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s \n make sure the data directory is present",
-		audio_path("music.wav").c_str(), 
+		audio_path("music.wav").c_str(),
 		audio_path("nyan_cat").c_str(),
 		audio_path("death_sound.wav").c_str(),
 		audio_path("eat_sound.wav").c_str(),
@@ -408,11 +410,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
-	//if (selected_skin == Skin::CAT_SKIN_RAINBOW)
-	//	Mix_PlayChannel(-1, rainbowcat_music, -1);
-	//else
-
-	curr_level = 0;
+	curr_level = loader.get_level_save_data();
 	// Set all states to default
     restart_game();
 
@@ -459,7 +457,7 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update)
-{	
+{
 	Entity player = registry.players.entities[0];
 	// Updating window title with points
 	std::stringstream title_ss;
@@ -517,7 +515,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			{
 				swap_level(registry.level_out.get(entity).level_index);
 				return false;
-			}			
+			}
 		}
 	}
 
@@ -622,7 +620,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 }
 
 void WorldSystem::swap_level(int level_index) {
+	if(level_index == 1)
+	{
+		loader.set_grenade_found();
+	}
+
 	curr_level = level_index;
+	loader.set_level_save_data(curr_level);
 	restart_game();
 }
 
@@ -902,7 +906,7 @@ void WorldSystem::handle_collisions()
 					}
 				}
 
-				
+
 
 				registry.invincibilityTimers.emplace(entity); // default is 500
 
@@ -1117,7 +1121,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	playerInputSystem.processKeyInput(player, motion, key, action, window);
   
 	// Resetting game
-	//if (action == GLFW_RELEASE && key == GLFW_KEY_R) 
+	//if (action == GLFW_RELEASE && key == GLFW_KEY_R)
 	//{
 	//	int w, h;
 	//	glfwGetWindowSize(window, &w, &h);
@@ -1264,7 +1268,7 @@ void WorldSystem::updateMusic()
 
 		if (new_music != currently_playing)
 		{
-			Mix_HaltMusic(); 
+			Mix_HaltMusic();
 			if (Mix_PlayMusic(new_music, -1) == -1)
 			{
 				//fprintf(stderr, "Failed to play music: %s\n", Mix_GetError());

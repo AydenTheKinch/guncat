@@ -5,10 +5,12 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "engine/tiny_ecs_registry.hpp"
-#include "animation/animation_system.hpp"
-#include "weapons/weapon_system.hpp"
 #include <glm/gtc/type_ptr.hpp>
+#include "animation/animation_system.hpp"
+#include "engine/tiny_ecs_registry.hpp"
+#include "weapons/weapon_system.hpp"
+
+#include "loader/LoaderSystem.hpp"
 
 // Note: drawTexturedMesh now takes a current frame, frame width, and elapsed time for animation purposes
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &frameCurrent, GLfloat &frameWidth, float elapsed_ms)
@@ -118,10 +120,24 @@ void RenderSystem::drawTexturedMesh(Entity entity, const mat3 &projection, int &
 					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_1_BUTTON_CLICKED];
 					break;
 				case TEXTURE_ASSET_ID::LVL_2_BUTTON:
-					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_2_BUTTON_CLICKED];
+					if(loader.get_level_save_data() >= 1)
+					{
+						texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_2_BUTTON_CLICKED];
+					}
+					else
+					{
+						texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_2_BUTTON_CLICKED_LOCKED];
+					}
 					break;
 				case TEXTURE_ASSET_ID::LVL_3_BUTTON:
-					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_3_BUTTON_CLICKED];
+					if(loader.get_level_save_data() >= 2)
+					{
+						texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_3_BUTTON_CLICKED];
+					}
+					else
+					{
+						texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::LVL_3_BUTTON_CLICKED_LOCKED];
+					}
 					break;
 				case TEXTURE_ASSET_ID::OUTFIT_BUTTON:
 					texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::OUTFIT_BUTTON_CLICKED];
@@ -537,6 +553,11 @@ void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 	gl_has_errors();
 }
 
+Entity RenderSystem::createMenu(const MenuElementAttributes &menu_attr)
+{
+	return createMenu(menu_attr.texture_id, menu_attr.position, menu_attr.scale);
+}
+
 Entity RenderSystem::createMenu(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale)
 {
 	auto entity = Entity();
@@ -548,6 +569,11 @@ Entity RenderSystem::createMenu(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scal
 	registry.renderRequests.insert(entity, {texture_id, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
+}
+
+Entity RenderSystem::createButton(const MenuElementAttributes &btn_attr)
+{
+	return createButton(btn_attr.texture_id, btn_attr.position, btn_attr.scale);
 }
 
 Entity RenderSystem::createButton(TEXTURE_ASSET_ID default_id, vec2 pos, vec2 scale)
@@ -634,19 +660,6 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 		Entity skin1_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN, {-350, -150}, {130, 120});
 		Entity skin1_text = createMenu(TEXTURE_ASSET_ID::CAT_DEFAULT_TEXT, {-350, -60}, {130, 60});
 
-		Entity skin2_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_XMAS, {0, -150}, {130, 120});
-		Entity skin2_text = createMenu(TEXTURE_ASSET_ID::CAT_XMAS_TEXT, {0, -60}, {130, 60});
-
-		Entity skin3_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_SLIME, {350, -150}, {130, 120});
-		Entity skin3_text = createMenu(TEXTURE_ASSET_ID::CAT_SLIME_TEXT, {350, -60}, {130, 60});
-
-		// Row two: Buttons and their corresponding text
-		Entity skin4_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_SCH, {-175, 50}, {130, 120});
-		Entity skin4_text = createMenu(TEXTURE_ASSET_ID::CAT_SCH_TEXT, {-175, 130}, {160, 60});
-
-		Entity skin5_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN_RAINBOW, {175, 50}, {130, 120});
-		Entity skin5_text = createMenu(TEXTURE_ASSET_ID::CAT_RAINBOW_TEXT, {175, 130}, {130, 60});
-
 		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {0, 250}, {300, 100});
 
 		if (world.selected_skin == Skin::DEFAULT)
@@ -658,29 +671,41 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(skin1_button);
 		cached_entities[state].push_back(skin1_text);
-		cached_entities[state].push_back(skin2_button);
-		cached_entities[state].push_back(skin2_text);
-		cached_entities[state].push_back(skin3_button);
-		cached_entities[state].push_back(skin3_text);
-		cached_entities[state].push_back(skin4_button);
-		cached_entities[state].push_back(skin4_text);
-		cached_entities[state].push_back(skin5_button);
-		cached_entities[state].push_back(skin5_text);
+
+		for(size_t outfit_index = 0; outfit_index < locked_outfits.size(); outfit_index++)
+		{
+			if(loader.is_outfit_found(outfit_index))
+			{
+				Entity outfit_button = createButton(unlocked_outfits[outfit_index]);
+				Entity outfit_text = createMenu(outfit_texts[outfit_index]);
+				cached_entities[state].push_back(outfit_button);
+				cached_entities[state].push_back(outfit_text);
+			}
+			else
+			{
+				Entity outfit_button = createMenu(locked_outfits[outfit_index]);
+				cached_entities[state].push_back(outfit_button);
+			}
+		}
+
 		cached_entities[state].push_back(back_button);
 	}
 	else if (state == GAME_STATE::LORE)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
-		Entity lore_1 = createButton(TEXTURE_ASSET_ID::NOTE_1_ICON, {-350, 0}, {120, 120});
-		Entity lore_2 = createButton(TEXTURE_ASSET_ID::NOTE_2_ICON, {0, 0}, {120, 120});
-		Entity lore_3 = createButton(TEXTURE_ASSET_ID::NOTE_3_ICON, {350, 0}, {120, 120});
+
 
 		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {0, 250}, {300, 100});
 
 		cached_entities[state].push_back(menu_entity);
-		cached_entities[state].push_back(lore_1);
-		cached_entities[state].push_back(lore_2);
-		cached_entities[state].push_back(lore_3);
+		for(size_t lore_index = 0; lore_index < lore_note_array.size(); lore_index++)
+		{
+			if(loader.is_lore_found(lore_index))
+			{
+				Entity lore_button = createButton(lore_note_array[lore_index]);
+				cached_entities[state].push_back(lore_button);
+			}
+		}
 		cached_entities[state].push_back(back_button);
 	}
 	else if (state == GAME_STATE::NOTE_1)

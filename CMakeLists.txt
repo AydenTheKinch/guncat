@@ -63,7 +63,9 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES}
         src/HUD/hud_system.cpp
         src/menu/menu_system.cpp
         src/world/world_init.cpp
-        src/renderer/particle_system.cpp)
+        src/renderer/particle_system.cpp
+        src/loader/loaderSystem.cpp
+        src/loader/loaderSystem.hpp)
         
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 

@@ -3,3 +3,5 @@ ext/project_path.hpp
 cmake-build-debug-visual-studio/
 .vs/
 out/
+data/loads/*
+!data/loads/

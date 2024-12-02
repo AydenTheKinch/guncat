@@ -1,5 +1,6 @@
 #include "menu_system.hpp"
 #include "engine/tiny_ecs_registry.hpp"
+#include "loader/LoaderSystem.hpp"
 #include "renderer/render_system.hpp"
 #include "world/world_system.hpp"
 
@@ -37,6 +38,13 @@ void MenuSystem::step(float elapsed_ms, GLFWwindow *window, WorldSystem &world, 
 				std::cout << "Speed increased to 1!" << std::endl;
 			}
 		}
+	}
+	else if(glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS && menuSystem.current_state == GAME_STATE::MAIN_MENU)
+	{
+		loader.reset_grenade_data();
+		loader.reset_level_save_data();
+		loader.reset_lore_data();
+		loader.reset_outfit_data();
 	}
 	else
 	{
@@ -191,13 +199,19 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							break;
 						case TEXTURE_ASSET_ID::LVL_2_BUTTON:
 							//std::cout << "Level 2 selected!" << std::endl;
-							world.swap_level(1);
-							current_state = GAME_STATE::GAMEPLAY;
+							if(loader.get_level_save_data() >= 1)
+							{
+								world.swap_level(1);
+								current_state = GAME_STATE::GAMEPLAY;
+							}
 							break;
 						case TEXTURE_ASSET_ID::LVL_3_BUTTON:
 							//std::cout << "Level 3 selected!" << std::endl;
-							world.swap_level(2);
-							current_state = GAME_STATE::GAMEPLAY;
+							if(loader.get_level_save_data() >= 2)
+							{
+								world.swap_level(2);
+								current_state = GAME_STATE::GAMEPLAY;
+							}
 							break;
 						case TEXTURE_ASSET_ID::CAT_SKIN:
 							world.selected_skin = Skin::DEFAULT;

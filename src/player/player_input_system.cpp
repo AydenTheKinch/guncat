@@ -2,6 +2,7 @@
 //#include <GLFW/glfw3.h>
 #include "player_input_system.hpp"
 #include "engine/tiny_ecs_registry.hpp"
+#include "loader/LoaderSystem.hpp"
 #include "weapons/weapon_system.hpp"
 #include "world/world_system.hpp"
 
@@ -90,6 +91,7 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	}
 	if (key == GLFW_KEY_2)
 	{
+		if(!loader.is_grenade_found()) return;
 		//Mix_PlayChannel(-1, weapon_swap_sound, 0);
 		//weapon_system.equipped_weapon_type = GRENADE_LAUNCHER;
 		weapon_system.set_equipped_weapon(weapon_system.available_weapons[1]);

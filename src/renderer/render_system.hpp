@@ -79,7 +79,9 @@ public:
 	static mat3 createOrthographicProjection(float width, float height);
 	void renderMenu(GAME_STATE current_state, int w, int h);
 	Entity createMenu(TEXTURE_ASSET_ID texture_id, vec2 pos, vec2 scale);
+	Entity createMenu(const MenuElementAttributes &menu_attr);
 	Entity createButton(TEXTURE_ASSET_ID default_texture_id, vec2 pos, vec2 scale);
+	Entity createButton(const MenuElementAttributes &btn_attr);
 	void initializeMenuEntities(GAME_STATE state, WorldSystem &world);
 	void clearMenuEntities(GAME_STATE state);
 	void renderButtons();
