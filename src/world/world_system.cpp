@@ -176,10 +176,10 @@ std::unordered_map<int, std::tuple<std::tuple<vec2, vec2>, std::vector<std::tupl
 			populate_data(enemy_boids, ENEMY_TYPE::BOID);
 			boids_populated = true;
 		}
-		if (layer.hasEntity("Enemy_Charger") && !boids_populated)
+		if (layer.hasEntity("Enemy_Charger") && !chargers_populated)
 		{
-			const auto &enemy_boids = layer.getEntitiesByName("Enemy_Charger");
-			populate_data(enemy_boids, ENEMY_TYPE::CHARGER);
+			const auto &enemy_chargers = layer.getEntitiesByName("Enemy_Charger");
+			populate_data(enemy_chargers, ENEMY_TYPE::CHARGER);
 			chargers_populated = true;
 		}
 		if (layer.hasEntity("Enemy_Boss") && !boss_populated)
