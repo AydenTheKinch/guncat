@@ -230,7 +230,8 @@ void PhysicsSystem::step(float elapsed_ms)
 		Entity entity_i = collision_entities[i];
 		Motion &motion_i = motion_container.get(entity_i);
 
-		if(distance(player_motion.position, motion_i.position) > (window_height_px + window_width_px) / 2 + 500)
+		if(!registry.enemyBullets.has(entity_i) && 
+			distance(player_motion.position, motion_i.position) > (window_height_px + window_width_px) / 2 + 500)
 		{
 			continue;
 		}

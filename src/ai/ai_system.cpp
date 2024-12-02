@@ -757,14 +757,21 @@ void AISystem::step(float elapsed_ms)
 	if (registry.bossEnemies.entities.size() != 0)
 	{
 		Entity boss = registry.bossEnemies.entities.front();
+		Motion &boss_motion = registry.motions.get(boss);
 
-		// only update boss when player is detected
-		if (condition_playerDetected(elapsed_s, boss, player))
+		// check if boss is dying
+		if (registry.deathTimers.has(boss))
 		{
+			// stop moving, die in place
+			boss_motion.velocity = {0.f, 0.f};
+		}
+		else if (condition_playerDetected(elapsed_s, boss, player))
+		{
+			// only update boss when player is detected
 			updateBoss(elapsed_s, boss, player, defense_mode);
 		}
 
-		boss_position = registry.motions.get(boss).position;
+		boss_position = boss_motion.position;
 		boss_exists = true;
 	}
 
