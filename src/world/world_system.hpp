@@ -106,6 +106,7 @@ private:
 	Mix_Music *rainbowcat_music;
 
 	Entity fps_text;
+	Entity bullet_text;
 
 	// C++ random number generator
 	std::default_random_engine rng;

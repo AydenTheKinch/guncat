@@ -19,6 +19,7 @@ public:
 	void initializeBossHealthBar();
 	void updateBossHealthBar(int current_health, int max_health);
 	void removeBossHealthBar();
+	void createHUDContainer();
 	
 
 
@@ -26,6 +27,7 @@ private:
 	Entity createHealthIcon(vec2 position, vec2 scale);
 	Entity boss_health_bar;
 	Entity boss_health_background;
+	Entity hud_container;
 
 };
 

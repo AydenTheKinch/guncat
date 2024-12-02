@@ -464,7 +464,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	// Updating window title with points
 	std::stringstream title_ss;
 	Weapon &weapon = registry.weapons.get(weapon_system.equipped_weapon);
-	title_ss << "FPS: " << static_cast<int>(fps) << " Ammo: " << weapon.round_count << "/" << weapon.magazine_capactity;
+	title_ss << "GunCat";
+
+	registry.texts.get(bullet_text).info = "Ammo: " + std::to_string(weapon.round_count) + "/" + std::to_string(weapon.magazine_capactity);
 
 	if (playerInputSystem.fps_toggle)
 	{
@@ -662,7 +664,8 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, playerPosition, selected_skin);
 	registry.players.get(player).is_dead = false;
   
-	fps_text = createText(renderer, "FPS: ", {0, 0}, 0.5, {1, 1, 0});
+	fps_text = createText("FPS: ", {0, 0}, 0.5, {1, 1, 0});
+	bullet_text = createText("Ammo: ", {window_width_px - 160, window_height_px - 65}, 0.45, {0,0,0});
 
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();

@@ -7,28 +7,20 @@ HUD_System HUD_system;
 
 void HUD_System::initializeHUD(int health_count)
 {
+	createHUDContainer();
 	// Initialize health icons
 	health_icons.clear();
 	for (int i = 0; i < health_count; ++i)
 	{
-		vec2 position = {i * 64.0f - window_width_px / 2 + 32, -window_height_px / 2 + 32};
+		vec2 position = {i * 45.0f - window_width_px / 2 + 90, -window_height_px / 2 + 54};
 		Entity health_icon = createHealthIcon(position, HEALTH_ICON_SIZE);
 		health_icons.push_back(health_icon);
 	}
 
 	// maybe it's better to add text instead of icons
-	
-	// Initialize bullet icons
-	//bullet_icons.clear();
-	//for (int i = 0; i < bullet_count; ++i)
-	//{
-	//	vec2 position = {i * 24.0f - window_width_px / 2 + 40, -window_height_px / 2 + 115};
-	//	Entity bullet_icon = createBulletIcon(position, BULLET_ICON_SIZE);
-	//	bullet_icons.push_back(bullet_icon);
-	//}
 
 	//// Initialize bullet icon container if necessary
-	//createBulletIconContainer();
+	
 }
 
 // Create a health icon entity
@@ -117,10 +109,22 @@ void HUD_System::updateBossHealthBar(int current_health, int max_health)
 	}
 }
 
-
-
 void HUD_System::removeBossHealthBar() 
 {
 	registry.remove_all_components_of(boss_health_bar);
 	registry.remove_all_components_of(boss_health_background);
+}
+
+void HUD_System::createHUDContainer()
+{
+	// Create a container for the HUD icons
+	hud_container = Entity();
+	Motion &motion = registry.motions.emplace(hud_container);
+	motion.position = {0,-320};
+	motion.scale = {1280, 100};
+
+	registry.renderRequests.insert(
+		hud_container, {TEXTURE_ASSET_ID::HUD_CONTAINER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});
+
+	registry.huds.emplace(hud_container);
 }

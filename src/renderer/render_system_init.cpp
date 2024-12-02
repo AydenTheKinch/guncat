@@ -214,7 +214,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::CAT_RAINBOW_TEXT] = textures_path("cat_rainbow_text.png");
 	///////////////////////////////////HUD///////////////////////////////////////
 	texture_paths[(int)TEXTURE_ASSET_ID::PLAYER_HEALTH] = textures_path("player_health_ui.png");
-	texture_paths[(int)TEXTURE_ASSET_ID::BULLET_CONTAINER] = textures_path("bullet_container.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::HUD_CONTAINER] = textures_path("hud_container.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::RELOADED_TEXT] = textures_path("reloaded_text.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BAR] = textures_path("boss_health_bar_inner.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BOSS_HEALTH_BACKGROUND] = textures_path("boss_health_bar.png");

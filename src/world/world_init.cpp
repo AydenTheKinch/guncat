@@ -356,7 +356,7 @@ Entity createKillBox(int damage, vec2 left_point, vec2 right_point)
 	return entity;
 }
 
-Entity createText(RenderSystem *render, std::string info, vec2 pos, float scale, vec3 color)
+Entity createText(std::string info, vec2 pos, float scale, vec3 color)
 {
 	auto entity = Entity();
 
