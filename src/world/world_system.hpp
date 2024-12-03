@@ -52,7 +52,7 @@ public:
 	// restart level
 	void restart_game();
 
-	bool disable_input = false;
+	bool disable_input = true;
 
 	// swap to new level
 	void swap_level(int level_index);

@@ -5,3 +5,5 @@ cmake-build-debug-visual-studio/
 out/
 data/loads/*
 !data/loads/
+out/
+data/scores/*

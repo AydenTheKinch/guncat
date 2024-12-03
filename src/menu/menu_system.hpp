@@ -18,7 +18,8 @@ enum class GAME_STATE
 	GAMEPLAY,
 	GAME_OVER,
 	PAUSED,
-	THE_END
+	THE_END,
+	SUMMARY
 };
 
 class MenuSystem
@@ -37,6 +38,8 @@ public:
 	GAME_STATE current_state;
 	GAME_STATE previous_state;
 	Entity credits_entity;
+	bool is_timer_paused = false;
+	float total_pause_duration = 0.0f;
 };
 
 extern MenuSystem menuSystem;

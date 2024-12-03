@@ -9,11 +9,14 @@
 // stlib
 #include <cassert>
 #include <sstream>
+#include <string>
 #include <iostream>
 #include <tuple>
 #include <cmath>      // For sin and cos
 #include <cstdlib>    // For rand and srand
 #include <ctime>      // For seeding random numbers
+#include <chrono>	  // For high-resolution clock
+#include <fstream>    // For file I/O
 
 
 #include "loader/LoaderSystem.hpp"
@@ -31,6 +34,9 @@ constexpr float TILE_PIXEL = 64.f;
 int curr_level;
 
 bool isRestarting = false;
+
+std::chrono::time_point<std::chrono::high_resolution_clock> level_start_time;
+float level_elapsed_time = 0.0f;
 
 ////////////////////// Load LDtk level data///////////////////////////
 const ldtk::Level *loadLDtkFile(const std::string level_name, const std::string &project_path = ldtk_path("GunCat.ldtk"))
@@ -460,9 +466,9 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
-	curr_level = loader.get_level_save_data();
+	curr_level = -1;
 	// Set all states to default
-    restart_game();
+    //restart_game();
 
 }
 
@@ -508,6 +514,8 @@ void WorldSystem::create_world(const ldtk::Layer* layer)
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update)
 {
+	if (curr_level == -1)
+		return false;
 	Entity player = registry.players.entities[0];
 	// Updating window title with points
 	std::stringstream title_ss;
@@ -563,7 +571,45 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			}
 			if (registry.level_out.has(entity))
 			{
-				swap_level(registry.level_out.get(entity).level_index);
+
+				int level_index = registry.level_out.get(entity).level_index;
+
+				auto level_end_time = std::chrono::high_resolution_clock::now();
+				level_elapsed_time = std::chrono::duration<float>(level_end_time - level_start_time).count() - menuSystem.total_pause_duration;
+
+				/*std::cout << "pause time: " << menuSystem.total_pause_duration << std::endl;
+				std::cout << "total time: " << level_elapsed_time << std::endl;*/
+
+				std::cout << "current level index: " << curr_level << std::endl;
+				std::cout << "next level index: " << level_index << std::endl;
+
+				// 0 based
+				std::ofstream outFile(score_path(curr_level + 1));
+				if (outFile.is_open())
+				{
+
+					if (curr_level == 3)
+					{
+						outFile << "Secret Level" << ": " << level_elapsed_time << " seconds\n";
+						std::cout << "Secret level unlocked" << std::endl;
+					}
+					else
+					{
+						outFile << "Level " << curr_level + 1 << ": " << level_elapsed_time << " seconds\n";
+					}
+
+					std::cout << "saving to file: " << score_path(curr_level + 1) << std::endl;
+					
+					outFile.close();
+
+					swap_level(registry.level_out.get(entity).level_index);
+					level_start_time = std::chrono::high_resolution_clock::now();
+				}
+				else
+				{
+					std::cerr << "Error: Could not open file to save level time.\n";
+				}
+
 				return false;
 			}
 		}
@@ -677,6 +723,7 @@ void WorldSystem::swap_level(int level_index) {
 
 // Reset the world state to its initial state, useful for debugging
 void WorldSystem::restart_game() {
+
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
@@ -836,6 +883,11 @@ void WorldSystem::restart_game() {
 
 	glfwPollEvents();
 
+	// start timer
+	level_start_time = std::chrono::high_resolution_clock::now();
+	menuSystem.is_timer_paused = false;
+	menuSystem.total_pause_duration = 0.0f;
+
 	isRestarting = false;
 }
 
@@ -917,9 +969,29 @@ void WorldSystem::handle_collisions()
 
 			if (registry.endGameTriggers.has(entity_other))
 			{
-				// Player interacts with the end game trigger
-				menuSystem.current_state = GAME_STATE::THE_END;
-				std::cout << "The player has reached the end!" << std::endl;
+				Player &player = registry.players.get(entity);
+				if (!player.is_dead)
+				{
+					// stop timer here
+					auto level_end_time = std::chrono::high_resolution_clock::now();
+					level_elapsed_time = std::chrono::duration<float>(level_end_time - level_start_time).count();
+
+					std::ofstream outFile(score_path(3));
+					if (outFile.is_open())
+					{
+						outFile << "Level " << 3 << ": " << level_elapsed_time << " seconds\n";
+						outFile.close();
+
+						/*swap_level(registry.level_out.get(entity).level_index);*/
+						// level_start_time = std::chrono::high_resolution_clock::now();
+					}
+					// Player interacts with the end game trigger
+					menuSystem.current_state = GAME_STATE::THE_END;
+					std::cout << "The player has reached the end!" << std::endl;
+
+					registry.texts.remove(bullet_text);
+				}
+				
 			}
 
 			if (registry.obstacles.has(entity_other))

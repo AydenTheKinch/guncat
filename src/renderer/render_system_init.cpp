@@ -160,6 +160,7 @@ void RenderSystem::initializeGlTextures()
 	texture_paths[(int)TEXTURE_ASSET_ID::MAIN_MENU] = textures_path("main_menu_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::PAUSE_MENU] = textures_path("paused_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LEVEL_MENU] = textures_path("level_select_screen.png");
+	texture_paths[(int)TEXTURE_ASSET_ID::SUMMARY_MENU] = textures_path("summary_menu.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::BOX_MENU] = textures_path("box_menu_screen.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LVL_1_BUTTON] = textures_path("lvl_1_button.png");
 	texture_paths[(int)TEXTURE_ASSET_ID::LVL_2_BUTTON] = textures_path("lvl_2_button.png");

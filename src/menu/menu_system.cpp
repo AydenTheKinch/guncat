@@ -3,10 +3,14 @@
 #include "loader/LoaderSystem.hpp"
 #include "renderer/render_system.hpp"
 #include "world/world_system.hpp"
+#include <chrono>
 
+#include <direct.h>
 
 
 MenuSystem menuSystem;
+std::chrono::time_point<std::chrono::high_resolution_clock> pause_start_time;
+std::chrono::time_point<std::chrono::high_resolution_clock> pause_end_time;
 
 MenuSystem::MenuSystem() : current_state(GAME_STATE::MAIN_MENU), esc_key_pressed(false) {}
 
@@ -25,11 +29,18 @@ void MenuSystem::step(float elapsed_ms, GLFWwindow *window, WorldSystem &world, 
 			if (current_state == GAME_STATE::GAMEPLAY)
 			{
 				current_state = GAME_STATE::PAUSED;
+				is_timer_paused = true;
+				pause_start_time = std::chrono::high_resolution_clock::now();
 				std::cout << "Game Paused" << std::endl;
+
 			}
 			else if (current_state == GAME_STATE::PAUSED)
 			{
 				current_state = GAME_STATE::GAMEPLAY;
+				is_timer_paused = false;
+				pause_end_time = std::chrono::high_resolution_clock::now();
+				total_pause_duration += std::chrono::duration<float>(pause_end_time - pause_start_time).count();
+				std::cout << "total pause time: " << total_pause_duration << std::endl;
 				std::cout << "Game Resumed" << std::endl;
 			}
 			else if (current_state == GAME_STATE::THE_END)
@@ -99,13 +110,38 @@ void MenuSystem::step(float elapsed_ms, GLFWwindow *window, WorldSystem &world, 
 
 				if (motion.position.y + motion.scale.y / 2 <= -window_height_px / 2)
 				{
-					current_state = GAME_STATE::MAIN_MENU;
-					//std::cout << "Credits finished. Returning to Main Menu." << std::endl;
+					current_state = GAME_STATE::SUMMARY;
+					std::cout << "Credits finished. Going to Summary." << std::endl;
 				}
 			}
 		}
 
 	}
+}
+
+void deleteScoreFiles()
+{ 
+	std::string scores_path = data_path() + "/scores/";
+#ifdef _WIN32
+	// windows 
+	std::replace(scores_path.begin(), scores_path.end(), '/', '\\');
+	std::string command = "del /Q \"" + scores_path + "*.txt\"";
+	;
+#else
+	// linux
+	std::string command = "rm -f \"" + scores_path + "*.txt\"";
+#endif
+
+	int result = system(command.c_str());
+	if (result != 0)
+	{
+		std::cerr << "Failed to delete files in " << scores_path << std::endl;
+	}
+	else
+	{
+		std::cout << "All .txt files in " << scores_path << " deleted successfully." << std::endl;
+	}
+
 }
 
 void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, RenderSystem &renderer, double xpos,
@@ -165,6 +201,7 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							break;
 						case TEXTURE_ASSET_ID::START_BUTTON:
 							current_state = GAME_STATE::LEVEL_SELECTION;
+							deleteScoreFiles();
 							//for debug purposes
 							//current_state = GAME_STATE::THE_END;
 							break;
@@ -177,6 +214,9 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							break;
 						case TEXTURE_ASSET_ID::RESUME_BUTTON:
 							current_state = GAME_STATE::GAMEPLAY;
+							pause_end_time = std::chrono::high_resolution_clock::now();
+							total_pause_duration += std::chrono::duration<float>(pause_end_time - pause_start_time).count();
+							std::cout << "Game Resumed " << std::endl;
 							break;
 						case TEXTURE_ASSET_ID::OUTFIT_BUTTON:
 							current_state = GAME_STATE::OUTFIT;

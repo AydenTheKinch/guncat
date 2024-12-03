@@ -9,6 +9,13 @@
 #include "animation/animation_system.hpp"
 #include "engine/tiny_ecs_registry.hpp"
 #include "weapons/weapon_system.hpp"
+#include <glm/gtc/type_ptr.hpp>
+#include "world/world_init.hpp"
+
+#include <filesystem>  // For directory listing
+#include <fstream>     // For file reading
+#include <sstream>     // For parsing file contents
+#include <iomanip>
 
 #include "loader/LoaderSystem.hpp"
 
@@ -536,11 +543,15 @@ void RenderSystem::renderMenu(GAME_STATE current_state, int w, int h)
 		{
 			//drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float, 0);
 			//  Update position dynamically based on Motion component
-			if (registry.motions.has(entity))
+			if (registry.motions.has(entity) && !registry.texts.has(entity))
 			{
 				Motion &motion = registry.motions.get(entity);
 				drawTexturedMesh(entity, ortho_projection, place_holder_int, place_holder_float,
 								 motion.position.y); // Use Motion for y-position
+			}
+			else if (registry.texts.has(entity)) {
+				mat3 projection_2D = createProjectionMatrix();
+				renderText(projection_2D);
 			}
 			else
 			{
@@ -631,7 +642,6 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 		cached_entities[state].push_back(restart_button);
 		cached_entities[state].push_back(menu_button);
 		// std::cout << "Pause menu created: " << menu_entity << std::endl;
-		
 	}
 	else if (state == GAME_STATE::LEVEL_SELECTION)
 	{
@@ -663,7 +673,7 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 	else if (state == GAME_STATE::OUTFIT)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
-		//row one
+		// row one
 		Entity skin1_button = createButton(TEXTURE_ASSET_ID::CAT_SKIN, {-350, -150}, {130, 120});
 		Entity skin1_text = createMenu(TEXTURE_ASSET_ID::CAT_DEFAULT_TEXT, {-350, -60}, {130, 60});
 
@@ -720,7 +730,7 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 		// Create the NOTE_1 menu background
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
 		Entity note1_menu = createMenu(TEXTURE_ASSET_ID::NOTE_1, {0, 0}, {1080 / 1.25, 864 / 1.25});
-		Entity close_button = createButton(TEXTURE_ASSET_ID::CLOSE, {280, -275}, {32, 32}); 
+		Entity close_button = createButton(TEXTURE_ASSET_ID::CLOSE, {280, -275}, {32, 32});
 
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(note1_menu);
@@ -750,10 +760,84 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 	}
 	else if (state == GAME_STATE::THE_END)
 	{
+		/*Entity e = createText("yooo", {3, 250}, 0.5, {1, 1, 0});*/
 		Entity credit_entity = createMenu(TEXTURE_ASSET_ID::CREDIT_LIST, {0, 1400}, {1280, 2000});
 		cached_entities[state].push_back(credit_entity);
 		menuSystem.credits_entity = credit_entity;
 		std::cout << "Credits entity created: " << credit_entity << std::endl;
+	}
+	else if (state == GAME_STATE::SUMMARY)
+	{
+
+		std::cout << "SUMMARY............" << std::endl; // Print the line to the console (or process it)
+		Entity summary_entity = createMenu(TEXTURE_ASSET_ID::SUMMARY_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity menu_button = createButton(TEXTURE_ASSET_ID::MENU_BUTTON, {0, 250}, {300, 100});
+		std::string level1line;
+		// first level
+		std::ifstream inFile(score_path(1)); // Open the file for reading
+		if (inFile.is_open())
+		{
+			std::getline(inFile, level1line); // Read the single line
+			inFile.close();
+			std::cout << level1line << std::endl; // Print the line to the console (or process it)
+		}
+		else
+		{
+			level1line = "Level 1: --";
+			std::cerr << "Error: Could not open the file at " << score_path(0) << std::endl;
+		}
+		std::string level2line;
+		std::ifstream inFile2(score_path(2)); // Open the file for reading
+		if (inFile2.is_open())
+		{
+			std::getline(inFile2, level2line); // Read the single line
+			inFile2.close();
+			std::cout << level2line << std::endl; // Print the line to the console (or process it)
+		}
+		else
+		{
+			level2line = "Level 2:  --";
+			std::cerr << "Error: Could not open the file at " << score_path(1) << std::endl;
+		}
+		std::string level3line;
+		std::ifstream inFile3(score_path(3)); // Open the file for reading
+		if (inFile3.is_open())
+		{
+			std::getline(inFile3, level3line); // Read the single line
+			inFile3.close();
+			std::cout << level3line << std::endl; // Print the line to the console (or process it)
+		}
+		else
+		{
+			level3line = "Level 3: --";
+			std::cerr << "Error: Could not open the file at " << score_path(2) << std::endl;
+		}
+		// bonus lvl
+		std::string level4line;
+		std::ifstream inFile4(score_path(4)); // Open the file for reading
+		if (inFile4.is_open())
+		{
+			std::getline(inFile4, level4line); // Read the single line
+			inFile4.close();
+			std::cout << level4line << std::endl; // Print the line to the console (or process it)
+		}
+		else
+		{
+			level4line = "Secret Level: --";
+			std::cerr << "Error: Could not open the file at " << score_path(3) << std::endl;
+		}
+		
+		cached_entities[state].push_back(summary_entity);
+		cached_entities[state].push_back(menu_button);
+		Entity level1text = createText(level1line, {window_width_px / 2.f - 330, 750}, 1, {1, 1, 1});
+		Entity level2text = createText(level2line, {window_width_px / 2.f - 330, 650}, 1, {1, 1, 1});
+		Entity level3text = createText(level3line, {window_width_px / 2.f - 330, 550}, 1, {1, 1, 1});
+		Entity level4text = createText(level4line, {window_width_px / 2.f - 330, 450}, 1, {1, 1, 1});
+		cached_entities[state].push_back(level1text);
+		cached_entities[state].push_back(level2text);
+		cached_entities[state].push_back(level3text);
+		cached_entities[state].push_back(level4text);
+		
 	}
 }
 

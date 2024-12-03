@@ -1,5 +1,6 @@
 #include "world_init.hpp"
 #include "engine/tiny_ecs_registry.hpp"
+#include "iostream"
 
 Entity createPlayer(RenderSystem* renderer, vec2 pos, Skin selected_skin)
 {
@@ -365,6 +366,7 @@ Entity createText(std::string info, vec2 pos, float scale, vec3 color)
 	Text &text = registry.texts.emplace(entity);
 	text.info = info;
 	text.color = color;
+	std::cout << "TEXT COMPONENT LENGTH" << registry.texts.size() << std::endl;
 
 	Motion &motion = registry.motions.emplace(entity);
 	motion.position = pos;
