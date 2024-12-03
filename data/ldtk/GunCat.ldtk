@@ -10176,7 +10176,7 @@
 						},
 						{
 							"__identifier": "Collectable",
-							"__grid": [62,13],
+							"__grid": [45,6],
 							"__pivot": [0,0],
 							"__tags": [],
 							"__tile": null,
@@ -10185,7 +10185,7 @@
 							"width": 50,
 							"height": 80,
 							"defUid": 42,
-							"px": [3968,832],
+							"px": [2880,384],
 							"fieldInstances": [{ "__identifier": "type", "__type": "Int", "__value": 1, "__tile": null, "defUid": 44, "realEditorValues": [{ "id": "V_Int", "params": [1] }] }]
 						},
 						{
