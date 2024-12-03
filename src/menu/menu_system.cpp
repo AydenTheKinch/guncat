@@ -100,7 +100,7 @@ void MenuSystem::step(float elapsed_ms, GLFWwindow *window, WorldSystem &world, 
 				if (motion.position.y + motion.scale.y / 2 <= -window_height_px / 2)
 				{
 					current_state = GAME_STATE::MAIN_MENU;
-					std::cout << "Credits finished. Returning to Main Menu." << std::endl;
+					//std::cout << "Credits finished. Returning to Main Menu." << std::endl;
 				}
 			}
 		}
@@ -173,7 +173,7 @@ void MenuSystem::handleMouseInput(GLFWwindow *window, WorldSystem &world, Render
 							break;
 						case TEXTURE_ASSET_ID::BACK_BUTTON:
 							current_state = previous_state; // Return to the previous state
-							std::cout << "Returning to previous state!" << std::endl;
+							//std::cout << "Returning to previous state!" << std::endl;
 							break;
 						case TEXTURE_ASSET_ID::RESUME_BUTTON:
 							current_state = GAME_STATE::GAMEPLAY;

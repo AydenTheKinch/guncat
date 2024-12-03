@@ -606,10 +606,10 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 	if (state == GAME_STATE::MAIN_MENU)
 	{
 		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::MAIN_MENU, {0, 0}, {window_width_px, window_height_px});
-		Entity start_button = createButton(TEXTURE_ASSET_ID::START_BUTTON, {0, 150}, {300, 100});
+		Entity start_button = createButton(TEXTURE_ASSET_ID::START_BUTTON, {0, 200}, {300, 100});
 		Entity options_button =
-			createButton(TEXTURE_ASSET_ID::OPTIONS_BUTTON, {0,280}, {300, 100});
-		Entity quit_button = createButton(TEXTURE_ASSET_ID::QUIT_BUTTON, {window_width_px/2 - 150, 280}, {300, 100});
+			createButton(TEXTURE_ASSET_ID::OPTIONS_BUTTON, {0,320}, {300, 100});
+		Entity quit_button = createButton(TEXTURE_ASSET_ID::QUIT_BUTTON, {0, 440}, {300, 100});
 
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(start_button);
@@ -635,11 +635,11 @@ void RenderSystem::initializeMenuEntities(GAME_STATE state, WorldSystem &world)
 	}
 	else if (state == GAME_STATE::LEVEL_SELECTION)
 	{
-		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::LEVEL_MENU, {0, 0}, {window_width_px, window_height_px});
-		Entity level1_button = createButton(TEXTURE_ASSET_ID::LVL_1_BUTTON, {-350, -185}, {300, 200});
-		Entity level2_button = createButton(TEXTURE_ASSET_ID::LVL_2_BUTTON, {0, -185}, {300, 200});
-		Entity level3_button = createButton(TEXTURE_ASSET_ID::LVL_3_BUTTON, {-350, 25}, {300, 200});
-		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {475, 285}, {300, 100});
+		Entity menu_entity = createMenu(TEXTURE_ASSET_ID::BOX_MENU, {0, 0}, {window_width_px, window_height_px});
+		Entity level1_button = createButton(TEXTURE_ASSET_ID::LVL_1_BUTTON, {-400, 0}, {600 / 1.5, 400 / 1.5});
+		Entity level2_button = createButton(TEXTURE_ASSET_ID::LVL_2_BUTTON, {0, 0}, {600/1.5, 400/1.5});
+		Entity level3_button = createButton(TEXTURE_ASSET_ID::LVL_3_BUTTON, {400, 0}, {600 / 1.5, 400 / 1.5});
+		Entity back_button = createButton(TEXTURE_ASSET_ID::BACK_BUTTON, {0, 300}, {300, 100});
 		
 		cached_entities[state].push_back(menu_entity);
 		cached_entities[state].push_back(level1_button);

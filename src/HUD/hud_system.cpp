@@ -12,7 +12,7 @@ void HUD_System::initializeHUD(int health_count)
 	health_icons.clear();
 	for (int i = 0; i < health_count; ++i)
 	{
-		vec2 position = {i * 45.0f - window_width_px / 2 + 90, -window_height_px / 2 + 54};
+		vec2 position = {i * 45.0f - window_width_px / 2 + 135, -window_height_px / 2 + 80};
 		Entity health_icon = createHealthIcon(position, HEALTH_ICON_SIZE);
 		health_icons.push_back(health_icon);
 	}
@@ -120,8 +120,8 @@ void HUD_System::createHUDContainer()
 	// Create a container for the HUD icons
 	hud_container = Entity();
 	Motion &motion = registry.motions.emplace(hud_container);
-	motion.position = {0,-320};
-	motion.scale = {1280, 100};
+	motion.position = {0,-window_height_px/2 + 60};
+	motion.scale = {1920, 150};
 
 	registry.renderRequests.insert(
 		hud_container, {TEXTURE_ASSET_ID::HUD_CONTAINER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE});

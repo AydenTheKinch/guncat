@@ -375,21 +375,18 @@ namespace {
 	}
 }
 
-// World initialization
-// Note, this has a lot of OpenGL specific things, could be moved to the renderer
-GLFWwindow* WorldSystem::create_window() {
+GLFWwindow *WorldSystem::create_window()
+{
 	///////////////////////////////////////
 	// Initialize GLFW
 	glfwSetErrorCallback(glfw_err_cb);
-	if (!glfwInit()) {
+	if (!glfwInit())
+	{
 		fprintf(stderr, "Failed to initialize GLFW");
 		return nullptr;
 	}
 
-	//-------------------------------------------------------------------------
-	// If you are on Linux or Windows, you can change these 2 numbers to 4 and 3 and
-	// enable the glDebugMessageCallback to have OpenGL catch your mistakes for you.
-	// GLFW / OGL Initialization
+	// Set OpenGL version hints
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
@@ -399,32 +396,35 @@ GLFWwindow* WorldSystem::create_window() {
 #endif
 	glfwWindowHint(GLFW_RESIZABLE, 0);
 
-	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(window_width_px, window_height_px, "GunCat", nullptr, nullptr);
-	if (window == nullptr) {
-		fprintf(stderr, "Failed to glfwCreateWindow");
+	GLFWmonitor *primary_monitor = glfwGetPrimaryMonitor();
+	const GLFWvidmode *video_mode = glfwGetVideoMode(primary_monitor);
+
+	// Create the fullscreen window using predefined `window_width_px` and `window_height_px`
+	window = glfwCreateWindow(window_width_px, window_height_px, "GunCat", primary_monitor, nullptr);
+	if (window == nullptr)
+	{
+		fprintf(stderr, "Failed to create GLFW window");
 		return nullptr;
 	}
 
-	// Setting callbacks to member functions (that's why the redirect is needed)
-	// Input is handled using GLFW, for more info see
-	// http://www.glfw.org/docs/latest/input_guide.html
+	// Set window callbacks for input handling
 	glfwSetWindowUserPointer(window, this);
-	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
-	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto key_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2, int _3)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
+	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1) {
+		((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1});
+	};
 	auto mouse_button_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2)
 	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_input(_0, _1, _2); };
 
-	// TODO: Set up the MouseButton callback to detect left and right clicks!
-	//auto mouse_cursor_redirect = [](GLFWwindow *wnd, int _0, int _1) {((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_click({_0, _1}); };
-	//glfwSetMouseButtonCallback(window, mouse_cursor_redirect);
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 	glfwSetMouseButtonCallback(window, mouse_button_redirect);
 
-	//////////////////////////////////////
-	// Loading music and sounds with SDL
-	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
+	////////////////////////////////////////
+	// Load SDL audio components
+	if (SDL_Init(SDL_INIT_AUDIO) < 0)
+	{
 		fprintf(stderr, "Failed to initialize SDL Audio");
 		return nullptr;
 	}
@@ -433,7 +433,6 @@ GLFWwindow* WorldSystem::create_window() {
 		fprintf(stderr, "Failed to open audio device");
 		return nullptr;
 	}
-
 	Mix_AllocateChannels(16);
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
@@ -442,21 +441,17 @@ GLFWwindow* WorldSystem::create_window() {
 	salmon_eat_sound = Mix_LoadWAV(audio_path("eat_sound.wav").c_str());
 	grenade_bounce_sound = Mix_LoadWAV(audio_path("grenade_bounce_sound.wav").c_str());
 
-
-
-	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr) {
+	if (background_music == nullptr || salmon_dead_sound == nullptr || salmon_eat_sound == nullptr)
+	{
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s \n make sure the data directory is present",
-		audio_path("music.wav").c_str(),
-		audio_path("nyan_cat").c_str(),
-		audio_path("death_sound.wav").c_str(),
-		audio_path("eat_sound.wav").c_str(),
-		audio_path("gunshot_sound.wav").c_str(),
-		audio_path("mag_empty_sound.wav").c_str());
+				audio_path("music.wav").c_str(), audio_path("nyan_cat").c_str(), audio_path("death_sound.wav").c_str(),
+				audio_path("eat_sound.wav").c_str());
 		return nullptr;
 	}
 
 	return window;
 }
+
 
 void WorldSystem::init(RenderSystem* renderer_arg) {
 	this->renderer = renderer_arg;
@@ -719,7 +714,7 @@ void WorldSystem::restart_game() {
 	registry.players.get(player).is_dead = false;
   
 	fps_text = createText("FPS: ", {0, 0}, 0.5, {1, 1, 0});
-	bullet_text = createText("Ammo: ", {window_width_px - 160, window_height_px - 65}, 0.45, {0,0,0});
+	bullet_text = createText("Ammo: ", {window_width_px - 185, window_height_px - 90}, 0.45, {0,0,0});
 
 	// crate a new Crosshair
 	if(registry.crosshairs.size() == 0) crosshair = createCrosshair();
