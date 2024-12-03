@@ -1,4 +1,5 @@
 // Header
+// Header
 #include "world_system.hpp"
 #include "world_init.hpp"
 #include "HUD/hud_system.hpp"
@@ -784,16 +785,28 @@ void WorldSystem::restart_game() {
 		switch (collectable_type)
 		{
 		case COLLECTABLE_TYPE::LORE1:
-			createLore(renderer, pos, collectable_type);
+			if (!loader.is_lore_found(0))
+			{
+				createLore(renderer, pos, collectable_type);
+			}
 			break;
 		case COLLECTABLE_TYPE::LORE2:
-			createLore(renderer, pos, collectable_type);
+			if (!loader.is_lore_found(1))
+			{
+				createLore(renderer, pos, collectable_type);
+			}
 			break;
 		case COLLECTABLE_TYPE::LORE3:
-			createLore(renderer, pos, collectable_type);
+			if (!loader.is_lore_found(2))
+			{
+				createLore(renderer, pos, collectable_type);
+			}
 			break;
 		case COLLECTABLE_TYPE::GRENADE_LAUNCHER:
-			createCollectableLauncher(renderer, pos, collectable_type);
+			if (!loader.is_grenade_found())
+			{
+				createCollectableLauncher(renderer, pos, collectable_type);
+			}
 			break;
 		default:
 			break;

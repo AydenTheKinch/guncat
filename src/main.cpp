@@ -143,9 +143,9 @@ int main()
 		{
 			menuSystem.step(elapsed_ms, window, world, renderer);
 			renderer.draw(menuSystem.getCurrentState(), elapsed_ms, world);
-			loader.set_lore_found(0);
-			loader.set_lore_found(1);
-			loader.set_lore_found(2);
+			//loader.set_lore_found(0);
+			//loader.set_lore_found(1);
+			//loader.set_lore_found(2);
 			loader.set_outfit_found(0);
 			loader.set_outfit_found(1);
 			loader.set_outfit_found(2);
