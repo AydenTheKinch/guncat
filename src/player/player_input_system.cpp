@@ -146,7 +146,12 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 	{
 		if (player.left_wall_jump)
 		{
+			
 			motion.velocity.y -= jump_speed;
+			if (motion.velocity.y < -2000.f)
+			{
+				motion.velocity.y = -2000.f;
+			}
 			motion.velocity.x = jump_speed;
 			animation.type = JUMP;
 			Mix_PlayChannel(-1, jump_sound, 0);
@@ -154,6 +159,10 @@ void PlayerInputSystem::processKeyInput(Entity entity, Motion &motion, int key, 
 		else if (player.right_wall_jump)
 		{
 			motion.velocity.y -= jump_speed;
+			if (motion.velocity.y < -2000.f)
+			{
+				motion.velocity.y = -2000.f;
+			}
 			motion.velocity.x = -jump_speed;
 			animation.type = JUMP;
 			Mix_PlayChannel(-1, jump_sound, 0);
