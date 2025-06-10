@@ -1,0 +1,331 @@
+{
+	"identifier": "Level_3",
+	"uniqueIdentifer": "e6f64220-9b00-11ef-8ef3-27c46f242ea7",
+	"x": -1,
+	"y": -1,
+	"width": 4544,
+	"height": 2464,
+	"bgColor": "#696A79",
+	"neighbourLevels": [],
+	"customFields" : {},
+	"layers": [
+		"Wall_Deco.png",
+		"Decos.png",
+		"Wall.png"
+	],
+	"entities": {
+		"Enemy_Flyer": [
+			{
+				"id": "Enemy_Flyer",
+				"iid": "f2b73fe0-9b00-11ef-8f3b-8b8d830359d9",
+				"layer": "Entities",
+				"x": 1952,
+				"y": 704,
+				"width": 104,
+				"height": 116,
+				"color": 12470831,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 4
+				}
+			},
+			{
+				"id": "Enemy_Flyer",
+				"iid": "b2838690-9b00-11ef-ae9d-371dc9b010e4",
+				"layer": "Entities",
+				"x": 1632,
+				"y": 1120,
+				"width": 104,
+				"height": 116,
+				"color": 12470831,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 2
+				}
+			},
+			{
+				"id": "Enemy_Flyer",
+				"iid": "b398a010-9b00-11ef-ae9d-a56178823bf8",
+				"layer": "Entities",
+				"x": 2592,
+				"y": 1312,
+				"width": 104,
+				"height": 116,
+				"color": 12470831,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			},
+			{
+				"id": "Enemy_Flyer",
+				"iid": "b40b10f0-9b00-11ef-ae9d-a900d9fa24a8",
+				"layer": "Entities",
+				"x": 1952,
+				"y": 1504,
+				"width": 104,
+				"height": 116,
+				"color": 12470831,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			},
+			{
+				"id": "Enemy_Flyer",
+				"iid": "b49e7750-9b00-11ef-ae9d-b75493d7e604",
+				"layer": "Entities",
+				"x": 2528,
+				"y": 1760,
+				"width": 104,
+				"height": 116,
+				"color": 12470831,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			}
+		],
+		"Enemy_Patrol_Box": [
+			{
+				"id": "Enemy_Patrol_Box",
+				"iid": "f551e7f0-9b00-11ef-8f3b-55d6a3c05fab",
+				"layer": "Entities",
+				"x": 1088,
+				"y": 512,
+				"width": 1984,
+				"height": 384,
+				"color": 15389866,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 4
+				}
+			},
+			{
+				"id": "Enemy_Patrol_Box",
+				"iid": "98ca9860-9b00-11ef-ae9d-0bf2b59ec8b1",
+				"layer": "Entities",
+				"x": 1472,
+				"y": 1024,
+				"width": 1664,
+				"height": 1280,
+				"color": 15389866,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			},
+			{
+				"id": "Enemy_Patrol_Box",
+				"iid": "9ed70ea0-9b00-11ef-ae9d-f1a1a64e7218",
+				"layer": "Entities",
+				"x": 3200,
+				"y": 896,
+				"width": 448,
+				"height": 832,
+				"color": 15389866,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 3
+				}
+			},
+			{
+				"id": "Enemy_Patrol_Box",
+				"iid": "bbdb3030-9b00-11ef-ae9d-ebec266e2b91",
+				"layer": "Entities",
+				"x": 1088,
+				"y": 1024,
+				"width": 2112,
+				"height": 256,
+				"color": 15389866,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 2
+				}
+			},
+			{
+				"id": "Enemy_Patrol_Box",
+				"iid": "2d7b6d50-9b00-11ef-8516-2dd839c4505b",
+				"layer": "Entities",
+				"x": 1088,
+				"y": 768,
+				"width": 1984,
+				"height": 128,
+				"color": 15389866,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 5
+				}
+			}
+		],
+		"Enemy_Boid": [
+			{
+				"id": "Enemy_Boid",
+				"iid": "aecbfcd0-9b00-11ef-ae9d-f352f4340e0e",
+				"layer": "Entities",
+				"x": 3488,
+				"y": 992,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 3
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "af3964a0-9b00-11ef-ae9d-553453244577",
+				"layer": "Entities",
+				"x": 3360,
+				"y": 1120,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 3
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "d08b5c80-9b00-11ef-ae9d-837f38ee1363",
+				"layer": "Entities",
+				"x": 3552,
+				"y": 1184,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 3
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "3bd9f730-9b00-11ef-b4e6-cd009b09f5a9",
+				"layer": "Entities",
+				"x": 2080,
+				"y": 1120,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 2
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "3d21e080-9b00-11ef-b4e6-6979fa97249d",
+				"layer": "Entities",
+				"x": 2336,
+				"y": 1184,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 2
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "4075c670-9b00-11ef-b4e6-512ffe62bd91",
+				"layer": "Entities",
+				"x": 1696,
+				"y": 2208,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			},
+			{
+				"id": "Enemy_Boid",
+				"iid": "41136600-9b00-11ef-b4e6-b7b76c3e97ed",
+				"layer": "Entities",
+				"x": 2528,
+				"y": 2208,
+				"width": 104,
+				"height": 116,
+				"color": 7552569,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 1
+				}
+			}
+		],
+		"Enemy_Charger": [
+			{
+				"id": "Enemy_Charger",
+				"iid": "c2017000-9b00-11ef-ae9d-7b9426f4ad93",
+				"layer": "Entities",
+				"x": 1696,
+				"y": 896,
+				"width": 110,
+				"height": 97,
+				"color": 16690740,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 5
+				}
+			},
+			{
+				"id": "Enemy_Charger",
+				"iid": "c5998ae0-9b00-11ef-ae9d-c31a5c4820b5",
+				"layer": "Entities",
+				"x": 2144,
+				"y": 896,
+				"width": 110,
+				"height": 97,
+				"color": 16690740,
+				"customFields": {
+					"Enemy_Patrol_Box_id": 5
+				}
+			}
+		],
+		"Level_Exit": [
+			{
+				"id": "Level_Exit",
+				"iid": "d48a4f80-9b00-11ef-ae9d-d52287377d05",
+				"layer": "Entities",
+				"x": 3136,
+				"y": 128,
+				"width": 256,
+				"height": 192,
+				"color": 15402526,
+				"customFields": {
+					"to_level": 2
+				}
+			}
+		],
+		"Kill_Box": [
+			{
+				"id": "Kill_Box",
+				"iid": "28a6e740-9b00-11ef-ae9d-adde42e0f697",
+				"layer": "Entities",
+				"x": 1088,
+				"y": 2304,
+				"width": 2048,
+				"height": 128,
+				"color": 6539085,
+				"customFields": {
+					"damage": 1
+				}
+			}
+		],
+		"Player": [
+			{
+				"id": "Player",
+				"iid": "3a7688e0-9b00-11ef-ae9d-91385d665a2c",
+				"layer": "Entities",
+				"x": 448,
+				"y": 1600,
+				"width": 122,
+				"height": 112,
+				"color": 14120515,
+				"customFields" : {}
+			}
+		],
+		"Collectable": [
+			{
+				"id": "Collectable",
+				"iid": "790c01b0-9b00-11ef-ac28-915393131b74",
+				"layer": "Entities",
+				"x": 1344,
+				"y": 768,
+				"width": 50,
+				"height": 80,
+				"color": 16705377,
+				"customFields": {
+					"type": 2
+				}
+			}
+		]
+	}
+}
