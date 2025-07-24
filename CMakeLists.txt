@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.1)
-project(GunCat)
+project(GunCat VERSION 1.0.0)
 
 # Set c++11
 # https://stackoverflow.com/questions/10851247/how-to-activate-c-11-in-cmake
@@ -205,58 +205,31 @@ target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES}
 if(IS_OS_LINUX)
   target_link_libraries(${PROJECT_NAME} PUBLIC glfw ${CMAKE_DL_LIBS})
 endif()
+
 install(TARGETS ${PROJECT_NAME} 
-        RUNTIME DESTINATION bin
+        RUNTIME DESTINATION .
         COMPONENT Runtime)
 
-# Install assets (adjust paths based on your project structure)
-install(DIRECTORY shaders/ DESTINATION shaders COMPONENT Runtime)
-install(DIRECTORY textures/ DESTINATION textures COMPONENT Runtime) 
-install(DIRECTORY sounds/ DESTINATION sounds COMPONENT Runtime)
-install(FILES data/config.ini DESTINATION . COMPONENT Runtime OPTIONAL)
+# Install DLLs on Windows
+if(IS_OS_WINDOWS)
+    install(FILES 
+        "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/glfw3.dll"
+        "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/SDL2.dll" 
+        "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/SDL2_mixer.dll"
+        DESTINATION .
+        COMPONENT Runtime
+        OPTIONAL)
+endif()
 
-# CPack configuration starts here
+# Basic CPack configuration
 include(InstallRequiredSystemLibraries)
-
-# Package metadata
 set(CPACK_PACKAGE_NAME "GunCat")
-set(CPACK_PACKAGE_VENDOR "Your Name/Company")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "GunCat - An awesome game")
-set(CPACK_PACKAGE_VERSION_MAJOR "1")
-set(CPACK_PACKAGE_VERSION_MINOR "0") 
-set(CPACK_PACKAGE_VERSION_PATCH "0")
-set(CPACK_PACKAGE_INSTALL_DIRECTORY "GunCat")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_GENERATOR "ZIP")
 
-# License file (you need to create this)
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
-set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
-
-# Platform-specific generators
-if(WIN32)
-    set(CPACK_GENERATOR "NSIS;ZIP")  # Windows installer + ZIP
-elseif(APPLE) 
-    set(CPACK_GENERATOR "DragNDrop;TGZ")  # macOS DMG + archive
-else()
-    set(CPACK_GENERATOR "DEB;RPM;TGZ")  # Linux packages + archive
+# Only set license if file exists
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
+    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
 endif()
 
-set(CPACK_SOURCE_GENERATOR "TGZ;ZIP")
-
-# Windows-specific NSIS settings
-if(WIN32)
-    set(CPACK_NSIS_DISPLAY_NAME "GunCat Game")
-    set(CPACK_NSIS_PACKAGE_NAME "GunCat")
-    set(CPACK_NSIS_CONTACT "aydenkinchla@gmail.com")
-    set(CPACK_NSIS_MODIFY_PATH ON)
-    
-    # Add desktop shortcut
-    set(CPACK_NSIS_CREATE_ICONS_EXTRA
-        "CreateShortCut '$DESKTOP\\\\GunCat.lnk' '$INSTDIR\\\\bin\\\\GunCat.exe'"
-    )
-    set(CPACK_NSIS_DELETE_ICONS_EXTRA
-        "Delete '$DESKTOP\\\\GunCat.lnk'"
-    )
-endif()
-
-# Enable CPack
 include(CPack)
