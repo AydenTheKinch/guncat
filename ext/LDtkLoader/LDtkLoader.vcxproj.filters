@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\DataTypes.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Entity.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\EntityDef.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Enum.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\FieldsContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Layer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\LayerDef.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Level.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Project.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\TagsContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Tile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Tileset.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\Utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\src\World.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\DataTypes.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Entity.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Enum.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Field.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Layer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Level.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Project.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Tile.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Tileset.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\Utils.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\World.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\containers\FieldsContainer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\containers\TagsContainer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\defs\EntityDef.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\defs\FieldDef.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\defs\LayerDef.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\thirdparty\json_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\include\LDtkLoader\thirdparty\optional.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\GitHubRepositories\Team05\ext\LDtkLoader\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{32445345-B0D2-3817-BA14-32EFA98C529F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{3962FA79-FAAF-3D2F-8E89-40E2A6544A2A}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
