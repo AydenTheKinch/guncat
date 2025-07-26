@@ -6,10 +6,10 @@
 
 LoaderSystem loader;
 
-const std::string level_data_file = PROJECT_SOURCE_DIR + std::string("data/loads/level_data.txt");
-const std::string lore_data_file = PROJECT_SOURCE_DIR + std::string("data/loads/lore_data.txt");
-const std::string outfit_data_file = PROJECT_SOURCE_DIR + std::string("data/loads/outfit_data.txt");
-const std::string grenade_data_file = PROJECT_SOURCE_DIR + std::string("data/loads/grenade_data.txt");
+const std::string level_data_file = "data/loads/level_data.txt";
+const std::string lore_data_file = "data/loads/lore_data.txt";
+const std::string outfit_data_file = "data/loads/outfit_data.txt";
+const std::string grenade_data_file = "data/loads/grenade_data.txt";
 
 void LoaderSystem::init_level_save_data()
 {

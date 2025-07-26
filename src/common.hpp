@@ -24,16 +24,17 @@ using namespace glm;
 
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg
-// Get defintion of PROJECT_SOURCE_DIR from:
-#include "../ext/project_path.hpp"
-inline std::string data_path() { return std::string(PROJECT_SOURCE_DIR) + "data"; };
-inline std::string shader_path(const std::string& name) {return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;};
-inline std::string textures_path(const std::string& name) {return data_path() + "/textures/" + std::string(name);};
-inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
-inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
-inline std::string ldtk_path(const std::string &name) { return data_path() + "/ldtk/" + std::string(name); };
-inline std::string score_path(int level_index) {return data_path() + "/scores/level_" + std::to_string(level_index) + "_time.txt";}
-
+// #include "../ext/project_path.hpp"
+inline std::string data_path() { return "data"; }
+inline std::string shader_path(const std::string &name) { return "shaders/" + name; }
+inline std::string textures_path(const std::string &name) { return "data/textures/" + name; }
+inline std::string audio_path(const std::string &name) { return "data/audio/" + name; }
+inline std::string mesh_path(const std::string &name) { return "data/meshes/" + name; }
+inline std::string ldtk_path(const std::string &name) { return "data/ldtk/" + name; }
+inline std::string score_path(int level_index)
+{
+	return "data/scores/level_" + std::to_string(level_index) + "_time.txt";
+}
 const int window_width_px = 1920;
 const int window_height_px = 1080;
 

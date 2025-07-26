@@ -476,12 +476,12 @@ std::string readShaderFile(const std::string &filename)
 bool RenderSystem::fontInit()
 {
 
-	std::string font_filename = PROJECT_SOURCE_DIR + std::string("data/fonts/Kenney_Pixel_Square.ttf");
+	std::string font_filename = "data/fonts/Kenney_Pixel_Square.ttf";
 	unsigned int font_default_size = 48;
 
 	// read in our shader files
-	std::string vertexShaderSource = readShaderFile(PROJECT_SOURCE_DIR + std::string("shaders/font.vs.glsl"));
-	std::string fragmentShaderSource = readShaderFile(PROJECT_SOURCE_DIR + std::string("shaders/font.fs.glsl"));
+	std::string vertexShaderSource = readShaderFile("shaders/font.vs.glsl");
+	std::string fragmentShaderSource = readShaderFile("shaders/font.fs.glsl");
 	const char *vertexShaderSource_c = vertexShaderSource.c_str();
 	const char *fragmentShaderSource_c = fragmentShaderSource.c_str();
 
